@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orvane — logo options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --velvet:#17101F; --raised:#221830; --champagne:#D6B26E; --bullion:#A8823F; --ice:#BFD8E4; --pearl:#EEF0F3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(1200px 500px at 50% -10%, #2a1d3a 0%, var(--velvet) 60%); color: var(--pearl); font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+  header { padding: 32px 40px 8px; }
+  h1 { font-family: Cinzel, serif; font-weight: 500; letter-spacing: .06em; margin: 0 0 6px; color: var(--champagne); }
+  p.lead { margin: 0; opacity: .75; }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 24px 40px 40px; }
+  .opt { background: var(--raised); border: 1px solid #3a2b4d; border-radius: 18px; padding: 28px 24px 22px; display:flex; flex-direction:column; align-items:center; gap: 18px; }
+  .tag { align-self:flex-start; font-family: Cinzel, serif; font-size: 20px; color: var(--champagne); }
+  .why { font-size: 14px; line-height: 1.5; opacity:.8; text-align:left; align-self:stretch; margin:0; }
+  .lockup { display:flex; flex-direction:column; align-items:center; gap: 10px; }
+  .word { font-family: Cinzel, serif; font-weight: 600; font-size: 34px; letter-spacing: .32em; margin-right: -.32em; color: var(--champagne); }
+  .sub { font-family: Cinzel, serif; font-size: 11px; letter-spacing: .42em; margin-right:-.42em; color: #cdb88f; }
+  .row { display:flex; align-items:center; gap: 18px; align-self: stretch; justify-content: center; padding: 12px; border-radius: 12px; background: #120c18; }
+  .header-demo { display:flex; align-items:center; gap: 10px; }
+  .header-demo .w { font-family: Cinzel, serif; font-weight:600; letter-spacing:.22em; color: var(--champagne); font-size: 16px; }
+  .small-label { font-size: 11px; opacity:.55; }
+  .light { background: var(--pearl); }
+  .light .w { color: #7A5B22; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Orvane — three logo options</h1>
+  <p class="lead">Each option is shown large, as a small app icon, and in the site header. Colours are the site's own champagne gold on velvet.</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3DDA6"/><stop offset=".45" stop-color="#D6B26E"/><stop offset="1" stop-color="#9C7433"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD8E4"/>
+    </linearGradient>
+
+    <!-- Option 1: The Solitaire — an O drawn as a ring with one diamond set on top -->
+    <symbol id="m1" viewBox="0 0 100 100">
+      <circle cx="50" cy="58" r="30" fill="none" stroke="url(#gold)" stroke-width="7"/>
+      <g transform="translate(50 22)">
+        <polygon points="-13,0 -7,-8 7,-8 13,0 0,15" fill="url(#ice)" stroke="#D6B26E" stroke-width="1.6" stroke-linejoin="round"/>
+        <polyline points="-13,0 13,0" stroke="#D6B26E" stroke-width="1.2" fill="none"/>
+        <polyline points="-7,-8 -4,0 0,15 4,0 7,-8" stroke="#D6B26E" stroke-width="1" fill="none" stroke-linejoin="round"/>
+      </g>
+    </symbol>
+
+    <!-- Option 2: The Facet — an O whose inside is a diamond seen from the side (O + V) -->
+    <symbol id="m2" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="42" fill="none" stroke="url(#gold)" stroke-width="5"/>
+      <polygon points="22,40 34,26 66,26 78,40 50,80" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+      <polyline points="22,40 78,40" stroke="url(#gold)" stroke-width="3" fill="none"/>
+      <polyline points="34,26 42,40 50,80 58,40 66,26" stroke="url(#gold)" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+      <polyline points="50,26 42,40 M50,26 58,40" stroke="url(#gold)" stroke-width="2" fill="none"/>
+    </symbol>
+
+    <!-- Option 3: The Hallmark — a round assay seal with a small diamond at its centre -->
+    <symbol id="m3" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="33" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+      <path id="arc" d="M50,50 m-39.5,0 a39.5,39.5 0 1,1 79,0 a39.5,39.5 0 1,1 -79,0" fill="none"/>
+      <text font-family="Cinzel, serif" font-size="8" font-weight="600" fill="#D6B26E">
+        <textPath href="#arc" startOffset="0" textLength="246" lengthAdjust="spacing">ORVANE · GOLD · DIAMONDS · DUBAI ·</textPath>
+      </text>
+      <text x="50" y="58" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="30" fill="url(#gold)">O</text>
+      <polygon points="50,23 54,28 50,33 46,28" fill="url(#ice)" stroke="#D6B26E" stroke-width=".8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<section class="grid">
+  <article class="opt">
+    <div class="tag">1 · The Solitaire</div>
+    <div class="lockup">
+      <svg width="150" height="150"><use href="#m1"/></svg>
+      <div class="word">ORVANE</div>
+      <div class="sub">GOLD AND DIAMONDS</div>
+    </div>
+    <div class="row">
+      <svg width="48" height="48"><use href="#m1"/></svg>
+      <svg width="24" height="24"><use href="#m1"/></svg>
+      <div class="header-demo"><svg width="34" height="34"><use href="#m1"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <div class="row light">
+      <div class="header-demo"><svg width="34" height="34"><use href="#m1"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <p class="why">The O is a gold ring with a single diamond set on top: an engagement-ring solitaire. Simple, romantic, reads well tiny.</p>
+  </article>
+
+  <article class="opt">
+    <div class="tag">2 · The Facet</div>
+    <div class="lockup">
+      <svg width="150" height="150"><use href="#m2"/></svg>
+      <div class="word">ORVANE</div>
+      <div class="sub">GOLD AND DIAMONDS</div>
+    </div>
+    <div class="row">
+      <svg width="48" height="48"><use href="#m2"/></svg>
+      <svg width="24" height="24"><use href="#m2"/></svg>
+      <div class="header-demo"><svg width="34" height="34"><use href="#m2"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <div class="row light">
+      <div class="header-demo"><svg width="34" height="34"><use href="#m2"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <p class="why">An O holding a cut diamond seen from the side; its point forms a V, so it quietly spells O-V. Crisp, modern, all gold line.</p>
+  </article>
+
+  <article class="opt">
+    <div class="tag">3 · The Hallmark</div>
+    <div class="lockup">
+      <svg width="150" height="150"><use href="#m3"/></svg>
+      <div class="word">ORVANE</div>
+      <div class="sub">GOLD AND DIAMONDS</div>
+    </div>
+    <div class="row">
+      <svg width="48" height="48"><use href="#m3"/></svg>
+      <svg width="24" height="24"><use href="#m3"/></svg>
+      <div class="header-demo"><svg width="34" height="34"><use href="#m3"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <div class="row light">
+      <div class="header-demo"><svg width="34" height="34"><use href="#m3"/></svg><span class="w">ORVANE</span></div>
+    </div>
+    <p class="why">A round assay seal, like the hallmark stamped on real gold, with "Dubai" in the ring. Heritage and trust; busier at small sizes.</p>
+  </article>
+</section>
+</body>
+</html>

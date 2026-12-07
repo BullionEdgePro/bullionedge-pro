@@ -108,7 +108,7 @@ The code is rebranded in place: the same folder `luxx-vault/` and the same branc
   - `domain: orvanegold.vercel.app`;
   - `location: Dubai, United Arab Emirates`;
   - taglines rewritten in English without invented history (no "since 2019").
-- **Logo:** 3 options are drawn and shown to Ralph. The chosen one is built through the existing pipeline (`scripts/build-logo.ts` → `logo-data.ts` → `logo-svg.ts`, `npm run brand:icons`), replacing the Luxx4less L-and-octagon geometry.
+- **Logo: option 1, "The Solitaire"** (chosen by Ralph, 8 Dec 2026): the O is a gold ring (circle, heavy gold stroke) with one brilliant-cut diamond (ice-white with gold facet lines) set on top. Wordmark ORVANE in Cinzel with wide tracking; "GOLD AND DIAMONDS" beneath in small spaced Cinzel. The concept sketch is `docs/brand/orvane-logo-options.png`; refine the geometry, don't change the idea. 3 options were drawn and shown to Ralph. The chosen one is built through the existing pipeline (`scripts/build-logo.ts` → `logo-data.ts` → `logo-svg.ts`, `npm run brand:icons`), replacing the Luxx4less L-and-octagon geometry.
 - **WhatsApp button:** a fixed, round gold button with the WhatsApp glyph (drawn in our own style, not a copied asset), labelled "Chat with us on WhatsApp".
   - It sits bottom-right with safe-area insets and is hidden inside print.
   - It never covers the phone bottom bar or the Buy/Sell sheets. It hides while a sheet is open.
