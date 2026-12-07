@@ -8,6 +8,7 @@
  * hours, so a price that hovers around the target doesn't send a message every
  * minute.
  */
+import { goldRateAed, type DubaiKarat } from "@/lib/gold-rates";
 import { purityFromKarat } from "@/lib/market";
 import { GOLD_KARATS, METAL_VALUES, type Metal } from "@/config/catalog";
 import { formatAed } from "@/lib/money";
@@ -33,6 +34,23 @@ export function alertPurity(metal: Metal | string, karat: number | null): number
 /** AED per gram at the alert's purity, from the pure-metal AED per gram. */
 export function priceAtPurity(pureAedPerGram: number, metal: Metal | string, karat: number | null): number {
   return pureAedPerGram * alertPurity(metal, karat);
+}
+
+/**
+ * The price an alert follows: a gold karat alert follows that karat's Dubai
+ * rate; pure gold, other metals, and gold before the first Dubai reading
+ * follow spot.
+ */
+export function priceForAlert(
+  point: { pure: number; goldRates: Record<DubaiKarat, number> | null },
+  metal: Metal | string,
+  karat: number | null,
+): number {
+  if (metal === "gold" && karat != null && point.goldRates) {
+    const rates = { perGram: point.goldRates, estimated: false, source: "", sourceUrl: "", checkedAt: "" };
+    return goldRateAed(rates, alertPurity(metal, karat) * 1000).aedPerGram;
+  }
+  return priceAtPurity(point.pure, metal, karat);
 }
 
 /** True when `price` satisfies the alert (at or past the target). */

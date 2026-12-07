@@ -6,7 +6,9 @@ import {
   purityFromKarat,
   purityFromPermille,
   purityFromSpecificGravity,
+  ratePerGramAed,
   toGrams,
+  type Market,
 } from "./market";
 
 describe("purity", () => {
@@ -79,5 +81,32 @@ describe("market hours", () => {
     expect(isMetalsMarketClosed(utc("2026-10-04T22:59:00"))).toBe(true); // Sun before open
     expect(isMetalsMarketClosed(utc("2026-10-04T23:00:00"))).toBe(false); // Sun open
     expect(isMetalsMarketClosed(utc("2026-09-30T10:00:00"))).toBe(false); // Wed
+  });
+});
+
+describe("ratePerGramAed", () => {
+  const goldRates = { perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" };
+  const metals = {
+    gold: { metal: "gold", usdPerOz: 3781.17, aedPerGram: 446.46, observedAt: "", source: "", change24hPct: null },
+    silver: { metal: "silver", usdPerOz: 50, aedPerGram: 6, observedAt: "", source: "", change24hPct: null },
+    platinum: null,
+    palladium: null,
+  } as Market["metals"];
+
+  it("prices gold on the Dubai rate", () => {
+    expect(ratePerGramAed({ metals, goldRates }, "gold", 0.916)).toEqual({ aedPerGram: 419.25, estimated: false });
+  });
+
+  it("prices other metals on spot times purity", () => {
+    expect(ratePerGramAed({ metals, goldRates }, "silver", 0.925)!.aedPerGram).toBeCloseTo(5.55);
+  });
+
+  it("falls back to spot for gold before the first Dubai reading, marked as an estimate", () => {
+    expect(ratePerGramAed({ metals, goldRates: null }, "gold", 0.75)).toEqual({ aedPerGram: 446.46 * 0.75, estimated: true });
+  });
+
+  it("has nothing without a price", () => {
+    expect(ratePerGramAed(null, "gold", 0.75)).toBeNull();
+    expect(ratePerGramAed({ metals, goldRates }, "platinum", 0.95)).toBeNull();
   });
 });

@@ -5,10 +5,14 @@
  * The server always recomputes; a price from the browser is never trusted.
  */
 import { BELOW_MELT_WARNING, type Metal } from "@/config/catalog";
+import { goldValueAed, type GoldRates } from "@/lib/gold-rates";
 import { meltValueAed, premiumOverMeltPct, purityFromKarat, purityFromPermille } from "@/lib/market";
 
-/** Pure-metal AED per gram by metal (from getMarket()). Missing = no live price. */
-export type SpotTable = Partial<Record<Metal, number>>;
+/**
+ * Pure-metal AED per gram by metal (from getMarket()), plus Dubai's gold rates
+ * when we have them: gold is valued on those. Missing = no live price.
+ */
+export type SpotTable = Partial<Record<Metal, number>> & { goldRates?: GoldRates | null };
 
 export type ValuationInput = {
   metal?: string | null;
@@ -45,8 +49,13 @@ export function itemPurity(item: Pick<ValuationInput, "metal" | "karat" | "finen
 
 export function meltFor(item: ValuationInput, spot: SpotTable): number | null {
   const purity = itemPurity(item);
+  if (purity === null) return null;
+  if (item.metal === "gold" && spot.goldRates) {
+    const v = item.weightGrams > 0 ? goldValueAed(spot.goldRates, item.weightGrams, purity * 1000).aed : 0;
+    return v > 0 ? v : null;
+  }
   const perGram = item.metal ? spot[item.metal as Metal] : undefined;
-  if (purity === null || !perGram) return null;
+  if (!perGram) return null;
   const melt = meltValueAed(perGram, item.weightGrams, purity);
   return melt > 0 ? melt : null;
 }

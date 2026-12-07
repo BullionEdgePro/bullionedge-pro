@@ -10,7 +10,6 @@ export const KARAT_PURITY = {
   21: 0.875,
   18: 0.75,
   14: 0.585,
-  10: 0.417,
 } as const;
 
 export type Karat = keyof typeof KARAT_PURITY;

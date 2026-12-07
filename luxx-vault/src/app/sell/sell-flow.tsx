@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FormAlert, Input, Select, Textarea } from "@/components/ui/field";
 import { METALS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { meltValueAed, type Market } from "@/lib/market";
+import { ratePerGramAed, type Market } from "@/lib/market";
 import { formatAed } from "@/lib/money";
-import { findPublicSpread, formatPerGram, marketStatus, parseAmount, purityOptions, roundEstimate, type PublicSpread } from "@/lib/prices-format";
+import { estimateLabel, findPublicSpread, formatPerGram, marketStatus, parseAmount, purityOptions, roundEstimate, type PublicSpread } from "@/lib/prices-format";
 import { requestSellQuote } from "./actions";
 import { SELL_BRANCHES, type SellQuoteState } from "./schema";
 
@@ -35,9 +35,10 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
 
   const options = purityOptions(metal);
   const fraction = options.find((o) => o.value === purity)?.fraction ?? null;
-  const pure = market?.metals[metal]?.aedPerGram ?? null;
+  const rate = fraction ? ratePerGramAed(market, metal, fraction) : null;
   const grams = parseAmount(weightRaw);
-  const melt = pure && fraction && grams ? meltValueAed(pure, grams, fraction) : null;
+  const melt = rate && grams ? rate.aedPerGram * grams : null;
+  const estimate = estimateLabel(market, metal, rate);
   const spread = findPublicSpread(spreads, metal, purity, "jewelry");
   const status = marketStatus(market, stale);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
@@ -138,6 +139,7 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
           <div aria-live="polite" className="rounded-xl border border-champagne/30 bg-surface p-4 lg:hidden">
             <p className="text-xs text-muted">Instant estimate · melt value</p>
             <p className="tabular mt-1 font-display text-3xl text-gold-metal">{melt ? formatAed(melt) : "—"}</p>
+            {estimate ? <p className="mt-2 text-xs text-warning">{estimate}</p> : null}
             <p className="mt-2 text-xs text-muted">
               {spread && melt
                 ? `Our offer if it tests as stamped: about ${formatAed(roundEstimate(melt * spread.buyRatio))}. Final offer in store.`
@@ -236,8 +238,9 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
           <p className="text-sm text-muted">Instant estimate · melt value</p>
           <p className="tabular mt-1 font-display text-4xl text-gold-metal">{melt ? formatAed(melt) : "—"}</p>
           <p className="tabular mt-2 text-xs text-muted">
-            {pure && fraction ? `${formatPerGram(pure * fraction)} per gram at ${options.find((o) => o.value === purity)?.label}` : "Enter the weight to see an estimate."}
+            {rate ? `${formatPerGram(rate.aedPerGram)} per gram at ${options.find((o) => o.value === purity)?.label}` : "Enter the weight to see an estimate."}
           </p>
+          {estimate ? <p className="mt-2 text-xs text-warning">{estimate}</p> : null}
 
           <div className="mt-6 border-t border-line pt-5 text-sm">
             {spread && melt ? (

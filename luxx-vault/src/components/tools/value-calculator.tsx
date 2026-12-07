@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { METALS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { UNITS, meltValueAed, purityFromSpecificGravity, toGrams, type Market, type Unit } from "@/lib/market";
+import { UNITS, purityFromSpecificGravity, ratePerGramAed, toGrams, type Market, type Unit } from "@/lib/market";
 import { formatAed } from "@/lib/money";
-import { findPublicSpread, formatPerGram, marketStatus, parseAmount, purityOptions, roundEstimate, type PublicSpread } from "@/lib/prices-format";
+import { estimateLabel, findPublicSpread, formatPerGram, marketStatus, parseAmount, purityOptions, roundEstimate, type PublicSpread } from "@/lib/prices-format";
 
 type Mode = "karat" | "sg";
 
@@ -29,14 +29,15 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
   const [productType, setProductType] = useState<"jewelry" | "bullion">("jewelry");
 
   const options = purityOptions(metal);
-  const pure = market?.metals[metal]?.aedPerGram ?? null;
   const weight = parseAmount(weightRaw);
   const grams = weight ? toGrams(weight, unit) : null;
   const sg = parseAmount(sgRaw);
   const sgPurity = sg ? purityFromSpecificGravity(sg) : null;
   const effectiveMode: Mode = metal === "gold" ? mode : "karat";
   const fraction = effectiveMode === "sg" ? sgPurity : (options.find((o) => o.value === purity)?.fraction ?? null);
-  const melt = pure && grams && fraction ? meltValueAed(pure, grams, fraction) : null;
+  const rate = fraction ? ratePerGramAed(market, metal, fraction) : null;
+  const estimate = estimateLabel(market, metal, rate);
+  const melt = rate && grams ? rate.aedPerGram * grams : null;
   const spread = effectiveMode === "karat" ? findPublicSpread(spreads, metal, purity, productType) : undefined;
   const status = marketStatus(market, stale);
 
@@ -165,6 +166,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
       <div aria-live="polite" className="rounded-2xl border border-champagne/30 bg-surface p-6 shadow-[0_24px_60px_-36px_rgb(214_178_110/0.55)] sm:p-7">
         <p className="text-sm text-muted">Melt value</p>
         <p className="tabular mt-1 font-display text-4xl text-gold-metal sm:text-5xl">{melt ? formatAed(melt) : "—"}</p>
+        {estimate ? <p className="mt-2 text-xs text-warning">{estimate}</p> : null}
         <dl className="tabular mt-5 grid gap-2 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-muted">Weight</dt>
@@ -179,7 +181,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted">AED per gram at this purity</dt>
-            <dd className="text-fg">{pure && fraction ? formatPerGram(pure * fraction) : "—"}</dd>
+            <dd className="text-fg">{rate ? formatPerGram(rate.aedPerGram) : "—"}</dd>
           </div>
         </dl>
 

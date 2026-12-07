@@ -3,6 +3,7 @@
  * marketplace checks) and the browser (ticker, calculators). No I/O here.
  */
 import { GOLD_KARATS, type Metal } from "@/config/catalog";
+import { goldRateAed, type GoldRates } from "./gold-rates";
 import { GRAMS_PER_TROY_OUNCE } from "./pricing";
 
 export type MetalPrice = {
@@ -21,13 +22,15 @@ export type Market = {
   metals: Record<Metal, MetalPrice | null>;
   usdAed: number | null;
   fxSource: string | null;
+  /** Dubai's published gold rates per karat (or our labelled estimate); null before the first reading. */
+  goldRates: GoldRates | null;
   /** When the server last asked the sources. */
   checkedAt: string;
   /** True when any shown price is older than STALE_AFTER_MS: the UI must say "Prices delayed". */
   delayed: boolean;
   /** Spot metals don't trade at the weekend; prices are the last close, which is correct, not delayed. */
   marketClosed: boolean;
-  /** Plain-English notes for the sources footer (failover used, FX sources disagree …). */
+  /** Plain-English notes for the sources footer (failover used, Dubai rates unavailable …). */
   notes: string[];
 };
 
@@ -35,8 +38,8 @@ export type Market = {
 export const STALE_AFTER_MS = 10 * 60_000;
 
 /**
- * Spot precious metals trade from Sunday 23:00 to Friday 22:00 UTC (Monday 07:00
- * to Saturday 06:00 in Manila). Outside that window the last close is the price.
+ * Spot precious metals trade from Sunday 23:00 to Friday 22:00 UTC (Monday 03:00
+ * to Saturday 02:00 Dubai). Outside that window the last close is the price.
  */
 export function isMetalsMarketClosed(at: Date = new Date()): boolean {
   const day = at.getUTCDay();
@@ -56,6 +59,23 @@ export function purityFromPermille(permille: number): number {
 export function purityFromKarat(karat: number): number {
   const row = GOLD_KARATS.find((k) => k.karat === karat);
   return row ? row.permille / 1000 : Math.min(karat / 24, 0.999);
+}
+
+/**
+ * AED per gram at a purity: gold on Dubai's published rate, other metals on
+ * spot × purity. Gold before the first Dubai reading falls back to spot and is
+ * marked as an estimate.
+ */
+export function ratePerGramAed(
+  market: Pick<Market, "metals" | "goldRates"> | null,
+  metal: Metal,
+  purity: number,
+): { aedPerGram: number; estimated: boolean } | null {
+  if (!market || !(purity > 0)) return null;
+  if (metal === "gold" && market.goldRates) return goldRateAed(market.goldRates, purity * 1000);
+  const p = market.metals[metal];
+  if (!p || !(p.aedPerGram > 0)) return null;
+  return { aedPerGram: p.aedPerGram * purity, estimated: metal === "gold" };
 }
 
 /** Value of the metal content alone: what it is worth melted, before any dealer spread. */

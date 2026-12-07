@@ -32,12 +32,8 @@ export const GOLD_KARATS = [
   { karat: 24, permille: 999 },
   { karat: 22, permille: 916 },
   { karat: 21, permille: 875 },
-  { karat: 20, permille: 833 },
   { karat: 18, permille: 750 },
   { karat: 14, permille: 585 },
-  { karat: 10, permille: 417 },
-  { karat: 9, permille: 375 },
-  { karat: 6, permille: 250 },
 ] as const;
 export type GoldKarat = (typeof GOLD_KARATS)[number]["karat"];
 

@@ -9,9 +9,10 @@ import { Magnetic } from "@/components/motion/magnetic";
 import { Button } from "@/components/ui/button";
 import { useMotionTier } from "@/hooks/use-motion-tier";
 import { cn } from "@/lib/cn";
+import { goldRateAed, type GoldRates } from "@/lib/gold-rates";
 import { purityFromKarat, type Market } from "@/lib/market";
 import { KARATS, aedPerGram, type Karat } from "@/lib/pricing";
-import { formatDubaiDateTime, formatDubaiTime } from "@/lib/prices-format";
+import { formatDubaiDateTime, formatDubaiTime, WHOLE_MARKET_ESTIMATE } from "@/lib/prices-format";
 import { useSamplePrice } from "@/lib/sample-price";
 import { CENTERED, type BarLayout } from "./bar-layout";
 import { RollingNumber } from "./rolling-number";
@@ -37,6 +38,7 @@ type CaptionFor = (karat: Karat) => { tone: "info" | "warning"; text: ReactNode 
  */
 function LivingGramStage({
   purePerGram,
+  rates,
   caption,
   actions,
   children,
@@ -44,6 +46,8 @@ function LivingGramStage({
 }: {
   /** AED per gram of pure gold; null when there is no price to show. */
   purePerGram: number | null;
+  /** Dubai's published rates; when given, each karat shows its own rate instead of spot × purity. */
+  rates?: GoldRates | null;
   caption: CaptionFor;
   actions: ReactNode;
   children?: ReactNode;
@@ -108,7 +112,11 @@ function LivingGramStage({
     };
   }, [tier]);
 
-  const perGram = purePerGram ? purePerGram * purityFromKarat(karat) : null;
+  const perGram = rates
+    ? goldRateAed(rates, purityFromKarat(karat) * 1000).aedPerGram
+    : purePerGram
+      ? purePerGram * purityFromKarat(karat)
+      : null;
   const note = caption(karat);
 
   // Scroll choreography: one ScrollTrigger scrubbing progress on native scrolling. (Lenis
@@ -285,14 +293,19 @@ export function LiveLivingGram({ initial, actions, children }: { initial: Market
     if (market.delayed || stale) {
       return { tone: "warning", text: `Prices delayed · last update ${formatDubaiDateTime(market.checkedAt)} · ${purity}` };
     }
-    if (market.marketClosed) {
-      return { tone: "info", text: `Markets closed · last close · ${purity} · ${basis}` };
+    const rates = market.goldRates;
+    if (rates?.estimated || !rates) {
+      return { tone: "warning", text: `${WHOLE_MARKET_ESTIMATE} · ${purity} · ${basis}` };
     }
-    return { tone: "info", text: `Live melt value · ${purity} · ${basis} · ${formatDubaiTime(market.checkedAt)}` };
+    const dubai = `${karat}K Dubai rate · ${rates.source} · ${formatDubaiTime(rates.checkedAt)}`;
+    if (market.marketClosed) {
+      return { tone: "info", text: `Markets closed · ${dubai} · excl. 5% VAT` };
+    }
+    return { tone: "info", text: `${dubai} · excl. 5% VAT and making charges` };
   };
 
   return (
-    <LivingGramStage purePerGram={gold?.aedPerGram ?? null} caption={caption} actions={actions}>
+    <LivingGramStage purePerGram={gold?.aedPerGram ?? null} rates={market?.goldRates ?? null} caption={caption} actions={actions}>
       {children}
     </LivingGramStage>
   );

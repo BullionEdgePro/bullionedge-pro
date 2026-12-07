@@ -3,6 +3,7 @@
  * the server pages, the client widgets and the unit tests share one version.
  */
 import { BELOW_MELT_WARNING, GOLD_KARATS, OTHER_FINENESS, type Metal } from "@/config/catalog";
+import type { GoldRates } from "@/lib/gold-rates";
 import { UNITS, type Market, type Unit } from "./market";
 import { formatAed } from "@/lib/money";
 
@@ -82,15 +83,15 @@ export function direction(value: number | null | undefined): Direction | null {
 
 export type KaratRow = { karat: number; permille: number; purityPct: number; partsPer24: number; aedPerGram: number | null };
 
-/** Gold 24K → 6K at today's price. `pure` is AED/g of pure gold; null when there's no price. */
-export function karatRows(pure: number | null): KaratRow[] {
+/** Dubai's five karats at today's published rates; null prices when there is no reading. */
+export function karatRows(rates: GoldRates | null): KaratRow[] {
   return GOLD_KARATS.map(({ karat, permille }) => ({
     karat,
     permille,
     purityPct: permille / 10,
     // Parts of pure gold in 24, from the fineness actually used (24K at .999 is 23.98 parts).
     partsPer24: Number(((permille / 1000) * 24).toFixed(2)),
-    aedPerGram: pure && pure > 0 ? (pure * permille) / 1000 : null,
+    aedPerGram: rates ? rates.perGram[karat] : null,
   }));
 }
 
@@ -257,4 +258,20 @@ export function marketStatus(market: Market | null, stale = false): MarketStatus
   if (market.delayed || stale) return { tone: "delayed", text: `Prices delayed · last update ${formatDubaiDateTime(market.checkedAt)}` };
   if (market.marketClosed) return { tone: "closed", text: `Markets closed · last close, checked ${formatDubaiDateTime(market.checkedAt)}` };
   return { tone: "live", text: `Live · updated ${formatDubaiTime(market.checkedAt)} Dubai time` };
+}
+
+/* ------------------------------------------------------------------ estimates */
+
+export const WHOLE_MARKET_ESTIMATE = "Estimate from the world gold price — Dubai rate unavailable";
+export const PURITY_ESTIMATE = "Estimated from today's Dubai rates";
+
+/** What to say under a gold figure that is not a published Dubai rate; null when it is one (or not gold). */
+export function estimateLabel(
+  market: { goldRates: GoldRates | null } | null,
+  metal: Metal,
+  rate: { aedPerGram: number; estimated: boolean } | null,
+): string | null {
+  if (metal !== "gold" || !rate?.estimated) return null;
+  if (!market?.goldRates || market.goldRates.estimated) return WHOLE_MARKET_ESTIMATE;
+  return PURITY_ESTIMATE;
 }

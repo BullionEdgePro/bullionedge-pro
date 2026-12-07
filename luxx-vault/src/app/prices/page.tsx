@@ -17,12 +17,14 @@ import {
   finenessRows,
   formatDubaiDate,
   formatDubaiDateTime,
+  formatDubaiTime,
   formatPct,
   formatPerGram,
   formatAedChange,
   formatUsd,
   karatRows,
   marketStatus,
+  WHOLE_MARKET_ESTIMATE,
 } from "@/lib/prices-format";
 import { env } from "@/lib/server/env";
 import { getMarket } from "@/lib/server/prices/engine";
@@ -30,13 +32,14 @@ import { getPerformance, historyCoverage } from "@/lib/server/prices/history";
 import { getSpreads } from "@/lib/server/prices/spreads";
 import { getSession } from "@/lib/server/session";
 import { CURRENCY } from "@/config/currency";
+import { DUBAI_RATE_SOURCE, DUBAI_RATE_URL } from "@/lib/gold-rates";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Gold price per gram in Dubai today",
   description:
-    "Today's gold price per gram in dirhams for 24K, 22K, 21K, 18K, 14K and 10K, plus silver, platinum and palladium: live spot in USD/oz, 24-hour change, charts and a karat table.",
+    "Today's Dubai gold rate per gram in dirhams for 24K, 22K, 21K, 18K and 14K, plus silver, platinum and palladium: live spot in USD/oz, 24-hour change, charts and a karat table.",
   alternates: { canonical: "/prices" },
   openGraph: {
     title: "Gold price per gram in Dubai today",
@@ -58,7 +61,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
 
   const gold = market.metals.gold;
   const goldSpreads = spreads.filter((s) => s.metal === "gold" && s.productType === "jewelry");
-  const karats = karatRows(gold?.aedPerGram ?? null);
+  const rates = market.goldRates;
+  const karats = karatRows(rates);
 
   const sources = [...new Set(Object.values(market.metals).flatMap((m) => (m ? [m.source] : [])))];
   const base = env().BETTER_AUTH_URL.replace(/\/$/, "");
@@ -97,8 +101,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
             <p className="font-display text-xs tracking-[0.32em] text-champagne uppercase">Market data</p>
             <h1 className="mt-4 max-w-3xl text-3xl text-pearl sm:text-5xl">Gold price per gram in Dubai today</h1>
             <p className="measure mt-5 text-muted">
-              Live melt value in dirhams for every karat, worked out from the world spot price and the fixed dirham rate. It is the
-              value of the metal alone: what a dealer pays or charges will differ.
+              Dubai&rsquo;s official gold rate for every karat, and live spot prices for silver, platinum and palladium, all in dirhams.
+              Rates exclude 5% VAT and making charges: what a shop charges for a finished piece will differ.
             </p>
             <MarketStatusLine status={status} className="mt-5" />
           </Reveal>
@@ -203,11 +207,25 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         <section aria-labelledby="karat-title" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
           <GoldRule className="mb-12 w-full" />
           <h2 id="karat-title" className="text-2xl text-fg sm:text-3xl">
-            Gold price per karat
+            Dubai gold rate per karat
           </h2>
           <p className="measure mt-3 text-muted">
             The karat tells you how many parts in 24 are pure gold. 18K is 18 parts gold and 6 parts other metals, or 75%.
           </p>
+          {rates?.estimated ? (
+            <p className="mt-3 text-sm text-warning">{WHOLE_MARKET_ESTIMATE}.</p>
+          ) : rates ? (
+            <p className="tabular mt-3 text-sm text-muted">
+              Source:{" "}
+              <a href={rates.sourceUrl} className="text-gold underline-offset-4 hover:underline" target="_blank" rel="noopener noreferrer">
+                {rates.source}
+              </a>
+              {rates.sourceUpdated ? ` · “${rates.sourceUpdated}”` : ""} as of {formatDubaiTime(rates.checkedAt)} (Dubai time)
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-warning">Dubai gold rates are unavailable right now.</p>
+          )}
+          <p className="mt-1 text-sm text-muted">Dubai rates exclude 5% VAT and making charges.</p>
 
           <div className="mt-8 overflow-x-auto rounded-xl border border-line">
             <table className="tabular w-full min-w-[34rem] text-sm">
@@ -224,7 +242,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     Parts per 24
                   </th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Melt value AED/g
+                    Dubai rate AED/g
                   </th>
                   {goldSpreads.length ? (
                     <>
@@ -340,18 +358,24 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
               </span>
             </summary>
             <div className="mt-4 grid gap-3 text-sm text-muted">
+              <p>
+                <span className="text-fg">Gold</span> follows Dubai&rsquo;s official retail rates for 24K, 22K, 21K, 18K and 14K, as published
+                by the Dubai Jewellery Group. We read them every 10 minutes. Any other purity is worked out between the two nearest karats and
+                labelled as an estimate. If the Dubai rates can&rsquo;t be read for two hours, we show an estimate from the world gold price,
+                clearly labelled, until they are back.
+              </p>
               <p className="tabular rounded-lg bg-surface-sunk px-4 py-3 text-fg">
-                AED per gram = (USD per troy ounce × USD/AED) ÷ {GRAMS_PER_TROY_OUNCE} × purity
+                AED per gram = (USD per troy ounce × {CURRENCY.usdPeg}) ÷ {GRAMS_PER_TROY_OUNCE} × purity
               </p>
               <p>
-                Spot prices are quoted in US dollars per troy ounce ({GRAMS_PER_TROY_OUNCE} g). We convert to dirhams at the fixed
-                rate of {CURRENCY.usdPeg} per dollar, divide by the grams in a troy ounce, then multiply by the purity: 0.999 for 24K, 0.916 for 22K, 0.875 for 21K,
-                0.75 for 18K and so on.
+                <span className="text-fg">Silver, platinum and palladium</span> follow the world spot price, quoted in US dollars per troy ounce
+                ({GRAMS_PER_TROY_OUNCE} g). We convert to dirhams at the fixed rate of {CURRENCY.usdPeg} per dollar, divide by the grams in a troy
+                ounce, then multiply by the purity: 0.999, 0.925 and so on.
               </p>
-              {gold && market.usdAed ? (
+              {gold ? (
                 <p className="tabular">
-                  Today, 18K: ({formatUsd(gold.usdPerOz)} × {market.usdAed.toFixed(4)}) ÷ {GRAMS_PER_TROY_OUNCE} × 0.75 ={" "}
-                  <span className="text-fg">{formatPerGram(gold.aedPerGram * 0.75)}</span> per gram.
+                  Today, pure gold at spot: ({formatUsd(gold.usdPerOz)} × {CURRENCY.usdPeg}) ÷ {GRAMS_PER_TROY_OUNCE} ={" "}
+                  <span className="text-fg">{formatPerGram(gold.aedPerGram)}</span> per gram, before Dubai&rsquo;s retail margin.
                 </p>
               ) : null}
               <p>
@@ -364,7 +388,14 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
           <div className="text-sm text-muted">
             <h2 className="font-display text-lg text-fg">Sources</h2>
             <ul className="mt-3 grid gap-1.5">
-              <li>Metals: {sources.length ? sources.join(", ") : "unavailable right now"}</li>
+              <li>
+                Gold rates:{" "}
+                <a href={DUBAI_RATE_URL} className="text-gold underline-offset-4 hover:underline" target="_blank" rel="noopener noreferrer">
+                  {DUBAI_RATE_SOURCE}
+                </a>
+                {rates?.estimated ? " (unavailable: showing an estimate)" : ""}
+              </li>
+              <li>Spot metals: {sources.length ? sources.join(", ") : "unavailable right now"}</li>
               <li>USD/AED: fixed at {CURRENCY.usdPeg} (UAE Central Bank peg)</li>
               <li className="tabular">Last checked: {formatDubaiDateTime(market.checkedAt)} (Dubai time)</li>
             </ul>
@@ -376,8 +407,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
               </ul>
             ) : null}
             <p className="mt-5 rounded-lg border border-line px-4 py-3 text-xs">
-              Indicative prices for reference; dealer prices vary. Jewellery sells above melt value because of workmanship, and every shop
-              sets its own buying and selling margin.
+              Indicative prices for reference; dealer prices vary. Dubai rates exclude 5% VAT and making charges, and every shop sets its own
+              buying and selling margin.
             </p>
             <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/tools/calculator" className="text-gold underline-offset-4 hover:underline">

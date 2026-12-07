@@ -7,7 +7,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import type { Metal } from "@/config/catalog";
 import type { Market } from "@/lib/market";
 import { formatAed } from "@/lib/money";
-import { ALERT_COOLDOWN_MS, ALERT_KARATS, MAX_ALERTS_PER_USER, alertLabel, distanceToTarget, isOnTargetSide, priceAtPurity, type AlertDirection } from "@/lib/server/alerts/logic";
+import { ALERT_COOLDOWN_MS, ALERT_KARATS, MAX_ALERTS_PER_USER, alertLabel, distanceToTarget, isOnTargetSide, priceForAlert, type AlertDirection } from "@/lib/server/alerts/logic";
 // Safety net: make sure the checker is hooked onto the price engine in this server's module graph too.
 import "@/lib/server/alerts/register";
 import { channelStatuses } from "@/lib/server/channels/link";
@@ -66,7 +66,7 @@ export default async function AlertsPage() {
               {alerts.length} of {MAX_ALERTS_PER_USER}
             </span>
           </div>
-          <AlertForm prices={prices} karats={ALERT_KARATS} linked={linked} remaining={MAX_ALERTS_PER_USER - alerts.length} />
+          <AlertForm prices={prices} goldRates={market?.goldRates?.perGram ?? null} karats={ALERT_KARATS} linked={linked} remaining={MAX_ALERTS_PER_USER - alerts.length} />
         </CardBody>
       </Card>
 
@@ -94,7 +94,7 @@ export default async function AlertsPage() {
               const direction = a.direction as AlertDirection;
               const target = Number(a.targetAedPerGram);
               const base = prices[a.metal as Metal];
-              const now = base != null ? priceAtPurity(base, a.metal, a.karat) : null;
+              const now = base != null ? priceForAlert({ pure: base, goldRates: market?.goldRates?.perGram ?? null }, a.metal, a.karat) : null;
               const met = now != null && isOnTargetSide(direction, now, target);
               const resting = isResting(a.lastTriggeredAt);
               return (

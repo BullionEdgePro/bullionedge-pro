@@ -3,7 +3,7 @@ import type { QuoteStatus, SellQuoteInput } from "@/app/sell/schema";
 import { SELL_BRANCHES } from "@/app/sell/schema";
 import { ADMIN_ROLES, hasAnyRole } from "@/config/roles";
 import { METALS, type Metal } from "@/config/catalog";
-import { meltValueAed } from "@/lib/market";
+import { ratePerGramAed } from "@/lib/market";
 import { fractionFor } from "@/lib/prices-format";
 import { audit } from "./audit";
 import { db } from "./db";
@@ -28,10 +28,10 @@ function purityLabel(metal: string, purity: number | null | undefined) {
 
 export async function createSellQuote(input: SellQuoteInput, ctx: { userId: string | null; ip: string }) {
   const market = await getMarket();
-  const pure = market.metals[input.metal]?.aedPerGram ?? null;
   const fraction = fractionFor(input.metal, input.purity);
+  const rate = fraction ? ratePerGramAed(market, input.metal, fraction) : null;
   // 0 means "no price was available when they asked"; the inbox says so.
-  const melt = pure && fraction ? meltValueAed(pure, input.weightGrams, fraction) : 0;
+  const melt = rate ? rate.aedPerGram * input.weightGrams : 0;
 
   const quote = await db.sellQuote.create({
     data: {
@@ -44,7 +44,7 @@ export async function createSellQuote(input: SellQuoteInput, ctx: { userId: stri
       weightGrams: input.weightGrams,
       estimateAed: Math.round(melt * 100) / 100,
       branch: input.branch,
-      preferredDate: input.preferredDate ? new Date(`${input.preferredDate}T00:00:00+08:00`) : null,
+      preferredDate: input.preferredDate ? new Date(`${input.preferredDate}T00:00:00+04:00`) : null,
       notes: input.notes ?? null,
     },
     select: { id: true },

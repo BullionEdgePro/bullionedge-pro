@@ -47,11 +47,11 @@ describe("formatting", () => {
 });
 
 describe("tables", () => {
-  it("prices every karat from the fineness table", () => {
-    const rows = karatRows(8000);
-    expect(rows.map((r) => r.karat)).toEqual([24, 22, 21, 20, 18, 14, 10, 9, 6]);
+  it("prices Dubai's five karats on the published rates", () => {
+    const rows = karatRows({ perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" });
+    expect(rows.map((r) => r.karat)).toEqual([24, 22, 21, 18, 14]);
     const k18 = rows.find((r) => r.karat === 18)!;
-    expect(k18.aedPerGram).toBeCloseTo(6000);
+    expect(k18.aedPerGram).toBe(344.75);
     expect(k18.purityPct).toBe(75);
     expect(k18.partsPer24).toBe(18);
     expect(rows[0]!.partsPer24).toBe(23.98);
@@ -178,5 +178,28 @@ describe("market status", () => {
     expect(marketStatus({ ...base, marketClosed: true } as never).tone).toBe("closed");
     expect(marketStatus(null).tone).toBe("none");
     expect(marketStatus({ ...base, metals: { gold: null, silver: null, platinum: null, palladium: null } } as never).tone).toBe("none");
+  });
+});
+
+describe("estimate labels", () => {
+  const goldRates = { perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" };
+
+  it("says nothing for a published Dubai rate or another metal", async () => {
+    const { estimateLabel } = await import("./prices-format");
+    expect(estimateLabel({ goldRates }, "gold", { aedPerGram: 1, estimated: false })).toBeNull();
+    expect(estimateLabel({ goldRates }, "silver", { aedPerGram: 1, estimated: false })).toBeNull();
+    expect(estimateLabel({ goldRates }, "gold", null)).toBeNull();
+  });
+
+  it("names a non-standard purity as estimated from Dubai rates", async () => {
+    const { estimateLabel } = await import("./prices-format");
+    expect(estimateLabel({ goldRates }, "gold", { aedPerGram: 1, estimated: true })).toBe("Estimated from today's Dubai rates");
+  });
+
+  it("names a whole-market estimate as from the world gold price", async () => {
+    const { estimateLabel } = await import("./prices-format");
+    const label = "Estimate from the world gold price — Dubai rate unavailable";
+    expect(estimateLabel({ goldRates: { ...goldRates, estimated: true } }, "gold", { aedPerGram: 1, estimated: true })).toBe(label);
+    expect(estimateLabel({ goldRates: null }, "gold", { aedPerGram: 1, estimated: true })).toBe(label);
   });
 });

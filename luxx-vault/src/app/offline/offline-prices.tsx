@@ -7,14 +7,19 @@ import { Button } from "@/components/ui/button";
 import { formatAed } from "@/lib/money";
 
 type MetalPrice = { aedPerGram: number } | null;
-type MarketJson = { metals: Record<"gold" | "silver" | "platinum" | "palladium", MetalPrice>; checkedAt: string; delayed?: boolean };
+type MarketJson = {
+  metals: Record<"gold" | "silver" | "platinum" | "palladium", MetalPrice>;
+  goldRates?: { perGram: Record<24 | 22 | 21 | 18 | 14, number>; estimated: boolean } | null;
+  checkedAt: string;
+  delayed?: boolean;
+};
 
 const GOLD_ROWS = [
-  { label: "24K", purity: 0.999 },
-  { label: "22K", purity: 0.916 },
-  { label: "21K", purity: 0.875 },
-  { label: "18K", purity: 0.75 },
-  { label: "14K", purity: 0.585 },
+  { label: "24K", karat: 24, purity: 0.999 },
+  { label: "22K", karat: 22, purity: 0.916 },
+  { label: "21K", karat: 21, purity: 0.875 },
+  { label: "18K", karat: 18, purity: 0.75 },
+  { label: "14K", karat: 14, purity: 0.585 },
 ] as const;
 const OTHERS = [
   { key: "silver", label: "Silver" },
@@ -89,13 +94,13 @@ export function OfflinePrices() {
         <div className="grid gap-4 sm:grid-cols-[1.4fr_1fr]">
           <section aria-labelledby="gold-title" className="rounded-2xl border border-line bg-surface p-5">
             <h2 id="gold-title" className="text-lg">
-              Gold, per gram
+              Gold, per gram{market.goldRates && !market.goldRates.estimated ? " (Dubai rate)" : " (estimate)"}
             </h2>
             <dl className="mt-3 divide-y divide-line">
               {GOLD_ROWS.map((r) => (
                 <div key={r.label} className="flex items-baseline justify-between py-2.5">
                   <dt className="font-display tracking-wide text-champagne">{r.label}</dt>
-                  <dd className="font-semibold tabular">{gold ? formatAed(gold * r.purity, true) : "—"}</dd>
+                  <dd className="font-semibold tabular">{market.goldRates ? formatAed(market.goldRates.perGram[r.karat], true) : gold ? formatAed(gold * r.purity, true) : "—"}</dd>
                 </div>
               ))}
             </dl>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Market } from "@/lib/market";
-import { purityFromKarat } from "@/lib/market";
+import { purityFromKarat, ratePerGramAed } from "@/lib/market";
 import { DASH, formatDubaiTime, formatPerGram } from "@/lib/prices-format";
 import { Change } from "./change";
 import { useLiveMarket } from "./use-live-market";
@@ -14,8 +14,9 @@ function items(market: Market | null): Item[] {
   const g = market?.metals.gold ?? null;
   const per = (metal: "silver" | "platinum" | "palladium") => market?.metals[metal] ?? null;
   return [
-    { label: "Gold 24K", value: formatPerGram(g ? g.aedPerGram * purityFromKarat(24) : null), change: g?.change24hPct },
-    { label: "Gold 18K", value: formatPerGram(g ? g.aedPerGram * purityFromKarat(18) : null), change: g?.change24hPct },
+    { label: "Gold 24K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(24))?.aedPerGram), change: g?.change24hPct },
+    { label: "Gold 22K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(22))?.aedPerGram), change: g?.change24hPct },
+    { label: "Gold 18K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(18))?.aedPerGram), change: g?.change24hPct },
     { label: "Silver", value: formatPerGram(per("silver")?.aedPerGram), change: per("silver")?.change24hPct },
     { label: "Platinum", value: formatPerGram(per("platinum")?.aedPerGram), change: per("platinum")?.change24hPct },
     { label: "Palladium", value: formatPerGram(per("palladium")?.aedPerGram), change: per("palladium")?.change24hPct },

@@ -14,7 +14,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Badge, ProductBadge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
-import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf } from "@/config/catalog";
+import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf, type Metal } from "@/config/catalog";
 import { STAFF_ROLES } from "@/config/roles";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
@@ -23,6 +23,7 @@ import { getSpot } from "@/lib/server/marketplace/context";
 import { gramsLabel, purityLabel, timeAgo } from "@/lib/server/marketplace/describe";
 import { REPORT_HIDE_THRESHOLD, valuationOf } from "@/lib/server/marketplace/listings";
 import { statsForOne } from "@/lib/server/marketplace/stats";
+import { goldRateAed } from "@/lib/gold-rates";
 import { itemPurity, premiumLabel } from "@/lib/server/marketplace/valuation";
 import { placeLabel } from "@/lib/locations";
 import { formatAed } from "@/lib/money";
@@ -87,7 +88,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
   ]);
   const v = valuationOf(listing, spot);
   const purity = itemPurity(listing);
-  const pureSpot = listing.metal ? spot[listing.metal as keyof typeof spot] : undefined;
+  // Gold is valued on Dubai's published rate for its karat; other metals on spot × purity.
+  const dubaiRate = listing.metal === "gold" && spot.goldRates && purity !== null ? goldRateAed(spot.goldRates, purity * 1000) : null;
+  const pureSpot = listing.metal && listing.metal !== "goldRates" ? (spot[listing.metal as Metal] as number | undefined) : undefined;
   const underReview = listing.reportCount >= REPORT_HIDE_THRESHOLD;
   const available = status === "active" && !underReview;
   const sellerName = listing.seller.profile?.displayName ?? listing.seller.name;
@@ -216,20 +219,31 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 <h2 id="breakdown-title" className="font-display text-sm tracking-[0.2em] text-champagne uppercase">
                   Live price breakdown
                 </h2>
-                {purity !== null && pureSpot && v.meltAed !== null ? (
+                {purity !== null && (dubaiRate || pureSpot) && v.meltAed !== null ? (
                   <dl className="mt-4 grid gap-2 text-sm tabular">
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">Weight</dt>
                       <dd>{Number(listing.weightGrams)} g</dd>
                     </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted">× Purity ({purityLabel(listing)})</dt>
-                      <dd>{purity.toFixed(3)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted">× Pure {listing.metal} spot, per gram</dt>
-                      <dd>{formatAed(pureSpot, true)}</dd>
-                    </div>
+                    {dubaiRate ? (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted">
+                          × Dubai {purityLabel(listing)} rate, per gram{dubaiRate.estimated ? " (estimate)" : ""}
+                        </dt>
+                        <dd>{formatAed(dubaiRate.aedPerGram, true)}</dd>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-muted">× Purity ({purityLabel(listing)})</dt>
+                          <dd>{purity.toFixed(3)}</dd>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-muted">× Pure {listing.metal} spot, per gram</dt>
+                          <dd>{formatAed(pureSpot ?? 0, true)}</dd>
+                        </div>
+                      </>
+                    )}
                     <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
                       <dt>= Melt value today</dt>
                       <dd>{formatAed(v.meltAed)}</dd>

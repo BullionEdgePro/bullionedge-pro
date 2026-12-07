@@ -13,7 +13,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { ProductBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/config/brand";
-import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf } from "@/config/catalog";
+import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf, type Metal } from "@/config/catalog";
 import { ADMIN_ROLES } from "@/config/roles";
 import { formatAed } from "@/lib/money";
 import { layawaySchedule } from "@/lib/shop";
@@ -22,6 +22,7 @@ import { mediaUrl } from "@/lib/server/media";
 import { normaliseCode } from "@/lib/server/marketplace/codes";
 import { getSpot } from "@/lib/server/marketplace/context";
 import { gramsLabel, purityLabel } from "@/lib/server/marketplace/describe";
+import { goldRateAed } from "@/lib/gold-rates";
 import { itemPurity, premiumLabel } from "@/lib/server/marketplace/valuation";
 import { listShopProducts, productValuation } from "@/lib/server/shop/products";
 import { getShopSettings, pickupBranches } from "@/lib/server/shop/settings";
@@ -62,7 +63,9 @@ export default async function ProductPage({ params }: Props) {
   const [{ spot, delayed }, settings, related] = await Promise.all([getSpot(), getShopSettings(), listShopProducts({ category: p.category, limit: 5 })]);
   const v = productValuation(p, spot);
   const purity = itemPurity(p);
-  const pureSpot = p.metal ? spot[p.metal as keyof typeof spot] : undefined;
+  // Gold is valued on Dubai's published rate for its karat; other metals on spot × purity.
+  const dubaiRate = p.metal === "gold" && spot.goldRates && purity !== null ? goldRateAed(spot.goldRates, purity * 1000) : null;
+  const pureSpot = p.metal && p.metal !== "goldRates" ? (spot[p.metal as Metal] as number | undefined) : undefined;
   const available = p.status === "active" && p.stock > 0 && v.priceAed !== null;
   const photos = p.images.map((i) => ({ id: i.mediaId, url: mediaUrl(i.mediaId) }));
   const branches = pickupBranches();
@@ -213,20 +216,31 @@ export default async function ProductPage({ params }: Props) {
                 <h2 id="breakdown-title" className="font-display text-sm tracking-[0.2em] text-champagne uppercase">
                   Live price breakdown
                 </h2>
-                {purity !== null && pureSpot && v.meltAed !== null ? (
+                {purity !== null && (dubaiRate || pureSpot) && v.meltAed !== null ? (
                   <dl className="mt-4 grid gap-2 text-sm tabular">
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">Weight</dt>
                       <dd>{Number(p.weightGrams)} g</dd>
                     </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted">× Purity ({purityLabel(p)})</dt>
-                      <dd>{purity.toFixed(3)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted">× Pure {p.metal} spot, per gram</dt>
-                      <dd>{formatAed(pureSpot, true)}</dd>
-                    </div>
+                    {dubaiRate ? (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted">
+                          × Dubai {purityLabel(p)} rate, per gram{dubaiRate.estimated ? " (estimate)" : ""}
+                        </dt>
+                        <dd>{formatAed(dubaiRate.aedPerGram, true)}</dd>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-muted">× Purity ({purityLabel(p)})</dt>
+                          <dd>{purity.toFixed(3)}</dd>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-muted">× Pure {p.metal} spot, per gram</dt>
+                          <dd>{formatAed(pureSpot ?? 0, true)}</dd>
+                        </div>
+                      </>
+                    )}
                     <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
                       <dt>= Melt value today</dt>
                       <dd>{formatAed(v.meltAed)}</dd>

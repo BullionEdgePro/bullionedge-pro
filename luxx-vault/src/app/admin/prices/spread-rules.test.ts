@@ -44,7 +44,7 @@ describe("spread rows", () => {
 
   it("offers a slot per metal purity and product type", () => {
     const slots = allSpreadSlots();
-    expect(slots.filter((s) => s.metal === "gold" && s.productType === "jewelry")).toHaveLength(9);
+    expect(slots.filter((s) => s.metal === "gold" && s.productType === "jewelry")).toHaveLength(5); // Dubai: 24, 22, 21, 18, 14K
     expect(new Set(slots.map((s) => s.key)).size).toBe(slots.length);
   });
 });

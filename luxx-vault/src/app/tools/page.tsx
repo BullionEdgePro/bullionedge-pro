@@ -5,7 +5,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
-import { purityFromKarat } from "@/lib/market";
+import { purityFromKarat, ratePerGramAed } from "@/lib/market";
 import { formatPerGram, marketStatus } from "@/lib/prices-format";
 import { getMarket } from "@/lib/server/prices/engine";
 import { getSession } from "@/lib/server/session";
@@ -54,7 +54,6 @@ const MORE = [
 
 export default async function ToolsPage() {
   const [session, market] = await Promise.all([getSession(), getMarket()]);
-  const gold = market.metals.gold;
   const status = marketStatus(market);
 
   return (
@@ -81,7 +80,7 @@ export default async function ToolsPage() {
               <Calculator className="size-7 text-champagne" aria-hidden />
               <h2 className="mt-5 text-2xl text-fg sm:text-4xl">Gold value calculator</h2>
               <p className="measure mt-3 text-muted">
-                Karat or fineness, weight in any unit, or a specific-gravity reading. See the melt value in dirhams at today&rsquo;s price.
+                Karat or fineness, weight in any unit, or a specific-gravity reading. See the value in dirhams at today&rsquo;s Dubai rate.
               </p>
               <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                 Open the calculator <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
@@ -91,7 +90,7 @@ export default async function ToolsPage() {
               {[24, 21, 18].map((k) => (
                 <div key={k}>
                   <dt className="font-display text-sm text-champagne">{k}K</dt>
-                  <dd className="mt-1 text-lg font-semibold text-fg sm:text-xl">{formatPerGram(gold ? gold.aedPerGram * purityFromKarat(k) : null)}</dd>
+                  <dd className="mt-1 text-lg font-semibold text-fg sm:text-xl">{formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(k))?.aedPerGram ?? null)}</dd>
                   <dd className="text-xs text-muted">per gram</dd>
                 </div>
               ))}

@@ -6,9 +6,9 @@ import { useLiveMarket } from "@/components/prices/use-live-market";
 import { Field, Input, Select } from "@/components/ui/field";
 import { METALS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { UNITS, meltValueAed, toGrams, type Market, type Unit } from "@/lib/market";
+import { UNITS, ratePerGramAed, toGrams, type Market, type Unit } from "@/lib/market";
 import { formatAed } from "@/lib/money";
-import { formatPerGram, marketStatus, offerVerdict, parseAmount, purityOptions, type OfferVerdict } from "@/lib/prices-format";
+import { estimateLabel, formatPerGram, marketStatus, offerVerdict, parseAmount, purityOptions, type OfferVerdict } from "@/lib/prices-format";
 
 const COPY: Record<OfferVerdict, { tone: "danger" | "warning" | "success" | "info"; title: string; body: string }> = {
   suspicious: {
@@ -64,11 +64,12 @@ export function OfferCheck({ initial }: { initial: Market }) {
 
   const options = purityOptions(metal);
   const fraction = options.find((o) => o.value === purity)?.fraction ?? null;
-  const pure = market?.metals[metal]?.aedPerGram ?? null;
+  const rate = fraction ? ratePerGramAed(market, metal, fraction) : null;
+  const estimate = estimateLabel(market, metal, rate);
   const price = parseAmount(priceRaw);
   const weight = parseAmount(weightRaw);
   const grams = weight ? toGrams(weight, unit) : null;
-  const melt = pure && grams && fraction ? meltValueAed(pure, grams, fraction) : null;
+  const melt = rate && grams ? rate.aedPerGram * grams : null;
   const total = price && grams ? (priceKind === "total" ? price : price * grams) : null;
   const result = total && melt ? offerVerdict(total, melt) : null;
   const copy = result ? COPY[result.verdict] : null;
@@ -154,6 +155,7 @@ export function OfferCheck({ initial }: { initial: Market }) {
               <dt className="text-muted">Melt value today</dt>
               <dd className="font-semibold text-fg">{melt ? formatAed(melt) : "—"}</dd>
             </div>
+            {estimate ? <p className="text-xs text-warning">{estimate}</p> : null}
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Asking price</dt>
               <dd className="font-semibold text-fg">{total ? formatAed(total) : "—"}</dd>

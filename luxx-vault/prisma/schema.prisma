@@ -311,7 +311,7 @@ model PriceSnapshot {
   metal      String
   usdPerOz   Decimal  @db.Decimal(12, 4)
   usdAed     Decimal  @db.Decimal(10, 4)
-  /// Pure metal, PHP per gram.
+  /// Pure metal, AED per gram.
   aedPerGram Decimal  @db.Decimal(12, 4)
   source     String
   fxSource   String
@@ -321,6 +321,29 @@ model PriceSnapshot {
 
   @@index([metal, createdAt])
   @@map("price_snapshot")
+}
+
+/// Dubai's published retail gold rates, AED per gram before VAT and making
+/// charges. `estimated` rows are ours, worked out from spot while the Dubai
+/// source was unavailable.
+model GoldRateSnapshot {
+  id            String   @id @default(cuid())
+  k24           Decimal  @db.Decimal(10, 2)
+  k22           Decimal  @db.Decimal(10, 2)
+  k21           Decimal  @db.Decimal(10, 2)
+  k18           Decimal  @db.Decimal(10, 2)
+  k14           Decimal  @db.Decimal(10, 2)
+  estimated     Boolean  @default(false)
+  source        String
+  /// The source's own "Updated …" text.
+  sourceUpdated String?
+  /// Gold spot (USD/oz) when this card was read, so an estimate can follow the move since.
+  spotUsdPerOz  Decimal  @db.Decimal(12, 4)
+  createdAt     DateTime @default(now())
+
+  @@index([estimated, createdAt])
+  @@index([createdAt])
+  @@map("gold_rate_snapshot")
 }
 
 /// Daily closing price per metal, for charts and the performance table.

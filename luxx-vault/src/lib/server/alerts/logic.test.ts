@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALERT_COOLDOWN_MS, alertMessage, alertPurity, distanceToTarget, evaluateAlert, priceAtPurity, type AlertState } from "./logic";
+import { ALERT_COOLDOWN_MS, alertMessage, alertPurity, distanceToTarget, evaluateAlert, priceAtPurity, priceForAlert, type AlertState } from "./logic";
 import { createAlertSchema } from "./schema";
 
 const t0 = new Date("2026-09-30T00:00:00Z");
@@ -114,5 +114,19 @@ describe("createAlertSchema", () => {
     expect(createAlertSchema.safeParse({ ...base, target: "99999999" }).success).toBe(false);
     expect(createAlertSchema.safeParse({ ...base, target: "10.001" }).success).toBe(false);
     expect(createAlertSchema.safeParse({ ...base, channels: ["sms"] }).success).toBe(false);
+  });
+});
+
+describe("priceForAlert", () => {
+  const rates = { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 } as const;
+
+  it("follows the Dubai rate for the karat the alert names", () => {
+    expect(priceForAlert({ pure: 446.46, goldRates: rates }, "gold", 22)).toBe(419.25);
+  });
+
+  it("uses spot for pure gold, other metals, and before the first Dubai reading", () => {
+    expect(priceForAlert({ pure: 446.46, goldRates: rates }, "gold", null)).toBe(446.46);
+    expect(priceForAlert({ pure: 6, goldRates: rates }, "silver", null)).toBe(6);
+    expect(priceForAlert({ pure: 8000, goldRates: null }, "gold", 22)).toBeCloseTo(7328);
   });
 });

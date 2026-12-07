@@ -20,12 +20,15 @@ type MetalKey = (typeof METALS)[number]["value"];
 
 export function AlertForm({
   prices,
+  goldRates,
   karats,
   linked,
   remaining,
 }: {
   /** Pure-metal AED per gram, or null when unknown. */
   prices: Record<MetalKey, number | null>;
+  /** Dubai's published gold rate per karat, or null before the first reading. */
+  goldRates: Partial<Record<number, number>> | null;
   karats: readonly number[];
   linked: { viber: boolean; messenger: boolean };
   remaining: number;
@@ -42,7 +45,8 @@ export function AlertForm({
   const [direction, setDirection] = useState<"above" | "below">("above");
 
   const purity = metal === "gold" && karat !== "pure" ? purityFromKarat(Number(karat)) : 1;
-  const now = prices[metal] != null ? prices[metal]! * purity : null;
+  const karatRate = metal === "gold" && karat !== "pure" ? goldRates?.[Number(karat)] : undefined;
+  const now = karatRate ?? (prices[metal] != null ? prices[metal]! * purity : null);
   const quick = useMemo(() => (direction === "above" ? [1, 2, 5] : [-1, -2, -5]), [direction]);
   const errors = state && !state.ok ? state.fieldErrors ?? {} : {};
 
@@ -72,7 +76,7 @@ export function AlertForm({
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Purity" error={errors.karat} hint={metal === "gold" ? "Karat prices follow the fineness table on /prices." : "Other metals follow the pure spot price."}>
+        <Field label="Purity" error={errors.karat} hint={metal === "gold" ? "Karat prices follow Dubai’s published rates on /prices." : "Other metals follow the pure spot price."}>
           {(p) =>
             metal === "gold" ? (
               <Select {...p} name="karat" value={karat} onChange={(e) => setKarat(e.target.value)}>

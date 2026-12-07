@@ -7,10 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { COMMON_STAMPS, decodeHallmarks, type Colour, type HallmarkMetal } from "@/lib/hallmarks";
+import { goldRateAed, type GoldRates } from "@/lib/gold-rates";
 import { formatAed } from "@/lib/money";
 
 type Prices = Partial<Record<HallmarkMetal, { aedPerGram: number } | null>>;
-type MarketJson = { metals?: Prices; checkedAt?: string; delayed?: boolean };
+type MarketJson = { metals?: Prices; goldRates?: GoldRates | null; checkedAt?: string; delayed?: boolean };
 
 
 const COLOURS: { value: Colour; label: string; swatch: string }[] = [
@@ -43,7 +44,12 @@ export function HallmarkDecoder() {
 
   const d = useMemo(() => decodeHallmarks(text, colour), [text, colour]);
   const pure = d.reading ? market?.metals?.[d.reading.metal]?.aedPerGram ?? null : null;
-  const perGram = d.reading && pure ? pure * d.reading.purity : null;
+  const perGram =
+    d.reading?.metal === "gold" && market?.goldRates
+      ? goldRateAed(market.goldRates, d.reading.purity * 1000).aedPerGram
+      : d.reading && pure
+        ? pure * d.reading.purity
+        : null;
 
   function tap(stamp: string) {
     setText((t) => (t.trim() ? `${t.trim()} ${stamp}` : stamp));

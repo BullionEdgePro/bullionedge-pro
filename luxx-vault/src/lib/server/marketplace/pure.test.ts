@@ -92,6 +92,13 @@ describe("valuation", () => {
     expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 54_000 }, spot).belowMelt).toBe(false);
   });
 
+  it("values gold on the Dubai rate when the table carries it", () => {
+    const goldRates = { perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" };
+    const v = valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 4000 }, { ...spot, goldRates });
+    expect(v.meltAed).toBeCloseTo(3447.5);
+    expect(valueItem({ metal: "silver", finenessPermille: 925, weightGrams: 10, pricingMode: "fixed", priceAed: 1000 }, { ...spot, goldRates }).meltAed).toBeCloseTo(925);
+  });
+
   it("has no melt value for stones", () => {
     const v = valueItem({ metal: null, weightGrams: 1, pricingMode: "fixed", priceAed: 90_000 }, spot);
     expect(v.meltAed).toBeNull();
