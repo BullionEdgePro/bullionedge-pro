@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "brand:icons": "tsx scripts/build-icons.ts",
-    "images": "tsx scripts/process-images.ts",
     "audit:reference": "tsx scripts/audit-reference.ts",
     "screenshots": "tsx scripts/screenshot-pages.ts",
     "brand:logo": "tsx scripts/build-logo.ts",

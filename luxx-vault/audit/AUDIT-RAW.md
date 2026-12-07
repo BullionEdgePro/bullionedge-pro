@@ -99,7 +99,7 @@ Console errors: 6 (first: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FA
 
 ## `/about` — About Metal Market PH — Our Mission & Story
 
-Screenshots: `screenshots/about-1440.png`, `screenshots/about-390.png`
+Screenshots: removed (the page shows a person; no photos of people are kept in this public repo).
 
 Headings:
 

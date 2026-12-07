@@ -25,7 +25,7 @@ const DB_URL = process.env.DATABASE_URL ?? "";
 const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
 const RUN = Date.now().toString(36).toUpperCase();
 const TITLE = `E2E ${RUN} 18K Italian Figaro chain`;
-const PHOTO = "public/images/team/team-formal-960.webp";
+const PHOTO = "e2e/fixtures/test-item-a.webp";
 const PAY_TEXT = `E2E ${RUN} GCash: test account only (local database)`;
 
 const expect = baseExpect.configure({ timeout: 20_000 });

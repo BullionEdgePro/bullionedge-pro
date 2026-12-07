@@ -2,8 +2,8 @@ import { Emblem } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 
 /**
- * Neutral stand-in until the owner's product photos are processed
- * (brand-assets/products → npm run images). Never stock jewellery photos.
+ * Neutral stand-in where a product photo would go. The site ships no photos:
+ * sellers upload their own; never stock jewellery photos.
  */
 export function PlaceholderPhoto({
   label,

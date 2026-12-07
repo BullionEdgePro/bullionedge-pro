@@ -33,7 +33,7 @@ const RUN = Date.now().toString(36).toUpperCase();
 const TITLE_A = `E2E ${RUN} 18K Saudi rope necklace`;
 const TITLE_B = `E2E ${RUN} 18K local bracelet, priced low`;
 const WANTED_TITLE = `E2E ${RUN} wanted 18K Saudi bracelet`;
-const PHOTOS = ["public/images/team/team-formal-960.webp", "public/images/team/team-candid-960.webp"];
+const PHOTOS = ["e2e/fixtures/test-item-a.webp", "e2e/fixtures/test-item-b.webp"];
 const FLAGGED = "Can you text me on 0917 123 4567? I'd rather you send to my GCash so we can finish faster.";
 const CLEAN = "Is the clasp original, and is the hallmark clear on the scale photo?";
 

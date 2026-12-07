@@ -25,7 +25,7 @@ const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
 const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
 const RUN = Date.now().toString(36).toUpperCase();
-const PHOTO = "public/images/team/team-formal-960.webp";
+const PHOTO = "e2e/fixtures/test-item-a.webp";
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTWXYZ";
 const CODE = `TR-${Array.from({ length: 5 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("")}`;
 
