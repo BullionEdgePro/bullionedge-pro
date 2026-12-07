@@ -64,7 +64,7 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
             Buy and sell spreads
           </h2>
           <p className="measure mt-2 text-sm text-muted">
-            Set what Luxx4less pays and charges as a percentage of melt value. These appear on the prices page, the calculator and the
+            Set what Orvane pays and charges as a percentage of melt value. These appear on the prices page, the calculator and the
             &ldquo;Sell to us&rdquo; estimate as &ldquo;We buy at&rdquo; and &ldquo;We sell at&rdquo;. Every change is recorded in the audit log.
             {lastEdit ? ` Last changed ${formatDubaiDateTime(lastEdit)}.` : " Nothing is set yet, so the site says prices are confirmed in store."}
           </p>
@@ -78,7 +78,7 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
           <h2 id="quotes-title" className="text-xl text-fg">
             Sell requests
           </h2>
-          <p className="mt-2 text-sm text-muted">Requests from the &ldquo;Sell to Luxx4less&rdquo; page. The estimate is melt value when they asked, not an offer.</p>
+          <p className="mt-2 text-sm text-muted">Requests from the &ldquo;Sell to Orvane&rdquo; page. The estimate is melt value when they asked, not an offer.</p>
         </div>
 
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">

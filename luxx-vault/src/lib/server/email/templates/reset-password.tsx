@@ -3,9 +3,9 @@ import { EmailLayout, emailStyles as s } from "./layout";
 
 export function ResetPassword({ name, url, baseUrl }: { name: string; url: string; baseUrl: string }) {
   return (
-    <EmailLayout preview="Reset your Luxx4less password" baseUrl={baseUrl}>
+    <EmailLayout preview="Reset your Orvane password" baseUrl={baseUrl}>
       <Text style={s.h1}>Reset your password</Text>
-      <Text style={s.p}>Hi {name}, someone asked to reset the password for your Luxx4less account. If it was you, choose a new one here.</Text>
+      <Text style={s.p}>Hi {name}, someone asked to reset the password for your Orvane account. If it was you, choose a new one here.</Text>
       <Button href={url} style={s.button}>
         Choose a new password
       </Button>

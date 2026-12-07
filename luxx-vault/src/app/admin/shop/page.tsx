@@ -50,7 +50,7 @@ export default async function AdminShopPage({ searchParams }: { searchParams: Pr
         <div>
           <h1 className="text-3xl">Official shop</h1>
           <p className="mt-1 text-sm text-muted">
-            Pieces Luxx4less sells itself, at <Link href="/shop" className="text-champagne hover:underline">/shop</Link>. {count("active")} published, {count("draft")} drafts.
+            Pieces Orvane sells itself, at <Link href="/shop" className="text-champagne hover:underline">/shop</Link>. {count("active")} published, {count("draft")} drafts.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

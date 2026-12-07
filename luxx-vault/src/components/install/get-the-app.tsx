@@ -8,7 +8,7 @@ const STEPS = [
   { title: "Download", body: "Tap the gold button. The file is small, about 1.4 MB." },
   { title: "Allow the install", body: "Android asks once to allow installs from your browser. Tap Settings, switch it on, then go back." },
   { title: "Install", body: "Tap Install. If Play Protect says it doesn't recognise the app yet, choose Install anyway: it's new, not unsafe." },
-  { title: "Open Luxx4less", body: "It opens full screen with your account, alerts and prices, and updates itself with the site." },
+  { title: "Open Orvane", body: "It opens full screen with your account, alerts and prices, and updates itself with the site." },
 ];
 
 /**
@@ -34,7 +34,7 @@ export function GetTheApp() {
               <p className="flex items-center gap-2 text-sm font-semibold text-champagne">
                 <Smartphone className="size-4" aria-hidden /> Android
               </p>
-              <p className="mt-1 font-display text-2xl text-fg">Luxx4less for Android</p>
+              <p className="mt-1 font-display text-2xl text-fg">Orvane for Android</p>
               <p className="mt-1 text-sm text-muted">
                 Version {ANDROID_APP.version} · {mb} MB · {ANDROID_APP.minAndroid} or newer
               </p>
@@ -48,7 +48,7 @@ export function GetTheApp() {
               </a>
             </Button>
             <span className="flex items-center gap-1.5 text-xs text-muted">
-              <ShieldCheck className="size-4 text-success" aria-hidden /> Signed by Luxx4less, only from this page
+              <ShieldCheck className="size-4 text-success" aria-hidden /> Signed by Orvane, only from this page
             </span>
           </div>
 
@@ -67,7 +67,7 @@ export function GetTheApp() {
           <details className="mt-6 text-xs text-muted">
             <summary className="cursor-pointer font-semibold text-fg/80">Check the file is genuine</summary>
             <p className="mt-2">
-              Only download the app from this page on luxx4less.vercel.app. Anyone sending you a Luxx4less app file by chat or email is not us. The
+              Only download the app from this page on orvanegold.vercel.app. Anyone sending you a Orvane app file by chat or email is not us. The
               file&apos;s SHA-256 fingerprint is:
             </p>
             <p className="mt-1 font-mono text-[0.7rem] break-all text-fg/80">{ANDROID_APP.sha256}</p>
@@ -81,12 +81,12 @@ export function GetTheApp() {
           </p>
           <p className="font-display text-2xl text-fg">Add it from Safari</p>
           <p className="text-sm text-muted">
-            Apple only allows app downloads through the App Store, so on iPhone you add Luxx4less from Safari instead. It sits on your home screen
+            Apple only allows app downloads through the App Store, so on iPhone you add Orvane from Safari instead. It sits on your home screen
             and opens full screen, just like an app.
           </p>
           <ol className="grid gap-2 text-sm">
             <li>
-              1. Open <span className="font-semibold">luxx4less.vercel.app</span> in Safari.
+              1. Open <span className="font-semibold">orvanegold.vercel.app</span> in Safari.
             </li>
             <li>
               2. Tap <span className="font-semibold">Share</span>, then <span className="font-semibold">Add to Home Screen</span>.

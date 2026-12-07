@@ -281,8 +281,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
           </div>
           <p className="mt-4 text-sm text-muted">
             {goldSpreads.length
-              ? "“We buy” and “We sell” are Luxx4less’s prices for jewellery at today’s spot, set by the shop. Each piece is still weighed and tested in store before a final price."
-              : "Luxx4less shop prices for buying and selling are confirmed in store, after each piece is weighed and tested."}
+              ? "“We buy” and “We sell” are Orvane’s prices for jewellery at today’s spot, set by the shop. Each piece is still weighed and tested in store before a final price."
+              : "Orvane shop prices for buying and selling are confirmed in store, after each piece is weighed and tested."}
           </p>
 
           {/* Other metals */}
@@ -418,7 +418,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                 Check an offer
               </Link>
               <Link href="/sell" className="text-gold underline-offset-4 hover:underline">
-                Sell to Luxx4less
+                Sell to Orvane
               </Link>
             </p>
           </div>

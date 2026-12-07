@@ -29,7 +29,7 @@ export default function HeroPrototypePage() {
         <section className="relative z-10 bg-bg px-4 pt-20 pb-24 sm:px-6" aria-labelledby="featured-title">
           <div className="mx-auto max-w-7xl">
             <h2 id="featured-title" className="text-3xl sm:text-4xl">
-              Featured from Luxx4less
+              Featured from Orvane
             </h2>
             <p className="measure mt-3 text-muted">Weighed, tested and priced by the gram. Every piece ships with its receipt and a scannable certificate.</p>
             <div className="mt-10 grid gap-6 lg:grid-cols-12">

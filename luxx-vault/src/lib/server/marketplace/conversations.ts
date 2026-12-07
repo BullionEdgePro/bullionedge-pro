@@ -45,7 +45,7 @@ export async function findOrCreateConversation(
   return created.id;
 }
 
-/** A line from Luxx4less inside a conversation (offer accepted, payment held …). */
+/** A line from Orvane inside a conversation (offer accepted, payment held …). */
 export async function systemMessage(conversationId: string, body: string, tx: Tx | typeof db = db) {
   await tx.message.create({ data: { conversationId, kind: "system", body } });
   await tx.conversation.update({ where: { id: conversationId }, data: { lastMessageAt: new Date() } });

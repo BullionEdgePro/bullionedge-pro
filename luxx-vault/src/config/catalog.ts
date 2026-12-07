@@ -44,7 +44,7 @@ export const OTHER_FINENESS: Record<Exclude<Metal, "gold">, readonly number[]> =
   palladium: [999, 950, 500],
 };
 
-/** Where Filipino buyers say the gold is from; it changes the price people expect. */
+/** Where buyers say the gold is from; it changes the price people expect. */
 export const GOLD_TYPES = [
   { value: "saudi", label: "Saudi gold" },
   { value: "japan", label: "Japan gold" },

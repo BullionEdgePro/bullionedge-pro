@@ -64,7 +64,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-success sm:justify-start">
                 <CheckCircle2 className="size-4" aria-hidden /> Email confirmed
               </p>
-              <h1 className="mt-1 text-3xl">Welcome to Luxx4less, {firstName}</h1>
+              <h1 className="mt-1 text-3xl">Welcome to Orvane, {firstName}</h1>
               {params.as === "seller" ? (
                 <>
                   <p className="mt-2 text-muted">

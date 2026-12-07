@@ -19,7 +19,7 @@ export const BUY_SELL: Record<Side, { label: string; kicker: string; promise: st
     kicker: "For buyers",
     promise: "Every seller ID-verified. Your payment is held until the piece is in your hands.",
     entries: [
-      { href: "/shop", title: "Official Luxx4less shop", body: "Our own pieces, with layaway and pickup in store", icon: Crown },
+      { href: "/shop", title: "Official Orvane shop", body: "Our own pieces, with layaway and pickup in store", icon: Crown },
       { href: "/marketplace", title: "Browse gold for sale", body: "Jewellery, bars and coins from verified sellers", icon: Gem },
       { href: "/marketplace/wanted/new", title: "Post what you want", body: "Matching sellers are told straight away", icon: MessageSquarePlus },
       { href: "/tools/price-check", title: "Check an offer is fair", body: "Spot a price that's too good to be true", icon: Scale },
@@ -31,7 +31,7 @@ export const BUY_SELL: Record<Side, { label: string; kicker: string; promise: st
     promise: "Reach buyers who are verified like you, with a fair-price guide on every listing.",
     entries: [
       { href: "/marketplace/sell", title: "List an item", body: "Watermarked photos and a live melt value", icon: Store },
-      { href: "/sell", title: "Sell to Luxx4less", body: "An instant estimate, then an appraisal in store", icon: Coins },
+      { href: "/sell", title: "Sell to Orvane", body: "An instant estimate, then an appraisal in store", icon: Coins },
       { href: "/marketplace?tab=wanted", title: "Answer wanted posts", body: "Buyers already looking for what you have", icon: PackageSearch },
       { href: "/account/verification?step=seller", title: "Become a verified seller", body: "ID, address and payout checks, about five minutes", icon: BadgeCheck },
     ],
@@ -148,7 +148,7 @@ export function BuySellSwitch() {
             ref={panel}
             id={panelId}
             role="dialog"
-            aria-label={`${data.label} on Luxx4less`}
+            aria-label={`${data.label} on Orvane`}
             key={open}
             onPointerMove={onPanelMove}
             initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98, filter: "blur(4px)" }}

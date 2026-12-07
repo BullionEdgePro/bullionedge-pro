@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { PlaceholderPhoto } from "./placeholder-photo";
 import { Spotlight } from "./spotlight";
 
-/** Flagship Luxx4less item — large, editorial, serif name. */
+/** Flagship Orvane item — large, editorial, serif name. */
 export function EditorialProductCard({
   name,
   goldType,
@@ -61,7 +61,7 @@ export function CompactListingCard({
   tier,
   location,
   premiumPct,
-  luxxTested,
+  shopTested,
 }: {
   title: string;
   karat: number;
@@ -71,7 +71,7 @@ export function CompactListingCard({
   tier: 3 | 4;
   location: string;
   premiumPct: number;
-  luxxTested?: boolean;
+  shopTested?: boolean;
 }) {
   const below = premiumPct < -8;
   return (
@@ -97,7 +97,7 @@ export function CompactListingCard({
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <TierBadge tier={tier} />
-            {luxxTested && <ProductBadge kind="luxxTested" />}
+            {shopTested && <ProductBadge kind="shopTested" />}
           </div>
           <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-muted">
             <MapPin className="size-3" aria-hidden /> {seller} · {location}

@@ -1,5 +1,5 @@
 /*
- * Luxx4less service worker: a small, honest offline layer.
+ * Orvane service worker: a small, honest offline layer.
  *
  * - Pages: network first. A few public pages are kept for offline reading;
  *   account, admin, dev and auth pages never are (a shared phone must not show
@@ -12,7 +12,7 @@
  *
  * Registered by src/components/install/sw-register.tsx.
  */
-const VERSION = "luxx-v1";
+const VERSION = "orvane-v1";
 const SHELL = `${VERSION}-shell`;
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
@@ -56,7 +56,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k.startsWith("luxx-") && !k.startsWith(VERSION)).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith("orvane-") && !k.startsWith(VERSION)).map((k) => caches.delete(k)));
       await self.clients.claim();
     })(),
   );
@@ -67,7 +67,7 @@ self.addEventListener("message", (event) => {
 });
 
 function offlineJson() {
-  return new Response(JSON.stringify({ error: "offline" }), { status: 503, headers: { "Content-Type": "application/json", "X-Luxx-Offline": "1" } });
+  return new Response(JSON.stringify({ error: "offline" }), { status: 503, headers: { "Content-Type": "application/json", "X-Orvane-Offline": "1" } });
 }
 
 async function pricesNetworkFirst(request) {
@@ -81,7 +81,7 @@ async function pricesNetworkFirst(request) {
     if (!hit) return offlineJson();
     // Mark it so the page can say these are the last known prices, not live ones.
     const headers = new Headers(hit.headers);
-    headers.set("X-Luxx-Offline", "1");
+    headers.set("X-Orvane-Offline", "1");
     return new Response(await hit.blob(), { status: 200, headers });
   }
 }

@@ -10,7 +10,7 @@ import { DisputeForm, ReceiveForm, ReviewForm, ShipForm } from "@/components/mar
 import { TradeTimeline } from "@/components/marketplace/trade-timeline";
 import { Badge, TierBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { payments } from "@/lib/server/payments";
@@ -27,7 +27,7 @@ import { requireTier } from "@/lib/server/viewer";
 
 export const metadata: Metadata = { title: "Trade" };
 
-const FULFILMENT: Record<string, string> = { shipping: "Courier with tracking", meetup: "Meet-up in a public place", luxx_meetup: "Meet-up at Luxx4less with testing" };
+const FULFILMENT: Record<string, string> = { shipping: "Courier with tracking", meetup: "Meet-up in a public place", shop_meetup: "Meet-up at Orvane with testing" };
 
 export default async function TradePage({ params }: { params: Promise<{ code: string }> }) {
   const code = normaliseCode((await params).code, "TR");
@@ -57,7 +57,8 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
   const myReview = t.reviews.find((r) => r.authorId === viewer.userId);
   const openDispute = t.disputes.find((d) => d.status === "open");
   const lastDispute = t.disputes[0];
-  const branch = brand.branches.find((b) => b.main) ?? null;
+  const shopAddress = shown(brand.address);
+  const branch = shopAddress ? { name: `${brand.siteName}, ${brand.location.city}`, address: shopAddress } : null;
   const title = t.listing?.title ?? t.buyRequest?.title ?? itemLabel(t);
   const canDispute = ["payment_held", "shipped", "received"].includes(t.status);
 
@@ -77,7 +78,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
     t.status === "released" ? 5 : t.status === "received" ? 4 : t.status === "shipped" ? 3 : t.status === "payment_held" ? 2 : t.status === "awaiting_payment" ? 1 : 1 + (t.paymentRef ? 1 : 0) + (t.courier || t.fulfilment !== "shipping" ? 1 : 0);
   const endNote =
     t.status === "disputed"
-      ? { label: "In dispute: payment paused", detail: "Luxx4less staff are reviewing both sides." }
+      ? { label: "In dispute: payment paused", detail: "Orvane staff are reviewing both sides." }
       : t.status === "refunded"
         ? { label: "Refunded to the buyer", detail: lastDispute?.resolution ? `Staff note: ${lastDispute.resolution}` : null }
         : t.status === "cancelled"
@@ -107,14 +108,14 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
             <p className="text-sm text-muted tabular">
               {t.feeAed !== null ? (
                 <>
-                  Luxx4less fee {Number(t.feePct)}%: {formatAed(Number(t.feeAed), true)} · you keep {formatAed(Number(t.amountAed) - Number(t.feeAed), true)} ·{" "}
+                  Orvane fee {Number(t.feePct)}%: {formatAed(Number(t.feeAed), true)} · you keep {formatAed(Number(t.amountAed) - Number(t.feeAed), true)} ·{" "}
                   <Link href="/account/fees" className="font-semibold text-champagne underline-offset-4 hover:underline">
                     {t.feeWaivedAt ? "waived" : t.feePaidAt ? "paid" : `due ${t.feeDueAt?.toLocaleDateString("en-AE", { day: "numeric", month: "short", timeZone: "Asia/Dubai" }) ?? ""}`}
                   </Link>
                 </>
               ) : (
                 <>
-                  When it completes: Luxx4less fee {feeRateLabel(feeRules)} ({formatAed(feeFor(Number(t.amountAed), feeRules), true)}), you keep {formatAed(sellerNet(Number(t.amountAed), feeRules), true)}
+                  When it completes: Orvane fee {feeRateLabel(feeRules)} ({formatAed(feeFor(Number(t.amountAed), feeRules), true)}), you keep {formatAed(sellerNet(Number(t.amountAed), feeRules), true)}
                 </>
               )}
             </p>
@@ -163,7 +164,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
           {t.status === "awaiting_payment" && role === "buyer" && (
             <div className="grid gap-3">
               <p className="text-sm text-muted">
-                Pay {amount} into the protected hold. The payment provider keeps it; the seller is paid only after you confirm the item. Luxx4less never holds your money and will
+                Pay {amount} into the protected hold. The payment provider keeps it; the seller is paid only after you confirm the item. Orvane never holds your money and will
                 never ask you to pay anyone directly.
               </p>
               <InlineAction action={payIntoHold} fields={{ code: t.code }} variant="primary" size="lg">
@@ -182,7 +183,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
           {t.status === "payment_held" && role === "seller" && (
             <div className="grid gap-3">
               <p className="text-sm text-muted">The buyer&rsquo;s payment is held. Ship with tracking, or agree a meet-up. The payment is released when the buyer confirms, or automatically {AUTO_RELEASE_DAYS} days after you mark it sent if no dispute is opened.</p>
-              <ShipForm code={t.code} couriers={COURIERS} branch={branch ? { name: branch.name, address: branch.address } : null} />
+              <ShipForm code={t.code} couriers={COURIERS} branch={branch} />
             </div>
           )}
           {t.status === "payment_held" && role === "buyer" && <p className="text-sm text-muted">Your payment is safe in the hold. The seller will ship or arrange the meet-up next.</p>}
@@ -192,7 +193,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
               <p className="text-sm text-muted">
                 {FULFILMENT[t.fulfilment]}
                 {t.courier ? `: ${t.courier}, tracking ${t.trackingNumber}` : ""}.
-                {t.fulfilment === "luxx_meetup" && branch ? ` ${branch.address}.` : ""}
+                {t.fulfilment === "shop_meetup" && branch ? ` ${branch.address}.` : ""}
                 {t.autoReleaseAt ? ` If nothing is reported, the payment is released on ${t.autoReleaseAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", timeZone: "Asia/Dubai" })}.` : ""}
               </p>
               {role === "buyer" && <ReceiveForm code={t.code} />}

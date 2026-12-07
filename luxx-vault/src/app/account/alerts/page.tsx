@@ -149,7 +149,7 @@ export default async function AlertsPage() {
           <h2 id="where" className="text-xl">
             Where alerts reach you
           </h2>
-          <p className="text-sm text-muted">Every alert lands in the bell on Luxx4less. Add email, Viber or Messenger for when you&apos;re away.</p>
+          <p className="text-sm text-muted">Every alert lands in the bell on Orvane. Add email, Viber or Messenger for when you&apos;re away.</p>
         </div>
         <ChannelsPanel email={viewer.email} channels={channels} />
       </section>

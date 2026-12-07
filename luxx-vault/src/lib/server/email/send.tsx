@@ -15,11 +15,11 @@ async function deliver(to: string, subject: string, element: ReactElement) {
 const base = () => env().BETTER_AUTH_URL.replace(/\/$/, "");
 
 export function sendVerificationEmail(to: string, name: string, url: string) {
-  return deliver(to, "Confirm your email for Luxx4less", <VerifyEmail name={name} url={url} baseUrl={base()} />);
+  return deliver(to, "Confirm your email for Orvane", <VerifyEmail name={name} url={url} baseUrl={base()} />);
 }
 
 export function sendPasswordResetEmail(to: string, name: string, url: string) {
-  return deliver(to, "Reset your Luxx4less password", <ResetPassword name={name} url={url} baseUrl={base()} />);
+  return deliver(to, "Reset your Orvane password", <ResetPassword name={name} url={url} baseUrl={base()} />);
 }
 
 export function sendSecurityAlert(to: string, name: string, title: string, lines: string[]) {

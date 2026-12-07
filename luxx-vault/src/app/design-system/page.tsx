@@ -243,7 +243,7 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="badges" title="Badges" lead="A verification tier sits next to every name. Ice blue is reserved for identity; gold for Luxx4less itself.">
+        <Section id="badges" title="Badges" lead="A verification tier sits next to every name. Ice blue is reserved for identity; gold for Orvane itself.">
           <div className="space-y-8">
             <div>
               <h3 className="font-sans text-lg font-semibold">Verification tiers</h3>
@@ -262,7 +262,7 @@ export default function DesignSystemPage() {
                 <ProductBadge kind="official" />
                 <ProductBadge kind="pawnable" />
                 <ProductBadge kind="certificate" />
-                <ProductBadge kind="luxxTested" />
+                <ProductBadge kind="shopTested" />
                 <ProductBadge kind="diamond" />
               </div>
             </div>
@@ -279,7 +279,7 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="cards" title="Cards" lead="Treatment follows hierarchy: flagship Luxx4less pieces get large editorial cards; marketplace listings get compact, trust-first cards. Hover a card on desktop for the gold spotlight.">
+        <Section id="cards" title="Cards" lead="Treatment follows hierarchy: flagship Orvane pieces get large editorial cards; marketplace listings get compact, trust-first cards. Hover a card on desktop for the gold spotlight.">
           <div className="grid gap-6 lg:grid-cols-12">
             <EditorialProductCard
               className="lg:col-span-8"
@@ -309,7 +309,7 @@ export default function DesignSystemPage() {
             </Card>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <CompactListingCard title="18K Japan gold bangle" karat={18} grams={12.3} price={atKarat(18) * 12.3 * 1.06} seller="Rhea M." tier={4} location="Quezon City" premiumPct={6} luxxTested />
+            <CompactListingCard title="18K Japan gold bangle" karat={18} grams={12.3} price={atKarat(18) * 12.3 * 1.06} seller="Rhea M." tier={4} location="Quezon City" premiumPct={6} shopTested />
             <CompactListingCard title="22K Saudi pendant set" karat={22} grams={6.8} price={atKarat(22) * 6.8 * 1.11} seller="JM Gold PH" tier={4} location="Cebu City" premiumPct={11} />
             <CompactListingCard title="24K bar, 10 g" karat={24} grams={10} price={pure * 10 * 0.8} seller="newseller_22" tier={3} location="Davao City" premiumPct={-20} />
           </div>
@@ -318,7 +318,7 @@ export default function DesignSystemPage() {
         <Section
           id="logo"
           title="Logo"
-          lead="The Luxx4less logo from your Facebook page, redrawn as crisp vector artwork: the eight-point star frame in its original peach gold, the bevelled L with its channel of diamonds, and the wordmark. It stays sharp at any size and can move."
+          lead="The Orvane logo from your Facebook page, redrawn as crisp vector artwork: the eight-point star frame in its original peach gold, the bevelled L with its channel of diamonds, and the wordmark. It stays sharp at any size and can move."
         >
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="surface-velvet overflow-hidden lg:col-span-7">
@@ -334,11 +334,11 @@ export default function DesignSystemPage() {
               <Card className="overflow-hidden">
                 <div className="grid grid-cols-2">
                   <div className="surface-velvet grid place-items-center p-6">
-                    <Emblem className="size-32" title="Luxx4less logo, original flat gold frame" />
+                    <Emblem className="size-32" title="Orvane logo, original flat gold frame" />
                     <span className="mt-2 text-2xs text-muted">Original finish</span>
                   </div>
                   <div className="surface-velvet grid place-items-center border-l border-line p-6">
-                    <Emblem frame="foil" className="size-32" title="Luxx4less logo, foil frame" />
+                    <Emblem frame="foil" className="size-32" title="Orvane logo, foil frame" />
                     <span className="mt-2 text-2xs text-muted">Foil finish</span>
                   </div>
                 </div>

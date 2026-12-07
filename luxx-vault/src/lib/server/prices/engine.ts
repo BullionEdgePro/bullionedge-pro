@@ -176,8 +176,8 @@ async function refresh(): Promise<string[]> {
  * the bundler can load this module more than once (route handlers, instrumentation),
  * and a hook registered on one copy must fire for refreshes made by any other.
  */
-const hookStore = globalThis as unknown as { __luxxPriceHooks?: (() => Promise<void>)[] };
-const afterRefreshHooks = (hookStore.__luxxPriceHooks ??= []);
+const hookStore = globalThis as unknown as { __orvanePriceHooks?: (() => Promise<void>)[] };
+const afterRefreshHooks = (hookStore.__orvanePriceHooks ??= []);
 export function onPricesRefreshed(hook: () => Promise<void>) {
   afterRefreshHooks.push(hook);
 }

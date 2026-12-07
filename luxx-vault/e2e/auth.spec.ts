@@ -44,7 +44,7 @@ test.describe.serial("account flow", () => {
     const mail = await openLatestMail(page, /Confirm your email/);
     await mail.getByTestId("mail-action").click();
     await expect(page).toHaveURL(/\/account\?welcome=1/);
-    await expect(page.getByRole("heading", { name: /Welcome to Luxx4less, Maria/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Welcome to Orvane, Maria/ })).toBeVisible();
     await expect(page.getByText("Email verified")).toBeVisible(); // tier 1 badge
   });
 

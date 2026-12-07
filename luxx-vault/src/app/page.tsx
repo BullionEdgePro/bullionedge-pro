@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ChartLine, Crown, HandCoins, MapPin, ShieldCheck } from "lucide-react";
 import { LiveLivingGram } from "@/components/hero/living-gram";
-import { CountUp } from "@/components/home/count-up";
 import { HomeFaq } from "@/components/home/faq";
 import { MarketStrip } from "@/components/home/market-strip";
 import { VerificationScene } from "@/components/home/verification-scene";
@@ -15,7 +14,7 @@ import { JsonLd } from "@/components/tools/tool-page";
 import { QuickValue } from "@/components/tools/quick-value";
 import { ProductCard } from "@/components/shop/product-card";
 import { Button } from "@/components/ui/button";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import { env } from "@/lib/server/env";
 import { getMarket } from "@/lib/server/prices/engine";
 import { featuredProducts } from "@/lib/server/shop/products";
@@ -26,7 +25,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: `${brand.publicName} — gold price per gram today, verified marketplace` },
   description:
-    "Today's gold price per gram in the Philippines, live. Buy from ID-verified sellers, sell your gold to Luxx4less, and check any offer against melt value. Since 2019.",
+    "Today's Dubai gold rate per gram, live. Buy from ID-verified sellers, sell your gold to Orvane, and check any offer against melt value. Since 2019.",
   alternates: { canonical: "/" },
 };
 
@@ -41,14 +40,14 @@ const DOORS = [
   {
     href: "/shop",
     icon: Crown,
-    title: "Shop Luxx4less",
+    title: "Shop Orvane",
     body: "Our own pieces, priced from today's gold. Layaway, pickup in store, delivery or cash on delivery.",
     cta: "Visit the shop",
   },
   {
     href: "/sell",
     icon: HandCoins,
-    title: "Sell to Luxx4less",
+    title: "Sell to Orvane",
     body: "An instant estimate at today's price, then an appointment to weigh and test your piece in store.",
     cta: "Get an estimate",
   },
@@ -63,23 +62,21 @@ const DOORS = [
 
 export default async function Home() {
   const [viewer, market, vault] = await Promise.all([getViewer(), getMarket(), featuredProducts(4)]);
-  const branches = brand.branches.filter((b) => !("confirm" in b && b.confirm));
-  const fb = brand.social.facebookFollowers;
   const base = env().BETTER_AUTH_URL.replace(/\/$/, "");
 
   const orgLd = {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
     name: brand.publicName,
-    legalName: brand.legalName,
-    foundingDate: String(brand.established),
+    ...(shown(brand.legalName) ? { legalName: shown(brand.legalName) } : {}),
     url: base,
-    sameAs: [brand.social.facebookUrl],
+    email: shown(brand.contact.email) ?? undefined,
+    telephone: brand.contact.phone.e164,
     address: {
       "@type": "PostalAddress",
+      ...(shown(brand.address) ? { streetAddress: shown(brand.address) } : {}),
       addressLocality: brand.location.city,
-      addressRegion: brand.location.province,
-      addressCountry: "PH",
+      addressCountry: "AE",
     },
   };
 
@@ -212,47 +209,32 @@ export default async function Home() {
 
             <dl className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               <div className="bg-surface p-6 sm:p-8">
-                <dt className="text-sm text-muted">Selling gold since</dt>
-                <dd className="mt-2 font-display text-5xl text-gold-metal">
-                  <CountUp value={brand.established} format="plain" />
-                </dd>
-                <dd className="mt-2 text-sm text-muted">
-                  {brand.location.city}, {brand.location.province}
+                <dt className="text-sm text-muted">Based in</dt>
+                <dd className="mt-2 font-display text-4xl text-gold-metal">{brand.location.city}</dd>
+                <dd className="mt-2 flex items-start gap-2 text-sm text-muted">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden />
+                  <span>{shown(brand.address) ?? brand.location.country}</span>
                 </dd>
               </div>
-              {!fb.confirm && fb.value ? (
-                <div className="bg-surface p-6 sm:p-8">
-                  <dt className="text-sm text-muted">Facebook followers</dt>
-                  <dd className="mt-2 font-display text-5xl text-fg">
-                    <CountUp value={fb.value} format="thousands" />
-                  </dd>
-                  <dd className="mt-2 text-sm">
-                    <a href={brand.social.facebookUrl} target="_blank" rel="noreferrer noopener" className="text-gold underline-offset-4 hover:underline">
-                      Our official page
-                    </a>
-                  </dd>
-                </div>
-              ) : null}
-              <div className="bg-surface p-6 sm:p-8 sm:col-span-2 lg:col-span-1">
-                <dt className="text-sm text-muted">Branches you can walk into</dt>
-                <dd className="mt-2 font-display text-5xl text-fg">
-                  <span className="tabular">{branches.length}</span>
+              <div className="bg-surface p-6 sm:p-8">
+                <dt className="text-sm text-muted">Gold priced on</dt>
+                <dd className="mt-2 font-display text-4xl text-fg">Dubai&rsquo;s rate</dd>
+                <dd className="mt-2 text-sm">
+                  <Link href="/prices" className="text-gold underline-offset-4 hover:underline">
+                    The official rate for every karat, today
+                  </Link>
                 </dd>
-                {branches.map((b) => (
-                  <dd key={b.name} className="mt-2 flex items-start gap-2 text-sm text-muted">
-                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden />
-                    <span>
-                      <span className="text-fg">{b.name}</span> · {b.address}
-                    </span>
-                  </dd>
-                ))}
+              </div>
+              <div className="bg-surface p-6 sm:p-8 sm:col-span-2 lg:col-span-1">
+                <dt className="text-sm text-muted">Talk to us</dt>
+                <dd className="mt-2 font-display text-4xl text-fg">WhatsApp</dd>
+                <dd className="mt-2 text-sm">
+                  <a href={brand.contact.whatsappUrl} target="_blank" rel="noreferrer noopener" className="tabular text-gold underline-offset-4 hover:underline">
+                    {brand.contact.phone.display}
+                  </a>
+                </dd>
               </div>
             </dl>
-            <p className="mt-6 text-sm">
-              <Link href="/about" className="text-gold underline-offset-4 hover:underline">
-                Meet the people behind the counter
-              </Link>
-            </p>
           </div>
         </section>
 

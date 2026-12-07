@@ -15,8 +15,7 @@ const NAV: readonly NavItem[] = [
   { href: "/marketplace", label: "Marketplace", desktopHidden: true },
   { href: "/prices", label: "Prices" },
   { href: "/tools", label: "Tools", from: "xl" },
-  { href: "/about", label: "Our story", desktopHidden: true },
-  { href: "/sell", label: "Sell to Luxx4less", desktopHidden: true },
+  { href: "/sell", label: "Sell to Orvane", desktopHidden: true },
   { href: "/install", label: "Get the app", desktopHidden: true },
 ];
 

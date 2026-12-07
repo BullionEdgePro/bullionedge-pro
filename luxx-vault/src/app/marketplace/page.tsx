@@ -22,7 +22,7 @@ import { getViewer } from "@/lib/server/viewer";
 export const metadata: Metadata = {
   title: "Verified gold marketplace",
   description:
-    "Buy and sell gold, silver and diamonds with ID-verified people in the Philippines. Live melt value on every listing, payment held until you confirm the item.",
+    "Buy and sell gold, silver and diamonds with ID-verified people in the UAE. Live melt value on every listing, payment held until you confirm the item.",
   alternates: { canonical: "/marketplace" },
 };
 
@@ -51,7 +51,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: "Luxx4less marketplace listings",
+        name: "Orvane marketplace listings",
         numberOfItems: sale.total,
         itemListElement: sale.items.map((c, i) => ({
           "@type": "ListItem",

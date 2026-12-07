@@ -3,9 +3,9 @@ import { EmailLayout, emailStyles as s } from "./layout";
 
 export function VerifyEmail({ name, url, baseUrl }: { name: string; url: string; baseUrl: string }) {
   return (
-    <EmailLayout preview="Confirm your email to finish creating your Luxx4less account" baseUrl={baseUrl}>
+    <EmailLayout preview="Confirm your email to finish creating your Orvane account" baseUrl={baseUrl}>
       <Text style={s.h1}>Confirm your email</Text>
-      <Text style={s.p}>Hi {name}, thank you for joining Luxx4less. Tap the button to confirm this is your email address.</Text>
+      <Text style={s.p}>Hi {name}, thank you for joining Orvane. Tap the button to confirm this is your email address.</Text>
       <Button href={url} style={s.button}>
         Confirm my email
       </Button>

@@ -27,7 +27,7 @@ export function ListingCard({ card, saved, signedIn, priority = false }: { card:
           <MediaImage src={card.coverUrl} alt={card.title} priority={priority} className="aspect-[4/5]" imgClassName="transition-transform duration-[1400ms] ease-(--ease-vault) group-hover:scale-[1.04]" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-velvet/85 to-transparent" />
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-            {card.luxxTested && <ProductBadge kind="luxxTested" className="bg-velvet/80 backdrop-blur-sm" />}
+            {card.shopTested && <ProductBadge kind="shopTested" className="bg-velvet/80 backdrop-blur-sm" />}
             {card.openToOffers && (
               <Badge tone="gold" className="bg-velvet/80 backdrop-blur-sm">
                 Open to offers

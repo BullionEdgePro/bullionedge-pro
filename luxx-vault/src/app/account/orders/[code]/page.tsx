@@ -94,7 +94,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           {order.status === "awaiting_confirmation" && (
             <Panel icon={<Phone className="size-5" aria-hidden />} title="We'll call to confirm">
               <p>
-                Expect a call or text at <strong className="text-fg tabular">{formatPhMobile(order.contactPhone)}</strong> from Luxx4less. Once confirmed, we prepare your order and you pay{" "}
+                Expect a call or text at <strong className="text-fg tabular">{formatPhMobile(order.contactPhone)}</strong> from Orvane. Once confirmed, we prepare your order and you pay{" "}
                 {formatAed(total, true)} in cash when it reaches you.
               </p>
             </Panel>
@@ -120,7 +120,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               </div>
               <div className="rounded-xl border border-line bg-velvet/60 p-4">
                 <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-champagne uppercase">
-                  <Lock className="size-3.5" aria-hidden /> Luxx4less payment details
+                  <Lock className="size-3.5" aria-hidden /> Orvane payment details
                 </p>
                 <p className="text-sm leading-relaxed whitespace-pre-line text-fg">{settings.paymentInstructions}</p>
                 <p className="mt-3 text-xs text-muted">
@@ -129,7 +129,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               </div>
               <p className="flex gap-2 rounded-xl bg-danger-tint p-3 text-sm text-fg/90">
                 <ShieldAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
-                Only pay to the details on this page. Luxx4less never sends different account details by chat, text or Messenger. If someone does, it isn&rsquo;t us.
+                Only pay to the details on this page. Orvane never sends different account details by chat, text or Messenger. If someone does, it isn&rsquo;t us.
               </p>
               {submitted ? (
                 <p className="text-sm text-muted">We&rsquo;re checking your receipt. You can send another one for a further payment.</p>

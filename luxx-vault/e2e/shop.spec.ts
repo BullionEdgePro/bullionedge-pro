@@ -19,7 +19,7 @@ import { totp } from "./totp";
  * all titled "E2E …", and takes earlier runs' pieces off sale first.
  */
 
-const DEV_PASSWORD = "Luxx-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
+const DEV_PASSWORD = "Orvane-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
 const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
 const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
@@ -105,13 +105,13 @@ test.beforeAll(async ({ browser }) => {
   // Earlier runs: their pieces off sale, their open orders cancelled, the buyer's bag empty.
   await db.query(`UPDATE product SET status = 'archived' WHERE title LIKE 'E2E %'`);
   await db.query(`UPDATE shop_order SET status = 'cancelled', "cancelReason" = 'E2E cleanup' WHERE status NOT IN ('completed','cancelled') AND id IN (SELECT "orderId" FROM shop_order_item WHERE title LIKE 'E2E %')`);
-  await db.query(`DELETE FROM cart_item WHERE "userId" = (SELECT id FROM "user" WHERE email = 'tier2@luxx.test')`);
+  await db.query(`DELETE FROM cart_item WHERE "userId" = (SELECT id FROM "user" WHERE email = 'tier2@orvane.test')`);
 
   admin = await person(browser, "admin");
   guest = await person(browser, "guest");
   buyer = await person(browser, "buyer");
-  await signIn(admin.page, "admin@luxx.test", ADMIN_TOTP);
-  await signIn(buyer.page, "tier2@luxx.test");
+  await signIn(admin.page, "admin@orvane.test", ADMIN_TOTP);
+  await signIn(buyer.page, "tier2@orvane.test");
 });
 
 test.afterEach(() => {

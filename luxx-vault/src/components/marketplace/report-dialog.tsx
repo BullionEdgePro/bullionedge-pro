@@ -12,7 +12,7 @@ import { SubmitButton } from "./action-form";
 type Target = "user" | "listing" | "buy_request" | "message" | "outside_number";
 
 /**
- * Report something to Luxx4less staff. A native <dialog>, so focus is trapped
+ * Report something to Orvane staff. A native <dialog>, so focus is trapped
  * and Escape closes it without extra code. For outside numbers, the person
  * types the number they were contacted from.
  */
@@ -85,7 +85,7 @@ function ReportForm({ targetType, targetId, subject, close }: { targetType: Targ
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id={`report-title-${targetType}`} className="text-xl">
-            Report to Luxx4less
+            Report to Orvane
           </h2>
           <p className="mt-1 text-sm text-muted">{subject}</p>
         </div>

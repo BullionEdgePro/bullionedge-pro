@@ -23,12 +23,16 @@ describe("validateHandle", () => {
     }
   });
 
+  it("lets ordinary handles through", () => {
+    for (const h of ["maria-gold", "dubai-jeweller", "luxx-fan"]) expect(validateHandle(h).ok, h).toBe(true);
+  });
+
   it("blocks reserved words", () => {
     for (const h of ["admin", "support", "staff", "help", "api", "official", "sellers", "verify"]) expect(validateHandle(h).ok, h).toBe(false);
   });
 
   it("blocks handles that impersonate the shop or staff, look-alikes included", () => {
-    for (const h of ["luxx4less", "luxx4less.ph", "luxx", "the-luxx-shop", "1uxx4less", "luxx-4-less", "l4l-gold", "official-gold", "gold.official", "the.admin", "adm1n", "verified-seller", "moderator1"]) {
+    for (const h of ["orvane", "orvanegold", "orvane.gold", "the-orvane-shop", "0rvane", "orv4ne-gold", "official-gold", "gold.official", "the.admin", "adm1n", "verified-seller", "moderator1"]) {
       expect(validateHandle(h).ok, h).toBe(false);
     }
   });
@@ -43,7 +47,7 @@ describe("slugifyHandle", () => {
   it("falls back when the name can't make a valid handle", () => {
     expect(slugifyHandle("李")).toBe("member");
     expect(slugifyHandle("Al")).toBe("member");
-    expect(slugifyHandle("Luxx Official")).toBe("member");
+    expect(slugifyHandle("Orvane Official")).toBe("member");
   });
   it("stays within the length limit", () => expect(slugifyHandle("A very long name that keeps going and going").length).toBeLessThanOrEqual(24));
 });

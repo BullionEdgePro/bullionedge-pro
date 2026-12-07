@@ -63,14 +63,14 @@ export async function releaseTrade(tradeId: string, actorId: string | null, reas
     throw err;
   }
   if (trade.listingId) await db.listing.update({ where: { id: trade.listingId }, data: { status: "sold" } });
-  // The Luxx4less fee is charged now, at the one point every successful trade passes through.
+  // The Orvane fee is charged now, at the one point every successful trade passes through.
   await chargeTradeFee(trade.id).catch((err) => console.error("[fees] could not charge", trade.code, err));
   await audit({ actorId, action: "trade.released", targetType: "trade", targetId: trade.id, meta: { code: trade.code, reason, amountAed: Number(trade.amountAed), provider: trade.paymentProvider } });
   const line =
     reason === "auto_release"
       ? "Payment released to the seller automatically, seven days after shipping with no dispute opened."
       : reason === "dispute_seller"
-        ? "Luxx4less decided the dispute for the seller. The held payment was released."
+        ? "Orvane decided the dispute for the seller. The held payment was released."
         : "The buyer confirmed the item arrived as described. Payment released to the seller.";
   if (trade.conversation) await systemMessage(trade.conversation.id, line);
   const href = `/account/trades/${trade.code}`;

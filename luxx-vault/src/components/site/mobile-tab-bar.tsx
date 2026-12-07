@@ -138,7 +138,7 @@ function BuySellSheet({ side, onSide, onClose }: { side: Side | null; onSide: (s
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={`${data.label} on Luxx4less`}
+            aria-label={`${data.label} on Orvane`}
             className="lx-gilt-ring absolute inset-x-2 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-[1.75rem] p-px"
             initial={reduce ? false : { y: "110%", opacity: 0.6 }}
             animate={{ y: 0, opacity: 1 }}

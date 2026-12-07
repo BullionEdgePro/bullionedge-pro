@@ -2,7 +2,7 @@
 export const LUXURY_LINES = [
   "Every gram weighed. Every piece verified.",
   "Real gold. Verified people.",
-  "Since 2019, from our Antipolo vault to your hands.",
+  "Priced on Dubai's rate, every karat, every day.",
   "Crafted for those who know real gold.",
   "It shines because it is real.",
 ] as const;

@@ -12,8 +12,8 @@ import { ScamWarning } from "./scam-warning";
 const POLL_MS = 5000;
 const MAX = 2000;
 
-// Philippine time on the server and in the browser alike: formatting in each side's own zone made the
-// server-rendered times differ from the browser's and broke hydration wherever the server isn't in Manila.
+// Dubai time on the server and in the browser alike: formatting in each side's own zone made the
+// server-rendered times differ from the browser's and broke hydration wherever the server isn't in Dubai.
 const TZ = "Asia/Dubai";
 const tzDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ });
 
@@ -122,7 +122,7 @@ export function Thread({
               )}
               {m.kind === "system" ? (
                 <div className="mx-auto max-w-md rounded-xl border border-champagne/25 bg-gold-tint/40 px-4 py-2.5 text-center text-xs text-fg/90">
-                  <span className="mb-0.5 block font-display text-[0.65rem] tracking-[0.22em] text-champagne uppercase">Luxx4less</span>
+                  <span className="mb-0.5 block font-display text-[0.65rem] tracking-[0.22em] text-champagne uppercase">Orvane</span>
                   {m.body}
                 </div>
               ) : (

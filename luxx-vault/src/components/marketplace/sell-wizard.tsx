@@ -216,7 +216,7 @@ export function SellWizard({
         {defaults.code && <input type="hidden" name="code" value={defaults.code} />}
 
         {/* -------------------------------------------------- 1 photos */}
-        <Step active={step === 0} reduce={Boolean(reduce)} title="Show it clearly" lead="Daylight, a plain background, the hallmark and the piece on a scale. Up to 8 photos; drag to reorder. Each photo is stamped with the Luxx4less watermark and your listing code.">
+        <Step active={step === 0} reduce={Boolean(reduce)} title="Show it clearly" lead="Daylight, a plain background, the hallmark and the piece on a scale. Up to 8 photos; drag to reorder. Each photo is stamped with the Orvane watermark and your listing code.">
           <PhotoUploader name="photos" purpose="listing" max={MAX_PHOTOS} initial={defaults.photos} onChange={setPhotos} error={errors.photos} hint="Photos are re-encoded and every bit of location data is removed." />
         </Step>
 
@@ -410,7 +410,7 @@ export function SellWizard({
         </Step>
 
         {/* -------------------------------------------------- 4 details */}
-        <Step active={step === 3} reduce={Boolean(reduce)} title="The details buyers ask for" lead="Condition, marks, what's included. Leave out phone numbers and payment details: buyers reach you through Luxx4less chat.">
+        <Step active={step === 3} reduce={Boolean(reduce)} title="The details buyers ask for" lead="Condition, marks, what's included. Leave out phone numbers and payment details: buyers reach you through Orvane chat.">
           <Field label="Description" hint={`Up to ${DESCRIPTION_MAX} characters.`} error={errors.description}>
             {(p) => <Textarea {...p} name="description" defaultValue={defaults.description} maxLength={DESCRIPTION_MAX} rows={6} required />}
           </Field>

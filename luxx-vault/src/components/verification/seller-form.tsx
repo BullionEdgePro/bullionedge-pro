@@ -198,7 +198,7 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
           <div className="grid gap-2">
             <Checkbox
               name="declaration"
-              label="I confirm these details are true, the items I list will be mine to sell, and I'll only accept payment through Luxx4less."
+              label="I confirm these details are true, the items I list will be mine to sell, and I'll only accept payment through Orvane."
             />
             {fe.declaration && <p className="text-sm font-medium text-danger">{fe.declaration}</p>}
           </div>

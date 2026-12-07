@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Listing photos: one large view and a strip of thumbnails. Arrow keys move
- * between photos. Every photo carries the Luxx4less watermark and listing
+ * between photos. Every photo carries the Orvane watermark and listing
  * code, stamped at upload. `isPrivate` (a removed listing, whose photos only
  * its seller and staff may load) skips the image optimiser, which fetches
  * without the viewer's session.

@@ -35,14 +35,14 @@ export function EmailLayout({ preview, baseUrl, children }: { preview: string; b
           <Section style={{ backgroundColor: velvet, padding: "24px 32px" }}>
             <Img src={`${baseUrl}/icons/icon-192.png`} width="48" height="48" alt="" style={{ display: "inline-block", verticalAlign: "middle", borderRadius: "10px" }} />
             <Text style={{ display: "inline-block", verticalAlign: "middle", margin: "0 0 0 14px", color: champagne, fontFamily: "Georgia, serif", fontSize: "22px", letterSpacing: "2px" }}>
-              LUXX4LESS
+              ORVANE
             </Text>
           </Section>
           <Section style={{ padding: "32px" }}>{children}</Section>
           <Hr style={{ borderColor: "#D5D8DE", margin: 0 }} />
           <Section style={{ padding: "20px 32px 28px" }}>
             <Text style={emailStyles.small}>
-              {brand.publicName} · {brand.location.city}, {brand.location.province}. {brand.tagline.en}
+              {brand.publicName} · {brand.location.city}, {brand.location.country}. {brand.tagline.en}
             </Text>
             <Text style={emailStyles.small}>
               We will never ask for your password, one-time codes or bank details by chat, SMS or phone. If a message claims to be from us and asks for

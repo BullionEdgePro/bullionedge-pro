@@ -76,7 +76,7 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
       {({ fieldErrors }) => (
         <>
           <Section title="Photos">
-            <PhotoUploader name="photos" purpose="product" initial={defaults.photos} error={fieldErrors.photos} hint="Up to 8. The first is the cover. Each is stamped with the product code and the Luxx4less mark." />
+            <PhotoUploader name="photos" purpose="product" initial={defaults.photos} error={fieldErrors.photos} hint="Up to 8. The first is the cover. Each is stamped with the product code and the Orvane mark." />
           </Section>
 
           <Section title="The piece">

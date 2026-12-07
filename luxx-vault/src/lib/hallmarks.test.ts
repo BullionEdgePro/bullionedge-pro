@@ -203,7 +203,7 @@ describe("the whole piece", () => {
   });
 
   it("treats letters as a maker's mark", () => {
-    const d = one("750 LUXX");
+    const d = one("750 ORV");
     expect(d.marks[1]!.kind).toBe("maker");
     expect(d.reading?.karat).toBe(18);
   });

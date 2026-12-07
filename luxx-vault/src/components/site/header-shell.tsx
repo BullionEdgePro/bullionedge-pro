@@ -115,7 +115,7 @@ export function HeaderShell({
 
           <Link
             href="/"
-            aria-label="Luxx4less home"
+            aria-label="Orvane home"
             className="group min-w-0 justify-self-start rounded-md lg:justify-self-center"
           >
             <Lockup

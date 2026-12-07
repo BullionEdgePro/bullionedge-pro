@@ -5,7 +5,7 @@ import { emblemSvg } from "@/components/brand/logo-svg";
 import { loadShowroom } from "@/lib/server/marketplace/showroom";
 import { statsForOne } from "@/lib/server/marketplace/stats";
 
-export const alt = "A Luxx4less seller showroom";
+export const alt = "A Orvane seller showroom";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,8 +21,8 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
     data ? statsForOne(data.profile.userId) : null,
   ]);
   const emblem = `data:image/svg+xml;base64,${Buffer.from(emblemSvg({ id: "og", detail: "full", frame: "foil" })).toString("base64")}`;
-  const name = data?.profile.displayName ?? "Luxx4less";
-  const tagline = data?.profile.showroomTagline ?? (data ? "Verified gold and jewellery on Luxx4less" : "Verified gold marketplace");
+  const name = data?.profile.displayName ?? "Orvane";
+  const tagline = data?.profile.showroomTagline ?? (data ? "Verified gold and jewellery on Orvane" : "Verified gold marketplace");
   const gold = "linear-gradient(90deg, #a8823f, #f0dba6 45%, #d6b26e 70%, #a8823f)";
 
   return new ImageResponse(
@@ -44,7 +44,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
             {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img only */}
             <img src={emblem} width={88} height={88} alt="" />
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontFamily: "Cinzel", fontSize: 34, color: "#d6b26e", letterSpacing: 2 }}>Luxx4less</span>
+              <span style={{ fontFamily: "Cinzel", fontSize: 34, color: "#d6b26e", letterSpacing: 2 }}>Orvane</span>
               <span style={{ fontSize: 18, color: "#b8aec4", letterSpacing: 4, textTransform: "uppercase" }}>Seller showroom</span>
             </div>
           </div>

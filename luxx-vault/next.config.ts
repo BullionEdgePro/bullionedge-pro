@@ -17,6 +17,10 @@ const config: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  // The old business's story page; Orvane has no founder story to tell yet.
+  async redirects() {
+    return [{ source: "/about", destination: "/", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

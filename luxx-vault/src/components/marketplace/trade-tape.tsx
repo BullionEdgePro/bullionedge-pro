@@ -32,7 +32,7 @@ async function loadTape(): Promise<TapeEntry[]> {
   return trades.map((t) => {
     const grams = Number(t.weightGrams);
     const amount = Number(t.amountAed);
-    // Only gold is quoted per gram in the Philippine market; other items would make the figure meaningless.
+    // Only gold is quoted per gram in the Dubai market; other items would make the figure meaningless.
     const perGram = t.metal === "gold" && grams > 0 && amount > 0 ? `${formatAed(roundToTen(amount / grams))}/g` : null;
     return {
       id: t.id,

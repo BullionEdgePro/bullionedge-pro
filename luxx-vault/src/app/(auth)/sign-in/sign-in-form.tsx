@@ -61,7 +61,7 @@ export function SignInForm() {
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <div>
         <h1 className="text-3xl">Welcome back</h1>
-        <p className="mt-2 text-muted">Sign in to your Luxx4less account.</p>
+        <p className="mt-2 text-muted">Sign in to your Orvane account.</p>
       </div>
       {error && <FormAlert>{error}</FormAlert>}
       {notice && <FormAlert tone="info">{notice}</FormAlert>}
@@ -91,7 +91,7 @@ export function SignInForm() {
         <KeyRound aria-hidden /> Sign in with a passkey
       </Button>
       <p className="text-center text-sm text-muted">
-        New to Luxx4less?{" "}
+        New to Orvane?{" "}
         <Link href="/sign-up" className="font-semibold text-gold underline-offset-2 hover:underline">
           Create an account
         </Link>

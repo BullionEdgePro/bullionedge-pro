@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Lockup } from "@/components/brand/logo";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 
 const COLUMNS = [
   {
@@ -20,15 +20,13 @@ const COLUMNS = [
       { href: "/prices", label: "Today's gold prices" },
       { href: "/tools", label: "Gold value calculator" },
       { href: "/tools/hallmark", label: "Hallmark reader" },
-      { href: "/sell", label: "Sell to Luxx4less" },
+      { href: "/sell", label: "Sell to Orvane" },
       { href: "/install", label: "Get the app (Android, iPhone)" },
     ],
   },
   {
     title: "The house",
     links: [
-      { href: "/about", label: "Our story" },
-      { href: "/about#visit", label: "Visit a branch" },
       { href: "/terms", label: "Terms" },
       { href: "/privacy", label: "Privacy" },
     ],
@@ -38,20 +36,28 @@ const COLUMNS = [
 /** Closes every public page. */
 export function SiteFooter() {
   const year = new Date().getFullYear();
-  const branches = brand.branches.filter((b) => !("confirm" in b && b.confirm));
+  const email = shown(brand.contact.email);
+  const address = shown(brand.address);
   return (
     <footer className="border-t border-line bg-surface-sunk">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-8 lg:grid-cols-[1.2fr_repeat(3,1fr)]">
         <div>
           <Lockup layout="stacked" emblemClassName="size-14" />
-          <p className="mt-4 max-w-xs text-sm text-muted">{brand.packagingTagline}</p>
-          <p className="mt-6 text-sm text-muted">
-            {branches.map((b) => b.name).join(" · ")}
-            <br />
-            <a href={brand.social.facebookUrl} target="_blank" rel="noreferrer noopener" className="text-gold hover:text-champagne">
-              Facebook
+          <p className="mt-4 max-w-xs text-sm text-muted">{brand.tagline.en}</p>
+          <address className="mt-6 grid gap-1 text-sm not-italic text-muted">
+            <span>{address ?? `${brand.location.city}, ${brand.location.country}`}</span>
+            <a href={brand.contact.whatsappUrl} target="_blank" rel="noreferrer noopener" className="text-gold hover:text-champagne">
+              WhatsApp {brand.contact.phone.display}
             </a>
-          </p>
+            <a href={`tel:${brand.contact.phone.e164}`} className="hover:text-champagne">
+              Call {brand.contact.phone.display}
+            </a>
+            {email ? (
+              <a href={`mailto:${email}`} className="hover:text-champagne">
+                {email}
+              </a>
+            ) : null}
+          </address>
         </div>
 
         {COLUMNS.map((col) => (
@@ -75,15 +81,15 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-5 text-sm text-muted sm:px-8">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
           <p>
-            Luxx4less will never ask you to pay outside this site, and never messages you from an unlisted number. If
-            someone does, report it before you send anything.
+            {brand.siteName} will never ask you to pay outside this site, and only ever messages you from{" "}
+            {brand.contact.phone.display}. If someone else does, report it before you send anything.
           </p>
         </div>
       </div>
 
       <div className="border-t border-line">
         <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-muted sm:px-8">
-          © {year} {brand.legalName}. Established {brand.established}.
+          © {year} {shown(brand.legalName) ?? brand.publicName}. {brand.location.city}, {brand.location.country}.
         </p>
       </div>
     </footer>

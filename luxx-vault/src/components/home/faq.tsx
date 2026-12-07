@@ -20,7 +20,7 @@ export const HOME_FAQ = [
   },
   {
     q: "Is it safe to buy from a seller I found online?",
-    a: "Keep the conversation and the payment where the seller can be identified, never send money to a number someone gives you in a chat, and meet somewhere the piece can be tested. On the Luxx4less marketplace, everyone who buys or sells has verified a government ID and a live selfie first.",
+    a: "Keep the conversation and the payment where the seller can be identified, never send money to a number someone gives you in a chat, and meet somewhere the piece can be tested. On the Orvane marketplace, everyone who buys or sells has verified a government ID and a live selfie first.",
   },
 ] as const;
 

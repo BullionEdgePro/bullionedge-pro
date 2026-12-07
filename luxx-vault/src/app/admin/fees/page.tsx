@@ -59,7 +59,7 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
       <div>
         <h1 className="text-3xl">Marketplace fees</h1>
         <p className="mt-1 text-sm text-muted">
-          Listing is free. Sellers pay {Number(settings.feePct)}% of each sale that completes on Luxx4less, within {settings.feePayDays} days. Past that, their new listings and offers
+          Listing is free. Sellers pay {Number(settings.feePct)}% of each sale that completes on Orvane, within {settings.feePayDays} days. Past that, their new listings and offers
           pause until they pay.
         </p>
       </div>

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import type { ShopRules } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 
@@ -26,7 +26,8 @@ export function rulesOf(s: ShopSettingsRow): ShopRules {
   };
 }
 
-/** Branches a buyer can pick up from: the confirmed ones in brand.ts. */
+/** Where a buyer can pick up: the shop, once its address is published in brand.ts (none until then). */
 export function pickupBranches(): { name: string; address: string }[] {
-  return brand.branches.filter((b) => !("confirm" in b && b.confirm)).map((b) => ({ name: b.name, address: b.address }));
+  const address = shown(brand.address);
+  return address ? [{ name: `${brand.siteName}, ${brand.location.city}`, address }] : [];
 }

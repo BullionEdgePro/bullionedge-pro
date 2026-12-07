@@ -23,8 +23,8 @@ import { checkPriceAlerts } from "./check";
  * Double sends are impossible either way: firing is claimed atomically in the
  * database (see check.ts) and the same pair of prices never fires twice.
  */
-const g = globalThis as { __luxxAlertHooks?: WeakSet<object>; __luxxAlertSweep?: ReturnType<typeof setInterval> };
-const hooked = (g.__luxxAlertHooks ??= new WeakSet<object>());
+const g = globalThis as { __orvaneAlertHooks?: WeakSet<object>; __orvaneAlertSweep?: ReturnType<typeof setInterval> };
+const hooked = (g.__orvaneAlertHooks ??= new WeakSet<object>());
 
 const SWEEP_MS = 60_000;
 
@@ -37,10 +37,10 @@ export function registerPriceAlerts(): void {
     hooked.add(onPricesRefreshed);
     onPricesRefreshed(async () => run());
   }
-  if (!g.__luxxAlertSweep) {
-    g.__luxxAlertSweep = setInterval(run, SWEEP_MS);
+  if (!g.__orvaneAlertSweep) {
+    g.__orvaneAlertSweep = setInterval(run, SWEEP_MS);
     // Never keep a process alive just for this.
-    g.__luxxAlertSweep.unref?.();
+    g.__orvaneAlertSweep.unref?.();
     console.info("[alerts] price-alert checker started");
   }
 }

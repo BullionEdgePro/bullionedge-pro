@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SELL_BRANCHES, manilaToday, normalizePhMobile, parseContact, sellQuoteSchema } from "./schema";
+import { SELL_BRANCHES, dubaiToday, normalizePhMobile, parseContact, sellQuoteSchema } from "./schema";
 
 const NOW = new Date("2026-09-30T10:00:00Z"); // 14:00 in Dubai
 
@@ -9,7 +9,7 @@ const valid = {
   metal: "gold",
   purity: "18",
   weightGrams: "12.5",
-  branch: "antipolo",
+  branch: "dubai",
   preferredDate: "",
   notes: "",
 };
@@ -32,8 +32,8 @@ describe("contact", () => {
 });
 
 describe("branches", () => {
-  it("offers only public branches", () => {
-    expect(SELL_BRANCHES.map((b) => b.value)).toEqual(["antipolo", "ongpin"]);
+  it("offers the one Dubai location, with the address confirmed when booking until it is published", () => {
+    expect(SELL_BRANCHES).toEqual([{ value: "dubai", label: "Orvane, Dubai", address: "We confirm the address when we book your visit." }]);
   });
 });
 
@@ -70,7 +70,7 @@ describe("sell quote schema", () => {
   });
 
   it("keeps preferred dates between today and 90 days out (Dubai)", () => {
-    expect(manilaToday(NOW)).toBe("2026-09-30");
+    expect(dubaiToday(NOW)).toBe("2026-09-30");
     expect(schema.safeParse({ ...valid, preferredDate: "2026-09-30" }).success).toBe(true);
     expect(schema.safeParse({ ...valid, preferredDate: "2026-09-29" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, preferredDate: "2027-03-01" }).success).toBe(false);

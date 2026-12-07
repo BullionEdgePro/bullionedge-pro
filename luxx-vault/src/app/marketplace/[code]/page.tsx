@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = l.images[0] ? mediaUrl(l.images[0].mediaId) : undefined;
   return {
     title: `${l.title} (${l.code})`,
-    description: `${facts}. Sold by an ID-verified seller on Luxx4less, with live melt value and payment held until you confirm.`,
+    description: `${facts}. Sold by an ID-verified seller on Orvane, with live melt value and payment held until you confirm.`,
     alternates: { canonical: `/marketplace/${l.code}` },
     openGraph: { title: l.title, description: facts, images: image ? [{ url: image, alt: l.title }] : undefined },
     robots: l.status === "active" && l.reportCount < REPORT_HIDE_THRESHOLD ? undefined : { index: false },
@@ -140,7 +140,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-display text-xs tracking-[0.24em] text-champagne tabular">{listing.code}</span>
-                  {listing.luxxTestedAt && <ProductBadge kind="luxxTested" />}
+                  {listing.shopTestedAt && <ProductBadge kind="shopTested" />}
                   {listing.hasCertificate && <ProductBadge kind="certificate" />}
                   {listing.pawnable && <ProductBadge kind="pawnable" />}
                   {listing.openToOffers && <Badge tone="gold">Open to offers</Badge>}
@@ -181,7 +181,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                       <p className="font-semibold text-danger">Verify before buying</p>
                       <p className="mt-0.5 text-fg/85">
                         This price is well below the value of the metal alone. Genuine sellers rarely sell under melt. Ask for a live video with the scale and hallmark, prefer a
-                        meet-up for testing, and never pay outside Luxx4less.
+                        meet-up for testing, and never pay outside Orvane.
                       </p>
                     </div>
                   </div>
@@ -271,16 +271,16 @@ export default async function ListingPage({ params, searchParams }: Props) {
                       : "Live metal prices are unavailable right now, so the melt value can't be computed."}
                   </p>
                 )}
-                <p className="mt-3 text-xs text-muted">Spot from the Luxx4less price engine. Melt value is the metal alone, before any dealer spread; for reference only.</p>
+                <p className="mt-3 text-xs text-muted">Spot from the Orvane price engine. Melt value is the metal alone, before any dealer spread; for reference only.</p>
               </section>
 
-              {listing.luxxTestedAt && (
+              {listing.shopTestedAt && (
                 <section className="flex gap-3 rounded-2xl border border-ice/25 bg-ice-tint p-5">
                   <FlaskConical className="mt-0.5 size-5 shrink-0 text-ice" aria-hidden />
                   <div>
-                    <p className="font-semibold text-fg">Luxx-Tested</p>
+                    <p className="font-semibold text-fg">Orvane-Tested</p>
                     <p className="text-sm text-muted">
-                      {listing.luxxTestResult} · tested at Luxx4less on {listing.luxxTestedAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" })}
+                      {listing.shopTestResult} · tested at Orvane on {listing.shopTestedAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" })}
                     </p>
                   </div>
                 </section>
@@ -308,7 +308,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 <div className="text-muted">
                   <p className="font-semibold text-fg">How you&rsquo;re protected</p>
                   <p className="mt-1">
-                    Your payment waits in a protected hold and reaches the seller only after you confirm the item. You can open a dispute until then. Luxx4less will never
+                    Your payment waits in a protected hold and reaches the seller only after you confirm the item. You can open a dispute until then. Orvane will never
                     ask you to pay outside the platform.
                   </p>
                 </div>

@@ -53,10 +53,10 @@ export function TierBadge({ tier, className }: { tier: 0 | 1 | 2 | 3 | 4; classN
 
 /** Product and listing badges. */
 export const PRODUCT_BADGES = {
-  official: { label: "Official Luxx4less", tone: "gold", icon: <Crown aria-hidden /> },
+  official: { label: "Official Orvane", tone: "gold", icon: <Crown aria-hidden /> },
   pawnable: { label: "Pawnable", tone: "success", icon: <Landmark aria-hidden /> },
   certificate: { label: "With certificate", tone: "neutral", icon: <ScrollText aria-hidden /> },
-  luxxTested: { label: "Luxx-Tested", tone: "ice", icon: <FlaskConical aria-hidden /> },
+  shopTested: { label: "Orvane-Tested", tone: "ice", icon: <FlaskConical aria-hidden /> },
   diamond: { label: "GIA graded", tone: "ice", icon: <Gem aria-hidden /> },
 } as const;
 

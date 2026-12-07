@@ -33,7 +33,7 @@ export default async function ProfilePage() {
     <div className="grid gap-8">
       <header className="grid gap-2">
         <h1 className="text-3xl sm:text-4xl">Profile</h1>
-        <p className="measure text-muted">How other members see you on Luxx4less. A clear, honest profile is the first thing a careful buyer looks for.</p>
+        <p className="measure text-muted">How other members see you on Orvane. A clear, honest profile is the first thing a careful buyer looks for.</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <TierBadge tier={viewer.tier} />
           {p && (

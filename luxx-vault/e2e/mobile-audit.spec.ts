@@ -18,7 +18,7 @@ import { totp } from "./totp";
  * test-results/mobile-audit.json, with a phone screenshot of each page.
  */
 
-const DEV_PASSWORD = "Luxx-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
+const DEV_PASSWORD = "Orvane-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
 const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
 const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
@@ -161,8 +161,8 @@ test.beforeAll(async ({ browser }) => {
   guest = await phone(browser, "guest");
   buyer = await phone(browser, "buyer");
   admin = await phone(browser, "admin");
-  await signIn(buyer.page, "tier2@luxx.test");
-  await signIn(admin.page, "admin@luxx.test", ADMIN_TOTP);
+  await signIn(buyer.page, "tier2@orvane.test");
+  await signIn(admin.page, "admin@orvane.test", ADMIN_TOTP);
 });
 
 test.afterAll(async () => {
@@ -170,7 +170,7 @@ test.afterAll(async () => {
   for (const p of [guest, buyer, admin]) await p?.ctx.close();
   if (db) {
     await db.query(`UPDATE product SET status = 'archived' WHERE title LIKE 'E2E %'`);
-    await db.query(`DELETE FROM cart_item WHERE "userId" = (SELECT id FROM "user" WHERE email = 'tier2@luxx.test')`);
+    await db.query(`DELETE FROM cart_item WHERE "userId" = (SELECT id FROM "user" WHERE email = 'tier2@orvane.test')`);
     await db.end();
   }
 });
@@ -190,7 +190,6 @@ test("every public page holds up on a phone", async () => {
     "/tools/price-check",
     "/tools/hallmark",
     "/sell",
-    "/about",
     "/install",
     "/sign-in",
     "/sign-up",
@@ -249,27 +248,27 @@ test("the phone navigation leads where it says", async () => {
   await page.waitForLoadState("networkidle");
   await step("Buy sheet opens and leads to the official shop", async () => {
     await bar.getByRole("button", { name: "Buy" }).tap();
-    const sheet = page.getByRole("dialog", { name: "Buy on Luxx4less" });
+    const sheet = page.getByRole("dialog", { name: "Buy on Orvane" });
     await expect(sheet).toBeVisible();
-    await sheet.getByRole("link", { name: /Official Luxx4less shop/ }).tap();
+    await sheet.getByRole("link", { name: /Official Orvane shop/ }).tap();
     await expect(page).toHaveURL(/\/shop$/);
     await expect(sheet).toBeHidden();
   });
-  await step("Sell sheet opens, its toggle switches to Buy and back, and leads to Sell to Luxx4less", async () => {
+  await step("Sell sheet opens, its toggle switches to Buy and back, and leads to Sell to Orvane", async () => {
     await bar.getByRole("button", { name: "Sell" }).tap();
-    const sheet = page.getByRole("dialog", { name: "Sell on Luxx4less" });
+    const sheet = page.getByRole("dialog", { name: "Sell on Orvane" });
     await expect(sheet).toBeVisible();
     await sheet.getByRole("tab", { name: "Buy" }).tap();
-    await expect(page.getByRole("dialog", { name: "Buy on Luxx4less" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Buy on Orvane" })).toBeVisible();
     await page.getByRole("dialog").getByRole("tab", { name: "Sell" }).tap();
-    await page.getByRole("dialog", { name: "Sell on Luxx4less" }).getByRole("link", { name: /Sell to Luxx4less/ }).tap();
+    await page.getByRole("dialog", { name: "Sell on Orvane" }).getByRole("link", { name: /Sell to Orvane/ }).tap();
     await expect(page).toHaveURL(/\/sell$/);
   });
   await step("the sheet closes by tapping outside it, and the page scrolls again", async () => {
     await bar.getByRole("button", { name: "Buy" }).tap();
-    await expect(page.getByRole("dialog", { name: "Buy on Luxx4less" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Buy on Orvane" })).toBeVisible();
     await page.mouse.click(195, 140);
-    await expect(page.getByRole("dialog", { name: "Buy on Luxx4less" })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Buy on Orvane" })).toBeHidden();
     expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
   });
   await step("Prices and Account in the bar", async () => {
@@ -278,7 +277,7 @@ test("the phone navigation leads where it says", async () => {
     await bar.getByRole("link", { name: "Account" }).tap();
     await expect(page).toHaveURL(/\/sign-in/);
     // Sign-in is a focused screen without the bar; its crest leads home.
-    await page.getByRole("link", { name: /Luxx4less/ }).first().tap();
+    await page.getByRole("link", { name: /Orvane/ }).first().tap();
     await expect(page).toHaveURL(/\/$/);
   });
   await step("the menu opens, shows Buy and Sell, and its links work", async () => {

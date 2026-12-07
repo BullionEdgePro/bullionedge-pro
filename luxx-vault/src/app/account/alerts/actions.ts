@@ -141,7 +141,7 @@ export async function sendTestAlert(): Promise<{ ok: boolean; message: string }>
     const channels = ["email" as const, ...linked.map((l) => l.kind).filter((k): k is "viber" | "messenger" => k === "viber" || k === "messenger")];
     await notify(viewer.userId, {
       kind: "price_alert",
-      title: "Test alert from Luxx4less",
+      title: "Test alert from Orvane",
       body: "This is a test. When a real alert fires, it arrives here, with the price and your target.\nNo action needed.",
       href: "/account/alerts",
       channels,

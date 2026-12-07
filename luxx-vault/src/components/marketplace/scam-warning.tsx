@@ -34,7 +34,7 @@ export function PlatformPaymentNote({ className }: { className?: string }) {
     <p className={cn("flex items-start gap-2 text-xs text-muted", className)}>
       <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden />
       <span>
-        <strong className="font-semibold text-fg">Luxx4less will never ask you to pay outside the platform.</strong> Pay only into the protected hold on the
+        <strong className="font-semibold text-fg">Orvane will never ask you to pay outside the platform.</strong> Pay only into the protected hold on the
         trade page, and keep every conversation here.
       </span>
     </p>

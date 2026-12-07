@@ -35,7 +35,7 @@ type View = { market: MarketJson | null; offline: boolean; loaded: boolean };
 async function readPrices(): Promise<View> {
   try {
     const res = await fetch("/api/prices", { cache: "no-store" });
-    const offline = res.headers.get("X-Luxx-Offline") === "1" || !navigator.onLine;
+    const offline = res.headers.get("X-Orvane-Offline") === "1" || !navigator.onLine;
     const market = res.ok ? ((await res.json()) as MarketJson) : null;
     return { market: market?.metals ? market : null, offline, loaded: true };
   } catch {
@@ -45,7 +45,7 @@ async function readPrices(): Promise<View> {
 
 /**
  * Prices as the service worker last saw them. Offline, the worker answers
- * /api/prices from its cache and marks the answer with X-Luxx-Offline, so
+ * /api/prices from its cache and marks the answer with X-Orvane-Offline, so
  * these are never passed off as live.
  */
 export function OfflinePrices() {
@@ -85,7 +85,7 @@ export function OfflinePrices() {
             : offline
               ? market
                 ? <>Last known prices from <strong className="tabular">{when(market.checkedAt)}</strong> — you&apos;re offline. They will not update until you reconnect.</>
-                : "You're offline, and this device hasn't saved any prices yet. Open Luxx4less once while connected and they'll be kept here."
+                : "You're offline, and this device hasn't saved any prices yet. Open Orvane once while connected and they'll be kept here."
               : <>You&apos;re back online. <Link href="/prices" className="font-semibold underline underline-offset-4">See live prices</Link>.</>}
         </p>
       </div>

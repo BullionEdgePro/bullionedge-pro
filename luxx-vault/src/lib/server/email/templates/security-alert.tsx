@@ -16,7 +16,7 @@ export function SecurityAlert({
   return (
     <EmailLayout preview={title} baseUrl={baseUrl}>
       <Text style={s.h1}>{title}</Text>
-      <Text style={s.p}>Hi {name}, we&apos;re letting you know about a change to your Luxx4less account.</Text>
+      <Text style={s.p}>Hi {name}, we&apos;re letting you know about a change to your Orvane account.</Text>
       {lines.map((l) => (
         <Text key={l} style={{ ...s.small, color: "#1C1A22" }}>
           {l}

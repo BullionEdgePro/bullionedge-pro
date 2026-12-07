@@ -38,7 +38,7 @@ export default async function OrdersPage() {
     <div className="grid gap-6">
       <div>
         <h1 className="text-3xl">Shop orders</h1>
-        <p className="mt-1 text-sm text-muted">Pieces you ordered from the official Luxx4less shop.</p>
+        <p className="mt-1 text-sm text-muted">Pieces you ordered from the official Orvane shop.</p>
       </div>
       {orders.length === 0 ? (
         <EmptyState

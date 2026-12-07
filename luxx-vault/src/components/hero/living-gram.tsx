@@ -262,7 +262,7 @@ export function LivingGram({ children }: { children?: ReactNode }) {
       actions={
         <>
           <Magnetic>
-            <Button size="lg">Shop Luxx4less gold</Button>
+            <Button size="lg">Shop Orvane gold</Button>
           </Magnetic>
           <Button size="lg" variant="secondary">
             Sell your gold

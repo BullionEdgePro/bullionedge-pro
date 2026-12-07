@@ -13,7 +13,7 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     BETTER_AUTH_URL: z.string().url(),
     EMAIL_PROVIDER: z.enum(["resend", "smtp", "mock"]).default("mock"),
-    EMAIL_FROM: z.string().default("Luxx4less <no-reply@luxx4less.ph>"),
+    EMAIL_FROM: z.string().default("Orvane Gold and Diamonds <orvanegold@gmail.com>"),
     RESEND_API_KEY: z.string().optional(),
     /** EMAIL_PROVIDER=smtp: any SMTP account. Defaults suit Gmail with an app password (owner's choice, 1 Oct 2026). */
     SMTP_HOST: z.string().default("smtp.gmail.com"),
@@ -26,7 +26,7 @@ const schema = z
     MAILBOX_KEY: z.string().min(16).optional(),
     /** Breached-password check (HIBP k-anonymity). On by default; off where api.pwnedpasswords.com is unreachable. */
     HIBP_CHECK: z.enum(["on", "off"]).default("on"),
-    /** WebAuthn relying party id: the bare domain, e.g. luxx4less.ph. Defaults to the host of BETTER_AUTH_URL. */
+    /** WebAuthn relying party id: the bare domain, e.g. orvanegold.vercel.app. Defaults to the host of BETTER_AUTH_URL. */
     PASSKEY_RP_ID: z.string().optional(),
     /** gold-api.com key: only the price-history backfill needs it (free tier, 10 requests/hour). Live prices work without it. */
     GOLD_API_KEY: z.string().optional(),

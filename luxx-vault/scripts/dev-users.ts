@@ -10,15 +10,15 @@ import { hash } from "@node-rs/argon2";
 import { Client } from "pg";
 
 /** Shared password for every dev account below (local only). */
-export const DEV_PASSWORD = "Luxx-Dev-Vault-2026!";
+export const DEV_PASSWORD = "Orvane-Dev-Vault-2026!";
 
 const ACCOUNTS = [
-  { email: "tier1@luxx.test", name: "Tala Tier-One", handle: "tala-t1", tier: 1, role: "buyer" },
-  { email: "tier2@luxx.test", name: "Paolo Tier-Two", handle: "paolo-t2", tier: 2, role: "buyer" },
-  { email: "tier3@luxx.test", name: "Bea Tier-Three", handle: "bea-t3", tier: 3, role: "buyer" },
-  { email: "seller@luxx.test", name: "Migs Seller", handle: "migs-gold", tier: 4, role: "buyer,seller" },
-  { email: "seller2@luxx.test", name: "Rina Seller", handle: "rina-jewels", tier: 4, role: "buyer,seller" },
-  { email: "admin@luxx.test", name: "Ana Admin", handle: "ana-admin", tier: 3, role: "buyer,kyc_reviewer,admin" },
+  { email: "tier1@orvane.test", name: "Tala Tier-One", handle: "tala-t1", tier: 1, role: "buyer" },
+  { email: "tier2@orvane.test", name: "Paolo Tier-Two", handle: "paolo-t2", tier: 2, role: "buyer" },
+  { email: "tier3@orvane.test", name: "Bea Tier-Three", handle: "bea-t3", tier: 3, role: "buyer" },
+  { email: "seller@orvane.test", name: "Migs Seller", handle: "migs-gold", tier: 4, role: "buyer,seller" },
+  { email: "seller2@orvane.test", name: "Rina Seller", handle: "rina-jewels", tier: 4, role: "buyer,seller" },
+  { email: "admin@orvane.test", name: "Ana Admin", handle: "ana-admin", tier: 3, role: "buyer,kyc_reviewer,admin" },
 ] as const;
 
 const ARGON = { memoryCost: 19_456, timeCost: 2, parallelism: 1 };

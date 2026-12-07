@@ -81,8 +81,8 @@ async function sendEmail(userId: string, input: NotifyInput): Promise<boolean> {
     body: input.body,
     href: input.href,
     baseUrl,
-    kicker: isAlert ? "Price alert" : "Luxx4less",
-    footnote: isAlert ? undefined : "You're receiving this because of activity on your Luxx4less account. Manage notifications in your account.",
+    kicker: isAlert ? "Price alert" : "Orvane",
+    footnote: isAlert ? undefined : "You're receiving this because of activity on your Orvane account. Manage notifications in your account.",
   });
   const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
   await emailProvider().send({ to: user.email, subject: input.title, html, text });

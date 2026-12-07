@@ -5,7 +5,7 @@ import { Client } from "pg";
 import { totp } from "./totp";
 
 /**
- * Marketplace fees end to end (owner, 2 Oct 2026: listing is free, Luxx4less
+ * Marketplace fees end to end (owner, 2 Oct 2026: listing is free, Orvane
  * earns on each completed sale):
  *
  *   a completed sale with its fee past due → the seller sees it and new
@@ -19,7 +19,7 @@ import { totp } from "./totp";
  * marketplace.spec.ts). Local databases only; everything is removed after.
  */
 
-const DEV_PASSWORD = "Luxx-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
+const DEV_PASSWORD = "Orvane-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
 const SELLER_TOTP = process.env.SELLER_TOTP_SECRET?.trim() ?? "";
 const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
@@ -86,20 +86,20 @@ test.beforeAll(async ({ browser }) => {
   originalPayText = (await db.query(`SELECT "paymentInstructions" FROM shop_settings WHERE id = 'shop'`)).rows[0]?.paymentInstructions ?? null;
   await db.query(`UPDATE shop_settings SET "paymentInstructions" = $1 WHERE id = 'shop'`, [`E2E ${RUN} GCash: test account only (local database)`]);
   // Settle anything earlier test runs left, so this seller starts clear.
-  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feeAed" IS NOT NULL AND "feePaidAt" IS NULL AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@luxx.test')`);
-  await db.query(`UPDATE fee_payment SET status = 'rejected', "reviewNote" = 'E2E cleanup' WHERE status = 'submitted' AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@luxx.test')`);
+  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feeAed" IS NOT NULL AND "feePaidAt" IS NULL AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@orvane.test')`);
+  await db.query(`UPDATE fee_payment SET status = 'rejected', "reviewNote" = 'E2E cleanup' WHERE status = 'submitted' AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@orvane.test')`);
   // A sale that completed ten days ago, its AED 1,500 fee three days past due.
   await db.query(
     `INSERT INTO trade (id, code, "buyerId", "sellerId", "amountAed", category, metal, karat, "weightGrams", "regionCode", status, "paymentProvider", "releasedAt",
                         "feePct", "feeAed", "feeDueAt", "createdAt", "updatedAt")
-     VALUES ($1, $2, (SELECT id FROM "user" WHERE email = 'tier3@luxx.test'), (SELECT id FROM "user" WHERE email = 'seller@luxx.test'), 50000, 'gold_jewelry', 'gold', 18,
+     VALUES ($1, $2, (SELECT id FROM "user" WHERE email = 'tier3@orvane.test'), (SELECT id FROM "user" WHERE email = 'seller@orvane.test'), 50000, 'gold_jewelry', 'gold', 18,
              8, '040000000', 'released', 'mock', now() - interval '10 days', 3, 1500, now() - interval '3 days', now() - interval '12 days', now())`,
     [`e2e_fee_${RUN.toLowerCase()}`, CODE],
   );
   seller = await person(browser, "seller");
   admin = await person(browser, "admin");
-  await signIn(seller, "seller@luxx.test", SELLER_TOTP);
-  await signIn(admin, "admin@luxx.test", ADMIN_TOTP);
+  await signIn(seller, "seller@orvane.test", SELLER_TOTP);
+  await signIn(admin, "admin@orvane.test", ADMIN_TOTP);
 });
 
 test.afterEach(() => {
@@ -123,7 +123,7 @@ test("a past-due fee shows on the seller's Fees page and pauses new listings", a
   await expect(seller.getByRole("link", { name: CODE })).toBeVisible();
   await expect(seller.getByText("Past due", { exact: true })).toBeVisible();
   await go(seller, "/marketplace/sell");
-  await expect(seller.getByText(/in Luxx4less fees past their due date, so new listings are paused/)).toBeVisible();
+  await expect(seller.getByText(/in Orvane fees past their due date, so new listings are paused/)).toBeVisible();
   await expect(seller.getByText("Listing is free.")).toBeVisible();
 });
 

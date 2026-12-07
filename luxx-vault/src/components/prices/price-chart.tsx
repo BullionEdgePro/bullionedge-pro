@@ -185,8 +185,8 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
               <p className="font-display text-lg text-gold">Not enough history yet</p>
               <p className="mt-2 text-sm text-muted">
                 {startLabel
-                  ? `History on Luxx4less starts ${startLabel}; longer ranges fill in as it grows.`
-                  : "Luxx4less has just started recording prices; the chart fills in as history grows."}
+                  ? `History on Orvane starts ${startLabel}; longer ranges fill in as it grows.`
+                  : "Orvane has just started recording prices; the chart fills in as history grows."}
               </p>
             </div>
           </div>
@@ -277,7 +277,7 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
       {shortHistory && geo ? (
         <p className="mt-4 text-xs text-muted">
           {startLabel
-            ? `History on Luxx4less starts ${startLabel}; longer ranges fill in as it grows.`
+            ? `History on Orvane starts ${startLabel}; longer ranges fill in as it grows.`
             : "Our price history is still short; longer ranges fill in as it grows."}
         </p>
       ) : (

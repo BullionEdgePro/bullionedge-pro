@@ -40,7 +40,7 @@ export type Decoding = {
   /** Solid precious metal isn't claimed (plated, filled, gilded silver). */
   plated: boolean;
   warnings: string[];
-  /** Regional context Filipino buyers ask about (Saudi, Japan, Italian, Hong Kong). */
+  /** Regional context buyers ask about (Saudi, Japan, Italian, Hong Kong). */
   context: string[];
   summary: string;
   doesNotProve: string[];
@@ -198,7 +198,7 @@ function decodeToken(raw: string, colour: Colour, all: string[]): DecodedMark {
       input: t,
       kind: "chinese",
       title: "足金 · chuk kam (at least 99.0% gold)",
-      meaning: "Chinese standard meaning “full gold”: at least 99.0% pure. This is the Hong Kong gold Filipino buyers call “chuk kam”.",
+      meaning: "Chinese standard meaning “full gold”: at least 99.0% pure. This is the Hong Kong gold buyers call “chuk kam”.",
       readings: [{ metal: "gold", purity: 0.99, karat: 24 }],
       notes: ["Priced in Hong Kong by the tael (37.43 g) and sold with the weight, not a fixed price. Often paired with 999 or 999.9."],
     };
@@ -283,7 +283,7 @@ function decodeToken(raw: string, colour: Colour, all: string[]): DecodedMark {
   if (kPrefix) {
     const k = Number(kPrefix[1]);
     return karatMark(t, k, colour, [
-      "The K-first style (K18, K24) is how Japanese jewellery is marked; it's what Filipino buyers call “Japan gold”.",
+      "The K-first style (K18, K24) is how Japanese jewellery is marked; it's what buyers call “Japan gold”.",
       ...(kPrefix[2] ? [`${kPrefix[2].toUpperCase()} = ${kPrefix[2].toUpperCase() === "WG" ? "white" : kPrefix[2].toUpperCase() === "PG" ? "pink" : "yellow"} gold.`] : []),
     ]);
   }
@@ -538,7 +538,7 @@ function finenessMark(input: string, n: number, colour: Colour, all: string[]): 
 // ------------------------------------------------------------------ whole piece
 
 export const DOES_NOT_PROVE = [
-  "That the piece is genuine: stamps are cheap to fake, and fake-stamped plated pieces are common in the Philippines.",
+  "That the piece is genuine: stamps are cheap to fake, and fake-stamped plated pieces are common online.",
   "That the whole piece is that purity: the stamp may be on a clasp, jump ring or tag that was added later.",
   "Its weight, or that it's solid: hollow pieces and heavy solder change the gold content.",
   "Where it came from: “Saudi”, “Japan” and “Italian” describe a style and a usual fineness, not a certified origin.",
@@ -546,7 +546,7 @@ export const DOES_NOT_PROVE = [
 
 const CONTEXT = {
   saudi:
-    "Saudi gold: usually 21K (875) or 18K (750), sometimes 22K (916), often stamped with Arabic numerals (٢١ = 21, ٨٧٥ = 875). Bright yellow and machine-made; prized in the Philippines for its colour.",
+    "Saudi gold: usually 21K (875) or 18K (750), sometimes 22K (916), often stamped with Arabic numerals (٢١ = 21, ٨٧٥ = 875). Bright yellow and machine-made; prized across the Gulf for its colour.",
   japan:
     "Japan gold: marked K-first (K18, K24) and platinum as Pt900 or Pt850. Genuine assayed pieces may carry the Japan Mint hallmark (a flag with a diamond), but most Japanese jewellery has only the maker's stamp.",
   italian:

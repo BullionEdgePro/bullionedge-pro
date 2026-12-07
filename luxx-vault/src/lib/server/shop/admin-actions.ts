@@ -206,7 +206,7 @@ export async function recordPayment(_prev: ActionState, form: FormData): Promise
       const done = await db.shopOrder.updateMany({ where: { id: order.id, status: to }, data: { status: "completed", completedAt: new Date() } });
       if (done.count === 1) {
         await audit({ actorId: staffId, action: "shop.order.complete", targetType: "shop_order", targetId: order.id, meta: { code: order.code, from: to, to: "completed", atCounter: true } });
-        await notify(order.buyerId, { kind: "order_update", title: `Completed · ${order.code}`, body: "Paid and collected. Enjoy your piece, and thank you for buying from Luxx4less.", href: `/account/orders/${order.code}`, channels: ["email"] });
+        await notify(order.buyerId, { kind: "order_update", title: `Completed · ${order.code}`, body: "Paid and collected. Enjoy your piece, and thank you for buying from Orvane.", href: `/account/orders/${order.code}`, channels: ["email"] });
       }
       redirect(`/admin/orders/${order.code}?done=recorded_completed`);
     }
@@ -261,7 +261,7 @@ export async function advanceOrder(_prev: ActionState, form: FormData): Promise<
       to = "completed";
       data = { completedAt: new Date() };
       title = `Completed · ${order.code}`;
-      body = "Enjoy your piece, and thank you for buying from Luxx4less.";
+      body = "Enjoy your piece, and thank you for buying from Orvane.";
     }
 
     const claimed = await db.shopOrder.updateMany({ where: { id: order.id, status: order.status }, data: { status: to, ...data } });

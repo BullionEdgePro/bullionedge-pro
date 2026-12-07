@@ -9,9 +9,9 @@ import { confirmReceived, leaveReview, markShipped, openDispute } from "@/lib/se
 import { ActionForm, SubmitButton } from "./action-form";
 import { PhotoUploader } from "./photo-uploader";
 
-/** Seller: ship with tracking, or set a meet-up (optionally at the Luxx4less branch for testing). */
+/** Seller: ship with tracking, or set a meet-up (optionally at the shop for testing, once its address is published). */
 export function ShipForm({ code, couriers, branch }: { code: string; couriers: readonly string[]; branch: { name: string; address: string } | null }) {
-  const [mode, setMode] = useState<"shipping" | "meetup" | "luxx_meetup">("shipping");
+  const [mode, setMode] = useState<"shipping" | "meetup" | "shop_meetup">("shipping");
   const opt = (active: boolean) =>
     cn("rounded-xl border p-4 text-left text-sm transition-colors", active ? "border-champagne bg-gold-tint text-fg" : "border-line hover:border-gold-large/60");
   return (
@@ -28,8 +28,8 @@ export function ShipForm({ code, couriers, branch }: { code: string; couriers: r
               <span className="mt-1 block text-xs text-muted">A busy public place. Agree the time in the chat.</span>
             </button>
             {branch && (
-              <button type="button" aria-pressed={mode === "luxx_meetup"} onClick={() => setMode("luxx_meetup")} className={opt(mode === "luxx_meetup")}>
-                <span className="font-semibold">Meet at Luxx4less</span>
+              <button type="button" aria-pressed={mode === "shop_meetup"} onClick={() => setMode("shop_meetup")} className={opt(mode === "shop_meetup")}>
+                <span className="font-semibold">Meet at Orvane</span>
                 <span className="mt-1 block text-xs text-muted">{branch.name}, with in-person testing.</span>
               </button>
             )}
@@ -55,7 +55,7 @@ export function ShipForm({ code, couriers, branch }: { code: string; couriers: r
               </Field>
             </div>
           )}
-          {mode === "luxx_meetup" && branch && <p className="text-sm text-muted">{branch.address}. Staff can test the piece with the buyer present before it changes hands.</p>}
+          {mode === "shop_meetup" && branch && <p className="text-sm text-muted">{branch.address}. Staff can test the piece with the buyer present before it changes hands.</p>}
           <SubmitButton className="w-fit" pendingLabel="Saving…">
             {mode === "shipping" ? "Mark as shipped" : "Confirm the meet-up"}
           </SubmitButton>
@@ -100,7 +100,7 @@ export function DisputeForm({ code, reasons }: { code: string; reasons: readonly
           <>
             <div>
               <p className="font-semibold text-fg">Open a dispute</p>
-              <p className="mt-1 text-sm text-muted">The payment stays in the hold while Luxx4less staff review both sides. Add photos, test results or a video still.</p>
+              <p className="mt-1 text-sm text-muted">The payment stays in the hold while Orvane staff review both sides. Add photos, test results or a video still.</p>
             </div>
             <Field label="Reason" error={fieldErrors.reason}>
               {(p) => (
@@ -119,7 +119,7 @@ export function DisputeForm({ code, reasons }: { code: string; reasons: readonly
             <Field label="What happened?" error={fieldErrors.details}>
               {(p) => <Textarea {...p} name="details" rows={5} maxLength={3000} />}
             </Field>
-            <PhotoUploader name="evidence" purpose="dispute_evidence" max={6} label="Evidence photos (optional)" hint="Only you, the other side and Luxx4less staff can see these." error={fieldErrors.evidence} />
+            <PhotoUploader name="evidence" purpose="dispute_evidence" max={6} label="Evidence photos (optional)" hint="Only you, the other side and Orvane staff can see these." error={fieldErrors.evidence} />
             <div className="flex gap-2">
               <SubmitButton variant="danger" pendingLabel="Opening…">
                 Open dispute

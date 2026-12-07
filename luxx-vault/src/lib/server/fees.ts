@@ -8,7 +8,7 @@ import { UserError } from "./marketplace/context";
 import { notify } from "./notify";
 
 /**
- * Luxx4less marketplace fees (owner, 2 Oct 2026). Listing is free; when a
+ * Orvane marketplace fees (owner, 2 Oct 2026). Listing is free; when a
  * trade completes (the payment is released to the seller), the seller owes a
  * commission at the rate in /admin/fees. Sellers pay by GCash or bank with a
  * receipt that staff confirm. A fee left unpaid past its due date pauses that
@@ -44,8 +44,8 @@ export async function chargeTradeFee(tradeId: string): Promise<void> {
   await recomputeSellerFees(trade.sellerId);
   await notify(trade.sellerId, {
     kind: "trade_update",
-    title: `Luxx4less fee · ${trade.code}`,
-    body: `Congratulations on the sale. The ${rules.feePct}% Luxx4less fee is ${formatAed(fee, true)}, due by ${dueAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", timeZone: "Asia/Dubai" })}.`,
+    title: `Orvane fee · ${trade.code}`,
+    body: `Congratulations on the sale. The ${rules.feePct}% Orvane fee is ${formatAed(fee, true)}, due by ${dueAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", timeZone: "Asia/Dubai" })}.`,
     href: "/account/fees",
     channels: ["email"],
   });
@@ -92,7 +92,7 @@ export async function recomputeSellerFees(sellerId: string): Promise<void> {
 export async function assertNoOverdueFees(userId: string): Promise<void> {
   const f = await sellerFees(userId);
   if (f.overdue && !f.checking) {
-    throw new UserError(`You have ${formatAed(f.overdueAed, true)} in Luxx4less fees past their due date. Pay them in Account › Fees to keep selling.`);
+    throw new UserError(`You have ${formatAed(f.overdueAed, true)} in Orvane fees past their due date. Pay them in Account › Fees to keep selling.`);
   }
 }
 
@@ -113,7 +113,7 @@ export async function remindOverdueFees(): Promise<number> {
     await notify(t.sellerId, {
       kind: "trade_update",
       title: `Fee past due · ${t.code}`,
-      body: `The Luxx4less fee of ${formatAed(Number(t.feeAed), true)} is past its due date. New listings and offers are paused until it's paid.`,
+      body: `The Orvane fee of ${formatAed(Number(t.feeAed), true)} is past its due date. New listings and offers are paused until it's paid.`,
       href: "/account/fees",
       channels: ["email"],
     });

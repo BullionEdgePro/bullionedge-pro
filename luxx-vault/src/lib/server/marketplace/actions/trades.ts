@@ -4,7 +4,7 @@ import { requireFaceForAction } from "@/lib/server/face/gate";
 import { purposeForAmount } from "@/lib/face-policy";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import { audit } from "@/lib/server/audit";
 import { db } from "@/lib/server/db";
 import { notify } from "@/lib/server/notify";
@@ -61,10 +61,10 @@ export async function payIntoHold(_prev: ActionState, form: FormData): Promise<A
 const ShipSchema = z.discriminatedUnion("fulfilment", [
   z.object({ fulfilment: z.literal("shipping"), courier: z.enum(COURIERS, "Choose the courier."), trackingNumber: z.string().trim().min(5, "Enter the tracking number.").max(40) }),
   z.object({ fulfilment: z.literal("meetup"), courier: z.any().optional(), trackingNumber: z.any().optional() }),
-  z.object({ fulfilment: z.literal("luxx_meetup"), courier: z.any().optional(), trackingNumber: z.any().optional() }),
+  z.object({ fulfilment: z.literal("shop_meetup"), courier: z.any().optional(), trackingNumber: z.any().optional() }),
 ]);
 
-/** Seller ships with tracking, or sets a meet-up (optionally at the Luxx4less Antipolo branch for in-person testing). */
+/** Seller ships with tracking, or sets a meet-up (optionally at the Orvane shop for in-person testing). */
 export async function markShipped(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
     const { viewer, trade, role, href } = await loadTrade(form);
@@ -79,6 +79,9 @@ export async function markShipped(_prev: ActionState, form: FormData): Promise<A
       return { ok: false, fieldErrors };
     }
     const d = parsed.data;
+    const shopAddress = shown(brand.address);
+    // A meet-up at the shop needs a published address to meet at.
+    if (d.fulfilment === "shop_meetup" && !shopAddress) throw new UserError("Meeting at the shop isn't available yet. Choose shipping or a public meet-up.");
     const autoReleaseAt = new Date(Date.now() + AUTO_RELEASE_DAYS * DAY);
     const claimed = await db.trade.updateMany({
       where: { id: trade.id, status: "payment_held" },
@@ -91,12 +94,11 @@ export async function markShipped(_prev: ActionState, form: FormData): Promise<A
       },
     });
     if (claimed.count !== 1) throw new UserError("This trade was just updated. Please refresh.");
-    const antipolo = brand.branches.find((b) => b.main);
     const line =
       d.fulfilment === "shipping"
         ? `Sent with ${d.courier}, tracking ${d.trackingNumber}.`
-        : d.fulfilment === "luxx_meetup"
-          ? `Meet-up at Luxx4less ${antipolo?.name ?? "Antipolo"} for in-person testing. Agree the time here in the chat.`
+        : d.fulfilment === "shop_meetup"
+          ? `Meet-up at ${brand.siteName}, ${shopAddress}, for in-person testing. Agree the time here in the chat.`
           : "Meet-up chosen. Pick a busy public place, such as a mall help desk or a bank lobby, and agree the time here in the chat.";
     await audit({ actorId: viewer.userId, action: "trade.shipped", targetType: "trade", targetId: trade.id, meta: { code: trade.code, fulfilment: d.fulfilment } });
     if (trade.conversation) await systemMessage(trade.conversation.id, `${line} The payment is released when the buyer confirms, or automatically in ${AUTO_RELEASE_DAYS} days if no dispute is opened.`);
@@ -172,8 +174,8 @@ export async function openDispute(_prev: ActionState, form: FormData): Promise<A
       return tx.dispute.create({ data: { tradeId: trade.id, openedById: viewer.userId, reason: d.reason, details: d.details, evidenceMediaIds: [...new Set(d.evidence)] } });
     });
     await audit({ actorId: viewer.userId, action: "dispute.opened", targetType: "dispute", targetId: dispute.id, meta: { trade: trade.code, reason: d.reason, statusBefore: trade.status } });
-    if (trade.conversation) await systemMessage(trade.conversation.id, "A dispute was opened. The payment stays in the hold until Luxx4less staff review both sides. Please keep all discussion here.");
-    await notify(other, { kind: "trade_update", title: `Dispute opened · ${trade.code}`, body: "The payment is paused while Luxx4less reviews. You can add your side in the chat.", href, channels: ["email"] });
+    if (trade.conversation) await systemMessage(trade.conversation.id, "A dispute was opened. The payment stays in the hold until Orvane staff review both sides. Please keep all discussion here.");
+    await notify(other, { kind: "trade_update", title: `Dispute opened · ${trade.code}`, body: "The payment is paused while Orvane reviews. You can add your side in the chat.", href, channels: ["email"] });
     await notifyStaff(`New dispute · ${trade.code}`, DISPUTE_REASONS.find((r) => r.value === d.reason)?.label ?? d.reason, "/admin/disputes");
     refresh();
     return { ok: true, message: "Dispute opened. Our team will review it and contact you both here." };

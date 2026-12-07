@@ -43,7 +43,7 @@ export async function resolveReport(_prev: ActionState, form: FormData): Promise
           data: { reportCount: Math.max(0, l.reportCount - 1), ...(decision === "actioned" && l.status !== "reserved" && l.status !== "sold" ? { status: "removed" } : {}) },
         });
         if (decision === "actioned" && l.status !== "reserved" && l.status !== "sold") {
-          await notify(l.sellerId, { kind: "trade_update", title: `Listing removed · ${l.code}`, body: "Luxx4less staff removed this listing after a report. Reply to support if you think this is a mistake.", href: "/account/listings" });
+          await notify(l.sellerId, { kind: "trade_update", title: `Listing removed · ${l.code}`, body: "Orvane staff removed this listing after a report. Reply to support if you think this is a mistake.", href: "/account/listings" });
         }
       }
     }
@@ -89,7 +89,7 @@ export async function resolveDispute(_prev: ActionState, form: FormData): Promis
         await db.trade.update({ where: { id: t.id }, data: { status: "refunded", autoReleaseAt: null } });
         // The item goes back to its seller, not back on sale: they can renew it after checking it.
         if (t.listingId) await db.listing.updateMany({ where: { id: t.listingId, status: "reserved" }, data: { status: "expired" } });
-        if (t.conversation) await systemMessage(t.conversation.id, "Luxx4less decided the dispute for the buyer. The held payment was refunded.");
+        if (t.conversation) await systemMessage(t.conversation.id, "Orvane decided the dispute for the buyer. The held payment was refunded.");
       }
     } catch (err) {
       await db.dispute.update({ where: { id }, data: { status: "open", resolution: null, resolvedById: null, resolvedAt: null } });
@@ -97,7 +97,7 @@ export async function resolveDispute(_prev: ActionState, form: FormData): Promis
     }
     await audit({ actorId: staffId, action: `dispute.${outcome}`, targetType: "dispute", targetId: id, meta: { trade: t.code, note: note.data, amountAed: Number(t.amountAed) } });
     const href = `/account/trades/${t.code}`;
-    const body = `${outcome === "resolved_buyer" ? "Decided for the buyer: payment refunded." : "Decided for the seller: payment released."} Note from Luxx4less: ${note.data}`;
+    const body = `${outcome === "resolved_buyer" ? "Decided for the buyer: payment refunded." : "Decided for the seller: payment released."} Note from Orvane: ${note.data}`;
     await notify(t.buyerId, { kind: "trade_update", title: `Dispute resolved · ${t.code}`, body, href, channels: ["email"] });
     await notify(t.sellerId, { kind: "trade_update", title: `Dispute resolved · ${t.code}`, body, href, channels: ["email"] });
     refresh();
@@ -105,7 +105,7 @@ export async function resolveDispute(_prev: ActionState, form: FormData): Promis
   });
 }
 
-/** Listing moderation: remove or restore, clear duplicate-photo flags, record a Luxx-Tested result. */
+/** Listing moderation: remove or restore, clear duplicate-photo flags, record a Orvane-Tested result. */
 export async function moderateListing(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
     const staffId = await assertModerator();
@@ -119,7 +119,7 @@ export async function moderateListing(_prev: ActionState, form: FormData): Promi
         if (listing.status === "reserved") throw new UserError("This listing is in a trade. Resolve the trade first.");
         await db.listing.update({ where: { id }, data: { status: "removed" } });
         await db.offer.updateMany({ where: { listingId: id, status: "pending" }, data: { status: "declined", respondedAt: new Date() } });
-        await notify(listing.sellerId, { kind: "trade_update", title: `Listing removed · ${listing.code}`, body: "Luxx4less staff removed this listing. Contact support if you think this is a mistake.", href: "/account/listings" });
+        await notify(listing.sellerId, { kind: "trade_update", title: `Listing removed · ${listing.code}`, body: "Orvane staff removed this listing. Contact support if you think this is a mistake.", href: "/account/listings" });
         break;
       case "restore":
         if (listing.status !== "removed") throw new UserError("Only removed listings can be restored.");
@@ -133,13 +133,13 @@ export async function moderateListing(_prev: ActionState, form: FormData): Promi
         const date = z.coerce.date().safeParse(form.get("testedAt"));
         if (!result.success) return { ok: false, fieldErrors: { result: result.error.issues[0]?.message ?? "Describe the result." } };
         if (!date.success || date.data > new Date()) return { ok: false, fieldErrors: { testedAt: "Choose the test date (not in the future)." } };
-        await db.listing.update({ where: { id }, data: { luxxTestResult: result.data, luxxTestedAt: date.data } });
+        await db.listing.update({ where: { id }, data: { shopTestResult: result.data, shopTestedAt: date.data } });
         meta = { result: result.data, testedAt: date.data.toISOString() };
-        await notify(listing.sellerId, { kind: "trade_update", title: `Luxx-Tested · ${listing.code}`, body: `Result recorded: ${result.data}`, href: `/marketplace/${listing.code}` });
+        await notify(listing.sellerId, { kind: "trade_update", title: `Orvane-Tested · ${listing.code}`, body: `Result recorded: ${result.data}`, href: `/marketplace/${listing.code}` });
         break;
       }
       case "clear_tested":
-        await db.listing.update({ where: { id }, data: { luxxTestResult: null, luxxTestedAt: null } });
+        await db.listing.update({ where: { id }, data: { shopTestResult: null, shopTestedAt: null } });
         break;
     }
     await audit({ actorId: staffId, action: `listing.moderation.${op}`, targetType: "listing", targetId: id, meta: { code: listing.code, ...meta } });

@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button";
 import { getSession } from "@/lib/server/session";
 
 export const metadata: Metadata = {
-  title: "Get the Luxx4less app",
-  description: "Download Luxx4less for Android, or add it to your iPhone home screen: live gold prices, your marketplace account and price alerts, full screen. No app store needed.",
+  title: "Get the Orvane app",
+  description: "Download Orvane for Android, or add it to your iPhone home screen: live gold prices, your marketplace account and price alerts, full screen. No app store needed.",
 };
 
 const GIVES = [
@@ -32,12 +32,12 @@ export default async function InstallPage() {
         <section className="grid items-center gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="grid gap-4">
             <Reveal>
-              <p className="text-sm font-semibold text-champagne">The Luxx4less app</p>
+              <p className="text-sm font-semibold text-champagne">The Orvane app</p>
             </Reveal>
             <RisingWords as="h1" text="Keep the vault on your home screen" className="text-4xl sm:text-5xl" />
             <Reveal delay={0.1}>
               <p className="measure text-lg text-muted">
-                Download the Android app from this page, or add Luxx4less to your iPhone home screen from Safari. No app store, nothing to pay,
+                Download the Android app from this page, or add Orvane to your iPhone home screen from Safari. No app store, nothing to pay,
                 about 1.4 MB, and it updates itself every time you open it.
               </p>
             </Reveal>
@@ -91,7 +91,7 @@ export default async function InstallPage() {
   );
 }
 
-/** A phone's home screen with the Luxx4less icon among plain tiles: built from CSS, the icon is the real app icon. */
+/** A phone's home screen with the Orvane icon among plain tiles: built from CSS, the icon is the real app icon. */
 function HomeScreen() {
   return (
     <div
@@ -107,7 +107,7 @@ function HomeScreen() {
                 <span className="relative block size-10 overflow-hidden rounded-[0.8rem] shadow-[0_0_0_1px_rgb(214_178_110/0.6),0_8px_24px_-6px_rgb(214_178_110/0.7)]">
                   <Image src="/icons/icon-192.png" alt="" width={80} height={80} className="size-full" />
                 </span>
-                <span className="text-[0.5rem] text-pearl/90">Luxx4less</span>
+                <span className="text-[0.5rem] text-pearl/90">Orvane</span>
               </div>
             ) : (
               <div key={i} className="grid justify-items-center gap-1">

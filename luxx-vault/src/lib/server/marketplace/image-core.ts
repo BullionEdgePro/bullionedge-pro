@@ -2,7 +2,7 @@
  * Image pipeline for marketplace photos (brief §4, §9, §11), using sharp:
  * magic-byte check → auto-orient → strip every bit of metadata (EXIF, GPS,
  * ICC comments) → fit within 1600 px → WebP, plus a SHA-256 and a dHash.
- * Listing photos get the Luxx4less watermark (emblem + listing code).
+ * Listing photos get the Orvane watermark (emblem + listing code).
  *
  * No `server-only` import so the local seed script can reuse it; nothing here
  * touches the database.
@@ -91,7 +91,7 @@ function escapeXml(s: string): string {
 }
 
 /**
- * Stamp a listing photo: the Luxx4less emblem, large and faint across the
+ * Stamp a listing photo: the Orvane emblem, large and faint across the
  * centre (hard to crop out without ruining the photo), plus a small plate in
  * the corner with the listing code, so a stolen copy points back here.
  */
@@ -103,7 +103,7 @@ export async function watermarkListingPhoto(webp: Buffer, code: string): Promise
   const emblemSize = Math.round(short * 0.42);
   const plateH = Math.max(22, Math.round(short * 0.045));
   const font = Math.round(plateH * 0.52);
-  const label = escapeXml(`${code} · Luxx4less`);
+  const label = escapeXml(`${code} · Orvane`);
   const plateW = Math.round(font * 0.62 * label.length + plateH);
   const pad = Math.round(plateH * 0.6);
 

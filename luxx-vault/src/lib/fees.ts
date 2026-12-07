@@ -1,5 +1,5 @@
 /**
- * Luxx4less marketplace fees (owner, 2 Oct 2026): listing is free; when a
+ * Orvane marketplace fees (owner, 2 Oct 2026): listing is free; when a
  * trade completes, the seller owes a commission on the sale price. Pure, so
  * the seller's pages, staff tools and tests read the rules the same way.
  */

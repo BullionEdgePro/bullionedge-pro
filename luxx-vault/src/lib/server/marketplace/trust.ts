@@ -76,7 +76,7 @@ export function trustScore(i: TrustInput): Trust {
       { label: "Verification", points: Math.round(tierPts), max: 30 },
       { label: "Completed trades", points: Math.round(tradePts), max: 30 },
       { label: "Ratings", points: Math.round(ratingPts), max: 20 },
-      { label: "Time on Luxx4less", points: Math.round(agePts), max: 10 },
+      { label: "Time on Orvane", points: Math.round(agePts), max: 10 },
       { label: "Response time", points: responsePts, max: 10 },
       { label: "Disputes", points: -Math.round(disputePenalty), max: 0 },
     ],

@@ -73,7 +73,7 @@ export function GetAppButton({ qrSvg, androidHref, androidVersion }: { qrSvg: st
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label="Get the Luxx4less app"
+        aria-label="Get the Orvane app"
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "lx-sheen group flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 text-sm font-semibold whitespace-nowrap transition-[border-color,background-color,color] duration-300 2xl:px-4",
@@ -91,14 +91,14 @@ export function GetAppButton({ qrSvg, androidHref, androidVersion }: { qrSvg: st
       <div
         id={panelId}
         role="dialog"
-        aria-label="Get the Luxx4less app"
+        aria-label="Get the Orvane app"
         hidden={!open}
         className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-[22rem] origin-top-right rounded-3xl border border-champagne/30 bg-velvet/95 p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(214_178_110/0.08)] backdrop-blur-xl data-[open=true]:animate-[lx-pop_0.32s_var(--ease-vault)]"
         data-open={open}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-display text-xl text-fg">Luxx4less in your pocket</p>
+            <p className="font-display text-xl text-fg">Orvane in your pocket</p>
             <p className="mt-1 text-xs text-muted">Live gold prices, your trades and alerts, full screen.</p>
           </div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">

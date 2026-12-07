@@ -30,8 +30,8 @@ export function ResolveDisputeForm({ disputeId, amount }: { disputeId: string; a
   );
 }
 
-/** Record a Luxx-Tested result (XRF or acid test at the branch). */
-export function LuxxTestedForm({ listingId }: { listingId: string }) {
+/** Record a Orvane-Tested result (XRF or acid test at the branch). */
+export function ShopTestedForm({ listingId }: { listingId: string }) {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <ActionForm action={moderateListing} hidden={{ listingId, op: "set_tested" }} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end">

@@ -239,7 +239,7 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
           <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
             {[
               { name: "offers", label: "Open to offers", on: filters.offers },
-              { name: "tested", label: "Luxx-Tested only", on: filters.tested },
+              { name: "tested", label: "Orvane-Tested only", on: filters.tested },
             ].map((t) => (
               <label key={t.name} className="cursor-pointer">
                 <input type="checkbox" name={t.name} value="1" defaultChecked={t.on} onChange={autoApply} className="peer sr-only" />

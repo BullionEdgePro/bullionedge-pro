@@ -5,7 +5,7 @@
  */
 export type Strength = { score: 0 | 1 | 2 | 3 | 4; label: string; hint: string };
 
-const COMMON = ["password", "123456", "qwerty", "iloveyou", "luxx4less", "gold", "admin", "welcome", "abc123", "pilipinas", "mahalkita"];
+const COMMON = ["password", "123456", "qwerty", "iloveyou", "orvane", "orvanegold", "gold", "admin", "welcome", "abc123", "pilipinas", "mahalkita"];
 
 export function passwordStrength(pw: string, context: string[] = []): Strength {
   if (!pw) return { score: 0, label: "", hint: "At least 10 characters. A short phrase is easiest to remember." };

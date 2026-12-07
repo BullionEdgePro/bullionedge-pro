@@ -81,11 +81,11 @@ function useStampTexture() {
       ctx.textBaseline = "middle";
       const tx = 668;
       ctx.font = `700 92px ${face}`;
-      ctx.fillText("LUXX4LESS", tx, 196);
+      ctx.fillText("ORVANE", tx, 196);
       ctx.font = `600 46px ${face}`;
       ctx.fillText("FINE GOLD  999.9", tx, 296);
       ctx.font = `600 28px ${face}`;
-      ctx.fillText("ANTIPOLO  ·  PHILIPPINES", tx, 360);
+      ctx.fillText("DUBAI  ·  UAE", tx, 360);
       reupload(tex);
     };
     draw();

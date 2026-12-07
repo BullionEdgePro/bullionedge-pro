@@ -53,7 +53,7 @@ export async function createWanted(_prev: ActionState, form: FormData): Promise<
     if (!isValidLocation(d.regionCode, d.cityCode ?? null, d.provinceCode ?? null)) return { ok: false, fieldErrors: { cityCode: "Choose a city in the selected region." } };
     const scan = detectScam(`${d.title} ${d.description}`);
     if (scan.flags.some((f) => f === "phone_number" || f === "bank_account" || f === "external_link")) {
-      return { ok: false, fieldErrors: { description: "Please leave phone numbers, account details and links out. Sellers reach you through Luxx4less chat." } };
+      return { ok: false, fieldErrors: { description: "Please leave phone numbers, account details and links out. Sellers reach you through Orvane chat." } };
     }
     await assertRateLimit(`wanted:create:${viewer.userId}`, 10, DAY, "You've posted several wanted requests today. Please try again tomorrow.");
 

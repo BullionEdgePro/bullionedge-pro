@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 const PROMISES = [
-  { icon: Crown, title: "Sold by Luxx4less", body: `Our own pieces, tested in house. Legit gold since ${brand.established}.` },
+  { icon: Crown, title: `Sold by ${brand.siteName}`, body: "Our own pieces, tested in house and priced on Dubai's rates." },
   { icon: HandCoins, title: "Layaway (hulugan)", body: "A down payment reserves the piece; pay the rest monthly." },
   { icon: Store, title: "Pick up, delivery or meet-up", body: "Pay in store, by GCash or bank, or cash on delivery." },
   { icon: ShieldCheck, title: "Priced from today's gold", body: "Every price sits beside its live melt value." },
@@ -80,7 +80,7 @@ export default async function ShopPage({ searchParams }: Props) {
             <div>
               <Reveal>
                 <p className="flex items-center gap-2 font-display text-xs tracking-[0.32em] text-champagne uppercase">
-                  <Crown className="size-4" aria-hidden /> The official Luxx4less shop
+                  <Crown className="size-4" aria-hidden /> The official Orvane shop
                 </p>
               </Reveal>
               <RisingWords as="h1" text="From our vault to your hands." className="mt-4 max-w-3xl text-4xl text-pearl sm:text-5xl" delay={0.1} />

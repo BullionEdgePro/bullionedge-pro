@@ -1,7 +1,7 @@
 /**
  * The protected payment hold for marketplace trades (brief §9).
  *
- * Luxx4less never holds anyone's money. A real adapter uses the payment
+ * Orvane never holds anyone's money. A real adapter uses the payment
  * provider's marketplace / split-payment product, where the provider keeps the
  * buyer's funds and pays the seller out on our release instruction:
  *   - PayMongo: a Payment Intent to the platform account, then a transfer to

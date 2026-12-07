@@ -462,8 +462,8 @@ model Listing {
   status           String         @default("active")
   /// Owner-of-items declaration at listing time.
   declaredOwnerAt  DateTime
-  luxxTestedAt     DateTime?
-  luxxTestResult   String?
+  shopTestedAt     DateTime?
+  shopTestResult   String?
   views            Int            @default(0)
   reportCount      Int            @default(0)
   expiresAt        DateTime
@@ -626,7 +626,7 @@ model Trade {
   weightGrams     Decimal       @db.Decimal(10, 3)
   regionCode      String
   cityCode        String?
-  /// shipping | meetup | luxx_meetup
+  /// shipping | meetup | shop_meetup
   fulfilment      String        @default("shipping")
   trackingNumber  String?
   courier         String?

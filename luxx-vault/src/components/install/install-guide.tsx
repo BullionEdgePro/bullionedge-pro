@@ -74,7 +74,7 @@ export function InstallGuide() {
         <div role="status" className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success-tint px-5 py-4">
           <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
           <p className="text-sm">
-            <strong className="font-semibold">Luxx4less is installed on this device.</strong> Open it from your home screen or app list.
+            <strong className="font-semibold">Orvane is installed on this device.</strong> Open it from your home screen or app list.
           </p>
         </div>
       ) : detected?.path === "in-app" ? (
@@ -84,10 +84,10 @@ export function InstallGuide() {
           <div className="grid gap-3 rounded-2xl border border-gold-large/40 bg-[linear-gradient(120deg,rgb(214_178_110/0.14),transparent_65%)] p-5 sm:flex sm:items-center sm:justify-between">
             <p className="text-sm">
               <strong className="block font-display text-lg tracking-wide">Ready to install</strong>
-              Your browser can add Luxx4less in one tap.
+              Your browser can add Orvane in one tap.
             </p>
             <Button size="lg" onClick={install} className="w-full sm:w-auto">
-              <Download aria-hidden /> Install Luxx4less
+              <Download aria-hidden /> Install Orvane
             </Button>
           </div>
         )
@@ -143,7 +143,7 @@ function IosSteps({ otherBrowser }: { otherBrowser: boolean }) {
       steps={[
         { title: "Tap Share", body: "The square with an arrow, at the bottom of Safari (top right on iPad).", art: <IosShareBar /> },
         { title: "Choose “Add to Home Screen”", body: "Scroll down the list if you don't see it straight away.", art: <IosShareSheet /> },
-        { title: "Tap Add", body: "The Luxx4less emblem appears on your home screen.", art: <IosAddDialog /> },
+        { title: "Tap Add", body: "The Orvane emblem appears on your home screen.", art: <IosAddDialog /> },
       ]}
     />
   );
@@ -154,7 +154,7 @@ function AndroidSteps({ canPrompt, onInstall, firefox }: { canPrompt: boolean; o
     <div className="grid gap-5">
       {canPrompt && (
         <Button size="lg" onClick={onInstall} className="w-full sm:w-auto">
-          <Download aria-hidden /> Install Luxx4less
+          <Download aria-hidden /> Install Orvane
         </Button>
       )}
       <Steps
@@ -162,7 +162,7 @@ function AndroidSteps({ canPrompt, onInstall, firefox }: { canPrompt: boolean; o
         steps={[
           { title: "Open the menu", body: firefox ? "Tap ⋮ in Firefox." : "Tap ⋮ at the top right (≡ at the bottom in Samsung Internet).", art: <AndroidMenuButton /> },
           { title: "Tap “Install app”", body: "Some phones call it “Add to Home screen”.", art: <AndroidMenu /> },
-          { title: "Confirm Install", body: "Luxx4less opens like an app, without the browser bars.", art: <AndroidDialog /> },
+          { title: "Confirm Install", body: "Orvane opens like an app, without the browser bars.", art: <AndroidDialog /> },
         ]}
       />
     </div>
@@ -176,7 +176,7 @@ function DesktopSteps({ path, canPrompt, onInstall }: { path?: InstallPath; canP
         intro="In Safari 17 or later on a Mac:"
         steps={[
           { title: "Open the File menu", body: "In the menu bar at the top of the screen.", art: <MacMenu /> },
-          { title: "Choose “Add to Dock”", body: "Then click Add. Luxx4less opens in its own window from the Dock.", art: <DesktopDialog label="Add to Dock" /> },
+          { title: "Choose “Add to Dock”", body: "Then click Add. Orvane opens in its own window from the Dock.", art: <DesktopDialog label="Add to Dock" /> },
         ]}
       />
     );
@@ -185,7 +185,7 @@ function DesktopSteps({ path, canPrompt, onInstall }: { path?: InstallPath; canP
     <div className="grid gap-5">
       {canPrompt && (
         <Button size="lg" onClick={onInstall} className="w-full sm:w-auto">
-          <Download aria-hidden /> Install Luxx4less
+          <Download aria-hidden /> Install Orvane
         </Button>
       )}
       {path === "unsupported" && (
@@ -197,7 +197,7 @@ function DesktopSteps({ path, canPrompt, onInstall }: { path?: InstallPath; canP
         intro="In Chrome or Edge:"
         steps={[
           { title: "Click the install icon", body: "At the right end of the address bar: a screen with a down arrow (Edge says “App available”).", art: <AddressBar /> },
-          { title: "Click Install", body: "Luxx4less opens in its own window and joins your apps.", art: <DesktopDialog label="Install" /> },
+          { title: "Click Install", body: "Orvane opens in its own window and joins your apps.", art: <DesktopDialog label="Install" /> },
         ]}
       />
     </div>
@@ -323,7 +323,7 @@ function IosAddDialog() {
       </div>
       <div className="absolute inset-x-2 top-12 flex items-center gap-2 rounded-lg bg-white/5 p-2">
         <Emblem detail="simple" title="" className="size-7" />
-        <span className="text-[9px] text-white/80">Luxx4less</span>
+        <span className="text-[9px] text-white/80">Orvane</span>
       </div>
     </Phone>
   );
@@ -368,7 +368,7 @@ function AndroidDialog() {
         <p className="font-semibold text-white/90">Install app?</p>
         <div className="flex items-center gap-1.5">
           <Emblem detail="simple" title="" className="size-5" />
-          Luxx4less
+          Orvane
         </div>
         <div className="flex justify-end gap-2">
           <span>Cancel</span>
@@ -419,7 +419,7 @@ function DesktopDialog({ label }: { label: string }) {
         <p className="font-semibold text-white/90">{label === "Install" ? "Install app?" : "Add to Dock"}</p>
         <div className="flex items-center gap-2">
           <Emblem detail="simple" title="" className="size-6" />
-          Luxx4less
+          Orvane
         </div>
         <div className="flex justify-end gap-3">
           <span>Cancel</span>

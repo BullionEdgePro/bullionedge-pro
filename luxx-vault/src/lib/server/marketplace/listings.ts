@@ -48,7 +48,7 @@ export type ListingCard = {
   weightGrams: number;
   valuation: Valuation;
   openToOffers: boolean;
-  luxxTested: boolean;
+  shopTested: boolean;
   hasCertificate: boolean;
   pawnable: boolean | null;
   coverUrl: string | null;
@@ -73,7 +73,7 @@ export const listingCardSelect = {
   priceAed: true,
   premiumPct: true,
   openToOffers: true,
-  luxxTestedAt: true,
+  shopTestedAt: true,
   hasCertificate: true,
   pawnable: true,
   regionCode: true,
@@ -121,7 +121,7 @@ export async function toCards(rows: ListingRow[]): Promise<ListingCard[]> {
       weightGrams: Number(r.weightGrams),
       valuation: valuationOf(r, spot),
       openToOffers: r.openToOffers,
-      luxxTested: Boolean(r.luxxTestedAt),
+      shopTested: Boolean(r.shopTestedAt),
       hasCertificate: r.hasCertificate,
       pawnable: r.pawnable,
       coverUrl: r.images[0] ? mediaUrl(r.images[0].mediaId) : null,
@@ -169,7 +169,7 @@ function listingWhere(f: MarketFilters): Prisma.ListingWhereInput {
   if (f.region) and.push({ regionCode: f.region });
   if (f.city) and.push({ cityCode: f.city });
   if (f.offers) and.push({ openToOffers: true });
-  if (f.tested) and.push({ luxxTestedAt: { not: null } });
+  if (f.tested) and.push({ shopTestedAt: { not: null } });
   return { AND: and };
 }
 

@@ -51,8 +51,8 @@ export async function POST(request: Request) {
         sender: { name: VIBER_SENDER_NAME },
         type: "text",
         text: userId
-          ? "Your Luxx4less account is connected. Send any message (for example “Hi”) to subscribe, and your price alerts will arrive here."
-          : "Welcome to Luxx4less. To get price alerts here, press “Connect Viber” on your Price alerts page at Luxx4less, signed in.",
+          ? "Your Orvane account is connected. Send any message (for example “Hi”) to subscribe, and your price alerts will arrive here."
+          : "Welcome to Orvane. To get price alerts here, press “Connect Viber” on your Price alerts page at Orvane, signed in.",
       });
     }
     case "subscribed": {

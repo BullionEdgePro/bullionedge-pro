@@ -69,7 +69,7 @@ export default async function MessagesPage() {
                     <p className="truncate text-xs text-champagne/90">{about}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted">
                       {last?.flags.length ? <ShieldAlert className="size-3.5 shrink-0 text-warning" aria-label="Safety note" /> : null}
-                      {blocked ? "Closed" : last ? `${last.kind === "system" ? "Luxx4less: " : last.senderId === viewer.userId ? "You: " : ""}${last.body}` : "No messages yet"}
+                      {blocked ? "Closed" : last ? `${last.kind === "system" ? "Orvane: " : last.senderId === viewer.userId ? "You: " : ""}${last.body}` : "No messages yet"}
                     </p>
                   </div>
                   {n > 0 && (

@@ -20,8 +20,8 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-AE", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" });
 
 const META = {
-  viber: { name: "Viber", icon: Phone, blurb: "Alerts arrive as a message from the Luxx4less bot." },
-  messenger: { name: "Messenger", icon: MessageCircle, blurb: "Alerts arrive as a message from the Luxx4less Page." },
+  viber: { name: "Viber", icon: Phone, blurb: "Alerts arrive as a message from the Orvane bot." },
+  messenger: { name: "Messenger", icon: MessageCircle, blurb: "Alerts arrive as a message from the Orvane Page." },
 } as const;
 
 export function ChannelsPanel({ email, channels }: { email: string; channels: ChannelView[] }) {

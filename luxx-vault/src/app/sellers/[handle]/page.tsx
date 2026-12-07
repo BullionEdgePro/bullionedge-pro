@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = data.profile;
   return {
     title: `${p.displayName}'s showroom`,
-    description: p.showroomTagline ?? p.bio ?? `${p.displayName} on Luxx4less: verified gold and jewellery, ${data.listingCount} ${data.listingCount === 1 ? "piece" : "pieces"} for sale.`,
+    description: p.showroomTagline ?? p.bio ?? `${p.displayName} on Orvane: verified gold and jewellery, ${data.listingCount} ${data.listingCount === 1 ? "piece" : "pieces"} for sale.`,
     alternates: { canonical: `/sellers/${p.handle}` },
   };
 }
@@ -222,7 +222,7 @@ export default async function ShowroomPage({ params, searchParams }: Props) {
                 <h2 id="reviews-title" className="text-2xl text-pearl">
                   Reviews
                 </h2>
-                <p className="mt-1 text-sm text-muted">Only from completed trades on Luxx4less.</p>
+                <p className="mt-1 text-sm text-muted">Only from completed trades on Orvane.</p>
                 {reviews.length === 0 ? (
                   <p className="mt-5 rounded-2xl border border-dashed border-line p-6 text-sm text-muted">No reviews yet. They appear here after completed trades.</p>
                 ) : (

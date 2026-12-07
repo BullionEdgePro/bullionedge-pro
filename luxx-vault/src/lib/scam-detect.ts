@@ -26,12 +26,12 @@ export const SCAM_FLAG_COPY: Record<ScamFlag, { title: string; body: string }> =
     body: "Never send money to a personal GCash, Maya or bank account. Pay only through the protected hold on the trade page.",
   },
   off_platform_payment: {
-    title: "Payment outside Luxx4less was suggested",
+    title: "Payment outside Orvane was suggested",
     body: "Deposits, reservation fees and direct transfers are the most common gold scam. Money paid outside the platform cannot be recovered.",
   },
   external_link: {
     title: "A link or outside contact was shared",
-    body: "Be careful with links and with moving the chat to Messenger, WhatsApp, Telegram or Viber. Luxx4less cannot see or protect those chats.",
+    body: "Be careful with links and with moving the chat to Messenger, WhatsApp, Telegram or Viber. Orvane cannot see or protect those chats.",
   },
   pressure: {
     title: "Pressure to decide quickly",
@@ -95,7 +95,7 @@ function nearBankWord(text: string, index: number, length: number): boolean {
 const OFF_PLATFORM_PAYMENT: RegExp[] = [
   // "pay outside", "pay me directly", "pay off the platform", "outside the app"
   /\bpay(?:ment)?\s+(?:me\s+)?(?:outside|directly|direct|off[\s-]?(?:the\s+)?(?:platform|site|app))\b/,
-  /\b(?:outside|off)\s+(?:of\s+)?(?:the\s+)?(?:platform|site|app|luxx4less|escrow)\b/,
+  /\b(?:outside|off)\s+(?:of\s+)?(?:the\s+)?(?:platform|site|app|orvane|escrow)\b/,
   // "send to my GCash", "send the payment via BDO", "transfer to my bank"
   /\b(?:send|transfer|wire|deposit|remit)\s+(?:it\s+|the\s+(?:payment|money|amount|balance)\s+|(?:the\s+)?(?:payment|money|pera)\s+|mo\s+|na\s+|lang\s+)*(?:to|thru|through|via|sa|into|in)\s+(?:my\s+|our\s+|aking\s+|ko\s+)?(?:g-?cash|maya|paymaya|bank|account|bdo|bpi|metrobank|eastwest|landbank|pnb|unionbank|rcbc|palawan|cebuana|western union|m\s?lhuillier)/,
   /\b(?:g-?cash|maya|paymaya)\s+(?:mo|ko|me|na\s+lang|lang|muna|first)\b/,
@@ -157,7 +157,7 @@ function firstMatch(patterns: RegExp[], text: string): string | null {
 
 /** Links to our own site are expected (a listing shared in chat) and are not flagged. */
 function stripOwnLinks(text: string): string {
-  return text.replace(/\b(?:https?:\/\/)?(?:www\.)?luxx4less\.(?:ph|com)(?:\/\S*)?/g, " ");
+  return text.replace(/\b(?:https?:\/\/)?(?:www\.)?orvanegold\.vercel\.app(?:\/\S*)?/g, " ");
 }
 
 /**

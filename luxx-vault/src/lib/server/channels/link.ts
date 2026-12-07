@@ -5,7 +5,7 @@ import { channelConfig, channelMode, type ExternalChannel } from "./config";
 import { newLinkCode } from "./signature";
 
 /**
- * Linking a Viber or Messenger account to a Luxx4less user.
+ * Linking a Viber or Messenger account to a Orvane user.
  *
  * 1. The signed-in user presses "Connect": we store a one-time `linkCode` on
  *    their NotificationChannel row and open the platform's deep link carrying it.

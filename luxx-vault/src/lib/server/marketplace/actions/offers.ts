@@ -236,7 +236,7 @@ export async function counterOffer(_prev: ActionState, form: FormData): Promise<
  * Accept: the listing is reserved (or the wanted post fulfilled), every other
  * pending offer on it is declined, a trade is opened at the agreed amount with
  * a snapshot of the item, and the two are put in one conversation with a note
- * from Luxx4less about the protected hold. All in one transaction.
+ * from Orvane about the protected hold. All in one transaction.
  */
 export async function acceptOffer(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
@@ -289,7 +289,7 @@ export async function acceptOffer(_prev: ActionState, form: FormData): Promise<A
       const conversationId = await findOrCreateConversation({ a: buyerId, b: sellerId, listingId: offer.listingId, buyRequestId: offer.buyRequestId, tradeId: t.id }, tx);
       await systemMessage(
         conversationId,
-        `Offer of ${formatAed(amount)} accepted. Trade ${t.code} is open. The buyer pays into the protected hold on the trade page; the seller is paid only after the buyer confirms the item. Never pay outside Luxx4less.`,
+        `Offer of ${formatAed(amount)} accepted. Trade ${t.code} is open. The buyer pays into the protected hold on the trade page; the seller is paid only after the buyer confirms the item. Never pay outside Orvane.`,
         tx,
       );
       return t;

@@ -122,7 +122,7 @@ export async function waiveFee(_prev: ActionState, form: FormData): Promise<Acti
     await db.trade.update({ where: { id: tradeId }, data: { feeWaivedAt: new Date() } });
     await recomputeSellerFees(t.sellerId);
     await audit({ actorId: session.user.id, action: "fee.waived", targetType: "trade", targetId: tradeId, meta: { code: t.code, feeAed: Number(t.feeAed), reason } });
-    await notify(t.sellerId, { kind: "trade_update", title: `Fee waived · ${t.code}`, body: `Luxx4less waived the ${formatAed(Number(t.feeAed), true)} fee on this sale.`, href: "/account/fees" });
+    await notify(t.sellerId, { kind: "trade_update", title: `Fee waived · ${t.code}`, body: `Orvane waived the ${formatAed(Number(t.feeAed), true)} fee on this sale.`, href: "/account/fees" });
     redirect("/admin/fees?done=waived");
   });
 }

@@ -17,7 +17,7 @@ export type JoinAs = "buyer" | "seller";
 const PATHS: Record<JoinAs, { title: string; lead: string; icon: typeof Store; points: string[]; after: string }> = {
   buyer: {
     title: "I'm a buyer",
-    lead: "Buy from verified sellers and from Luxx4less.",
+    lead: "Buy from verified sellers and from Orvane.",
     icon: ShoppingBag,
     points: ["Post what you're looking for", "Offers and chat with verified sellers", "Protected payment until you receive it", "Price alerts by email, Viber or Messenger"],
     after: "/account?welcome=1&as=buyer",
@@ -56,7 +56,7 @@ function ChooseRole({ onChoose }: { onChoose: (as: JoinAs) => void }) {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-3xl">Join Luxx4less</h1>
+        <h1 className="text-3xl">Join Orvane</h1>
         <p className="mt-2 text-muted">How will you use it first? You can do both later: one account buys and sells.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -188,7 +188,7 @@ function AccountForm({ as, onBack }: { as: JoinAs; onBack: () => void }) {
           onChange={(e) => set("acceptPrivacy", e.target.checked)}
           label={
             <>
-              I&apos;ve read the <Link href="/privacy" className="font-semibold text-gold underline-offset-2 hover:underline">Privacy Notice</Link> and agree to Luxx4less processing my details to run my account.
+              I&apos;ve read the <Link href="/privacy" className="font-semibold text-gold underline-offset-2 hover:underline">Privacy Notice</Link> and agree to Orvane processing my details to run my account.
             </>
           }
         />

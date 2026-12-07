@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     default: `${brand.siteName} Golds and Diamonds — ${brand.tagline.en}`,
     template: `%s · ${brand.siteName}`,
   },
-  description: "Live gold prices in the Philippines, the official Luxx4less store, and a marketplace where every buyer and seller is ID-verified.",
+  description: "Dubai's gold rate per gram, live, the official Orvane store, and a marketplace where every buyer and seller is ID-verified.",
 };
 
 export const viewport: Viewport = {

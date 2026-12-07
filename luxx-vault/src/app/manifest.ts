@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
 
 /**
- * Web app manifest (served at /manifest.webmanifest): what makes Luxx4less
+ * Web app manifest (served at /manifest.webmanifest): what makes Orvane
  * installable. Icons are the existing brand icons from `npm run brand:icons`;
  * the 512px one keeps the emblem inside the maskable safe zone (checked by
  * eye: the star's points sit within the central 80% circle), so it doubles as
@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: brand.siteName,
     short_name: brand.siteName,
-    description: "Live gold prices in the Philippines, price alerts, the hallmark reader and the official Luxx4less store.",
+    description: "Dubai gold rates, price alerts, the hallmark reader and the official Orvane store.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",

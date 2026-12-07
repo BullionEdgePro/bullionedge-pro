@@ -11,7 +11,7 @@ import { itemLabel } from "@/lib/server/marketplace/describe";
 import { getShopSettings } from "@/lib/server/shop/settings";
 import { requireViewer } from "@/lib/server/viewer";
 
-export const metadata: Metadata = { title: "Luxx4less fees" };
+export const metadata: Metadata = { title: "Orvane fees" };
 
 const day = (d: Date) => d.toLocaleDateString("en-AE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
 
@@ -25,9 +25,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-3xl">Luxx4less fees</h1>
+        <h1 className="text-3xl">Orvane fees</h1>
         <p className="mt-1 text-sm text-muted">
-          Listing on Luxx4less is free. When something you sell here completes, the fee is {feeRateLabel(rules)} of the price, paid within{" "}
+          Listing on Orvane is free. When something you sell here completes, the fee is {feeRateLabel(rules)} of the price, paid within{" "}
           {(await getMarketSettings()).feePayDays} days.
         </p>
       </div>
@@ -66,19 +66,19 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             </h2>
             <div className="rounded-xl border border-line bg-velvet/60 p-4">
               <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-champagne uppercase">
-                <Lock className="size-3.5" aria-hidden /> Luxx4less payment details
+                <Lock className="size-3.5" aria-hidden /> Orvane payment details
               </p>
               <p className="text-sm leading-relaxed whitespace-pre-line text-fg">{payText}</p>
               <p className="mt-3 text-xs text-muted">Put &ldquo;Fees&rdquo; and your email in the message of the transfer.</p>
             </div>
             <p className="flex gap-2 rounded-xl bg-danger-tint p-3 text-sm text-fg/90">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
-              Only pay to the details on this page. Luxx4less never sends different account details by chat, text or Messenger.
+              Only pay to the details on this page. Orvane never sends different account details by chat, text or Messenger.
             </p>
             <FeeReceiptForm balance={f.balance} />
           </section>
         ) : (
-          <FormAlert tone="info">You can also pay at any Luxx4less branch. Online payment details will appear here soon.</FormAlert>
+          <FormAlert tone="info">You can also pay at any Orvane branch. Online payment details will appear here soon.</FormAlert>
         ))}
 
       <section aria-labelledby="sales-title" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 sm:p-6">
@@ -86,7 +86,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           Fees on your sales
         </h2>
         {f.trades.length === 0 ? (
-          <p className="text-sm text-muted">No fees yet. They appear here when something you sell on Luxx4less completes.</p>
+          <p className="text-sm text-muted">No fees yet. They appear here when something you sell on Orvane completes.</p>
         ) : (
           <ul className="grid gap-2 text-sm">
             {[...f.trades].reverse().map((t) => {

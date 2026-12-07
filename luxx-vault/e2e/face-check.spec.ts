@@ -17,11 +17,11 @@ import { totp } from "./totp";
  * Local databases only: it signs in the local dev accounts and edits their rows.
  */
 
-const DEV_PASSWORD = "Luxx-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
+const DEV_PASSWORD = "Orvane-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
 const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
 const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
-const BUYER = "tier3@luxx.test";
+const BUYER = "tier3@orvane.test";
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 
@@ -122,7 +122,7 @@ test("a paused account can't trade until a reviewer reopens it", async ({ browse
   const adminCtx = await browser.newContext({ timezoneId: "Asia/Dubai" });
   const admin = await adminCtx.newPage();
   const adminErrors = trackErrors(admin);
-  await signIn(admin, "admin@luxx.test", ADMIN_TOTP);
+  await signIn(admin, "admin@orvane.test", ADMIN_TOTP);
   await admin.goto("/admin/kyc");
   await expect(admin.getByRole("heading", { name: "Trading paused after failed face checks" })).toBeVisible();
   await admin.getByLabel("Reason for reopening trading").first().fill("Confirmed by email with the owner; poor lighting on the attempts.");

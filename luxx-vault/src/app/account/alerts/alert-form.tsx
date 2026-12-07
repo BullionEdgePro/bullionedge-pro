@@ -181,7 +181,7 @@ export function AlertForm({
       <fieldset className="grid min-w-0 gap-2">
         <legend className="mb-1.5 text-sm font-semibold">Send it to</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <ChannelOption icon={BellRing} label="The bell on Luxx4less" note="Always on" checked disabled />
+          <ChannelOption icon={BellRing} label="The bell on Orvane" note="Always on" checked disabled />
           <ChannelOption icon={Mail} name="channels" value="email" label="Email" defaultChecked />
           <ChannelOption
             icon={Phone}

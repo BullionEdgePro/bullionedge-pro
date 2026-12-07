@@ -42,7 +42,7 @@ export default async function PriceCheckPage() {
             </h2>
             <div className="grid gap-4 text-sm text-muted lg:col-span-2">
               <p>
-                A common pattern in Philippine online selling: &ldquo;Saudi gold&rdquo; or &ldquo;pawnable 18K&rdquo; offered well under the
+                A common pattern in online gold selling: &ldquo;Saudi gold&rdquo; or &ldquo;pawnable 18K&rdquo; offered well under the
                 going rate, with pressure to pay quickly by e-wallet. What arrives is plated brass, gold-filled wire or a lower karat than
                 stamped, if anything arrives at all.
               </p>

@@ -11,8 +11,8 @@ interface EmblemProps extends Omit<SVGProps<SVGSVGElement>, "dangerouslySetInner
   title?: string;
 }
 
-/** The Luxx4less emblem: eight-point star frame with the diamond-set L. */
-export function Emblem({ detail = "full", frame = "flat", animate = false, title = "Luxx4less", className, ...props }: EmblemProps) {
+/** The Orvane emblem: eight-point star frame with the diamond-set L. */
+export function Emblem({ detail = "full", frame = "flat", animate = false, title = "Orvane", className, ...props }: EmblemProps) {
   const id = `lx${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const decorative = title === "";
   return (
@@ -48,10 +48,10 @@ export function Lockup({
     <span className={cn("inline-flex items-center", stacked ? "flex-col gap-3 text-center" : "gap-2.5", className)}>
       <Emblem animate={animate} title="" className={cn(stacked ? "size-40" : "size-10", emblemClassName)} />
       <span className="flex flex-col leading-none">
-        <span className={cn("font-display font-semibold tracking-[0.04em] text-gold-large", stacked ? "text-4xl" : "text-[1.35em]")}>Luxx4less</span>
+        <span className={cn("font-display font-semibold tracking-[0.04em] text-gold-large", stacked ? "text-4xl" : "text-[1.35em]")}>Orvane</span>
         {tagline && (
           <span className={cn("font-display text-gold-large/85", stacked ? "mt-2 text-sm tracking-[0.06em]" : "mt-1 text-[0.5em] tracking-[0.05em]")}>
-            Golds and Diamonds Jewelries
+            Gold and Diamonds
           </span>
         )}
       </span>

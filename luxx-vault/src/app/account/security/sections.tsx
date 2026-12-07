@@ -99,7 +99,7 @@ export function TwoFactorSection({ enabled }: { enabled: boolean }) {
         <div className="grid gap-5 md:grid-cols-[auto_1fr]">
           {qr && (
             // eslint-disable-next-line @next/next/no-img-element -- data: URL QR code
-            <img src={qr} width={220} height={220} alt="QR code to add Luxx4less to your authenticator app" className="rounded-lg border border-line" />
+            <img src={qr} width={220} height={220} alt="QR code to add Orvane to your authenticator app" className="rounded-lg border border-line" />
           )}
           <div className="grid content-start gap-4">
             <ol className="grid list-decimal gap-1 pl-5 text-sm">

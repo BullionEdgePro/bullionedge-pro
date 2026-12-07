@@ -32,14 +32,14 @@ export default async function SellPage() {
             Five short steps. Buyers see your price beside today&rsquo;s melt value, your verified-seller badge and your trust score.
           </p>
           <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-full border border-champagne/30 bg-gold-tint/50 px-4 py-1.5 text-sm text-fg/90">
-            <strong className="text-champagne">Listing is free.</strong> When it sells here, the Luxx4less fee is {feeRateLabel(feeRules)} of the price.
+            <strong className="text-champagne">Listing is free.</strong> When it sells here, the Orvane fee is {feeRateLabel(feeRules)} of the price.
           </p>
           <div className="mt-8">
             {faceLock ? (
               <FaceCheckPrompt status={faceLock} />
             ) : fees.overdue ? (
               <FormAlert tone="info">
-                You have {formatAed(fees.overdueAed, true)} in Luxx4less fees past their due date, so new listings are paused.{" "}
+                You have {formatAed(fees.overdueAed, true)} in Orvane fees past their due date, so new listings are paused.{" "}
                 <Link href="/account/fees" className="font-semibold underline underline-offset-4">
                   Pay your fees
                 </Link>{" "}

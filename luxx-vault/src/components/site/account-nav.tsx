@@ -41,7 +41,7 @@ export const ACCOUNT_LINKS = [
 /** Account sidebar on desktop, a swipeable strip on phones. Counts show as gold pips. */
 export function AccountNav({ counts = {}, staff = false, seller = false }: { counts?: Partial<Record<string, number>>; staff?: boolean; seller?: boolean }) {
   const pathname = usePathname();
-  // Sellers get their Luxx4less fees right after their trades.
+  // Sellers get their Orvane fees right after their trades.
   type NavLink = { href: string; label: string; icon: LucideIcon };
   const all: NavLink[] = [...ACCOUNT_LINKS];
   const base: NavLink[] = seller ? all.flatMap((l) => (l.href === "/account/trades" ? [l, { href: "/account/fees", label: "Fees", icon: Receipt }] : [l])) : all;

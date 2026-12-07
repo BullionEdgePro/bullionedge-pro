@@ -34,7 +34,7 @@ class ResendProvider implements EmailProvider {
 
 /**
  * Real delivery through an SMTP account: Gmail with an app password today
- * (info.luxx4lessph@gmail.com, owner's choice, 1 Oct 2026). Gmail sends as the
+ * (orvanegold@gmail.com, owner's choice, 1 Oct 2026). Gmail sends as the
  * signed-in account, so EMAIL_FROM must use that address. Free Gmail allows
  * about 500 messages a day; move to Resend with the shop's own domain past that.
  */

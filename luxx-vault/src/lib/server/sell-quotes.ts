@@ -11,7 +11,7 @@ import { notify } from "./notify";
 import { getMarket } from "./prices/engine";
 
 /**
- * "Sell to Luxx4less" quote requests (brief §7 /sell, FEATURES "Sell to us"
+ * "Sell to Orvane" quote requests (brief §7 /sell, FEATURES "Sell to us"
  * queue). The estimate is always computed here from the live market, never
  * taken from the form, and it is the melt value: the shop's offer is made
  * after testing, so nothing stored reads as a promised price.

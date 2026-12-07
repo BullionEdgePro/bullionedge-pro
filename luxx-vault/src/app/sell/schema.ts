@@ -1,16 +1,23 @@
 /**
- * "Sell to Luxx4less" input rules, shared by the form (hints) and the server
+ * "Sell to Orvane" input rules, shared by the form (hints) and the server
  * action (the real check). Pure: no I/O, so it is unit-tested directly.
  */
 import { z } from "zod";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import { METAL_VALUES, type Metal } from "@/config/catalog";
 import { purityOptions } from "@/lib/prices-format";
 
-/** Branches that take appraisals: the public ones only (an unconfirmed address sends people to a closed door). */
-export const SELL_BRANCHES = brand.branches
-  .filter((b) => !("confirm" in b && b.confirm))
-  .map((b) => ({ value: b.name.split(" ")[0]!.toLowerCase(), label: b.name, address: b.address }));
+/**
+ * Where appraisals happen: the one Dubai location. Until the owner publishes the
+ * address, people are told it is confirmed when the visit is booked.
+ */
+export const SELL_BRANCHES: { value: string; label: string; address: string }[] = [
+  {
+    value: "dubai",
+    label: `${brand.siteName}, ${brand.location.city}`,
+    address: shown(brand.address) ?? "We confirm the address when we book your visit.",
+  },
+];
 
 export const QUOTE_STATUSES = ["new", "contacted", "booked", "bought", "closed"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
@@ -36,13 +43,13 @@ export function parseContact(raw: string): { kind: "mobile" | "email"; value: st
 const DAY_MS = 86_400_000;
 
 /** yyyy-mm-dd in Dubai, so "today" matches the shop's calendar. */
-export function manilaToday(now = new Date()): string {
+export function dubaiToday(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 export function sellQuoteSchema(now = new Date()) {
-  const today = manilaToday(now);
-  const latest = manilaToday(new Date(now.getTime() + 90 * DAY_MS));
+  const today = dubaiToday(now);
+  const latest = dubaiToday(new Date(now.getTime() + 90 * DAY_MS));
   return z
     .object({
       name: z.string().trim().min(2, "Please enter your name.").max(80, "That name is too long."),

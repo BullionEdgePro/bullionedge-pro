@@ -89,7 +89,7 @@ describe("detectScam: links and outside contact", () => {
     "see www.gold-deals.net",
     "m.me/goldseller",
     "wa.me/639171234567",
-    "t.me/luxxdeals",
+    "t.me/golddeals",
     "add me on Facebook",
     "pm mo ako sa messenger",
     "message me on WhatsApp",
@@ -101,8 +101,8 @@ describe("detectScam: links and outside contact", () => {
     expect(flags(text)).toContain("external_link");
   });
 
-  it("does not flag links to Luxx4less itself", () => {
-    expect(flags("here it is: https://luxx4less.ph/marketplace/LX-4F7K2")).not.toContain("external_link");
+  it("does not flag links to Orvane itself", () => {
+    expect(flags("here it is: https://orvanegold.vercel.app/marketplace/LX-4F7K2")).not.toContain("external_link");
   });
 
   it("does not flag an ordinary sentence mentioning Facebook", () => {

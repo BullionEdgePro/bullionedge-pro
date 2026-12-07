@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r || r.status === "removed") return { title: "Wanted post not found", robots: { index: false } };
   return {
     title: `Wanted: ${r.title} (${r.code})`,
-    description: `A verified buyer on Luxx4less is looking for this. Verified sellers can answer with an offer.`,
+    description: `A verified buyer on Orvane is looking for this. Verified sellers can answer with an offer.`,
     alternates: { canonical: `/marketplace/wanted/${r.code}` },
     robots: r.status === "open" ? undefined : { index: false },
   };

@@ -66,7 +66,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <p className="font-display text-xs tracking-[0.28em] text-gold uppercase">Staff</p>
         <h1 className="mt-2 text-3xl">Customers</h1>
         <p className="mt-2 text-muted">
-          Every buyer and seller on Luxx4less: {total.toLocaleString("en-AE")} {filter === "all" && !q ? "people" : "matching"}.
+          Every buyer and seller on Orvane: {total.toLocaleString("en-AE")} {filter === "all" && !q ? "people" : "matching"}.
         </p>
       </div>
 

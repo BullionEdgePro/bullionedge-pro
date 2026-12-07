@@ -8,7 +8,7 @@ import { isLinkCode, verifyMetaSignature } from "@/lib/server/channels/signature
 export const dynamic = "force-dynamic";
 
 /**
- * Messenger Platform webhook for the Luxx4less Page.
+ * Messenger Platform webhook for the Orvane Page.
  *
  * GET: Meta's subscription check (hub.verify_token must match MESSENGER_VERIFY_TOKEN).
  * POST: every delivery is signed with the app secret (X-Hub-Signature-256),
@@ -83,8 +83,8 @@ export async function POST(request: Request) {
           "messenger",
           psid,
           userId
-            ? "Your Luxx4less account is connected. Price alerts will arrive here while this chat is active (Meta allows messages for 24 hours after you last write to us); otherwise we'll email you."
-            : "That connect link has expired or was already used. Open Price alerts on Luxx4less and press “Connect Messenger” again.",
+            ? "Your Orvane account is connected. Price alerts will arrive here while this chat is active (Meta allows messages for 24 hours after you last write to us); otherwise we'll email you."
+            : "That connect link has expired or was already used. Open Price alerts on Orvane and press “Connect Messenger” again.",
         );
       }
     }

@@ -1,5 +1,5 @@
 /**
- * Favicon, app icons and downloadable logo files from the Luxx4less emblem.
+ * Favicon, app icons and downloadable logo files from the Orvane emblem.
  *
  *   npm run brand:icons
  *

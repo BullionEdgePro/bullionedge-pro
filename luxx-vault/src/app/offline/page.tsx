@@ -11,9 +11,9 @@ export const dynamic = "force-static";
 export default function OfflinePage() {
   return (
     <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 px-4 py-10 sm:px-6 sm:py-16">
-      <Link href="/" className="flex w-fit items-center gap-3" aria-label="Luxx4less home">
+      <Link href="/" className="flex w-fit items-center gap-3" aria-label="Orvane home">
         <Emblem title="" className="size-12" />
-        <span className="font-display text-2xl tracking-[0.12em] text-gold-metal">Luxx4less</span>
+        <span className="font-display text-2xl tracking-[0.12em] text-gold-metal">Orvane</span>
       </Link>
       <header className="grid gap-2">
         <h1 className="text-3xl sm:text-4xl">Last known prices</h1>

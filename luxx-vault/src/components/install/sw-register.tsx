@@ -6,7 +6,7 @@ import { useEffect } from "react";
  * Registers /sw.js (offline page, last known prices, cached app shell).
  *
  * Production builds only, so the dev server's hot reload is never fighting a
- * cache. To try it in development, run `localStorage.setItem("lx-sw", "on")`
+ * cache. To try it in development, run `localStorage.setItem("ov-sw", "on")`
  * in the console and reload; it then registers in "dev" mode (network first
  * for scripts). Turning the flag off unregisters it again.
  *
@@ -18,7 +18,7 @@ export function ServiceWorkerRegistrar() {
     if (!("serviceWorker" in navigator)) return;
     let devFlag = false;
     try {
-      devFlag = localStorage.getItem("lx-sw") === "on";
+      devFlag = localStorage.getItem("ov-sw") === "on";
     } catch {
       // storage blocked: behave as unset
     }

@@ -24,7 +24,7 @@ const schema = z.object({
   /** The bot's public URI, used in viber://pa?chatURI=… deep links. */
   VIBER_BOT_URI: optional,
   /** Sender name shown on Viber messages (max 28 characters). */
-  VIBER_SENDER_NAME: z.string().trim().max(28).default("Luxx4less"),
+  VIBER_SENDER_NAME: z.string().trim().max(28).default("Orvane"),
   /** Facebook Page access token with pages_messaging. */
   MESSENGER_PAGE_TOKEN: optional,
   /** Meta app secret: verifies X-Hub-Signature-256 on webhook POSTs. */

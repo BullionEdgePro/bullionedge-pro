@@ -72,7 +72,7 @@ export function RecordPaymentForm({ orderId, balance, pickup, defaultMethod }: {
             </Field>
           </div>
           <Field label="Note (optional)">
-            {(p) => <Input {...p} name="note" maxLength={300} placeholder="e.g. Paid at Antipolo counter, OR no. 1234" />}
+            {(p) => <Input {...p} name="note" maxLength={300} placeholder="e.g. Paid at the counter, receipt no. 1234" />}
           </Field>
           {pickup && <Checkbox name="handOver" label="Handed over now: complete the order" />}
           <SubmitButton size="sm" className="sm:w-fit">

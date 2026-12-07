@@ -183,7 +183,7 @@ export function IdentityWizard({ accountName, testMode, storesImages }: { accoun
                   </Field>
                   <Field
                     label="Date of birth"
-                    error={fieldErrors.birthDate ?? (underage ? `Luxx4less accounts are for people ${MIN_AGE} and over.` : null)}
+                    error={fieldErrors.birthDate ?? (underage ? `Orvane accounts are for people ${MIN_AGE} and over.` : null)}
                     hint="We keep only the year."
                   >
                     {(p) => <Input {...p} type="date" max={today} value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required />}
@@ -221,7 +221,7 @@ export function IdentityWizard({ accountName, testMode, storesImages }: { accoun
                     allow, and never share them with other members. You can ask to see, correct or delete your data at any time.
                   </p>
                   <Checkbox
-                    label="I consent to Luxx4less processing my government ID and selfie check to verify my identity."
+                    label="I consent to Orvane processing my government ID and selfie check to verify my identity."
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
                   />

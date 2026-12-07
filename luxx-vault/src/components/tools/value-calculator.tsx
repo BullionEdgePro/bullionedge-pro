@@ -16,7 +16,7 @@ type Mode = "karat" | "sg";
 /**
  * Gold and silver value calculator (PARITY P13–P15): metal, karat or
  * fineness, weight in any unit, or a specific-gravity reading. Shows melt
- * value, and what Luxx4less would pay only when the shop has set a spread.
+ * value, and what Orvane would pay only when the shop has set a spread.
  */
 export function ValueCalculator({ initial, spreads }: { initial: Market; spreads: PublicSpread[] }) {
   const { market, stale } = useLiveMarket(initial);
@@ -187,7 +187,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
 
         {spread && melt ? (
           <div className="mt-6 rounded-xl border border-line bg-surface-sunk p-4">
-            <p className="text-sm text-muted">Luxx4less would pay about</p>
+            <p className="text-sm text-muted">Orvane would pay about</p>
             <p className="tabular mt-1 text-2xl font-semibold text-fg">{formatAed(roundEstimate(melt * spread.buyRatio))}</p>
             <p className="mt-1 text-xs text-muted">At today&rsquo;s buying rate for {productType === "jewelry" ? "jewellery" : "bars and coins"}, after an in-store test.</p>
             <Button asChild size="sm" className="mt-4">
@@ -196,7 +196,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
           </div>
         ) : (
           <p className="mt-6 text-sm text-muted">
-            Selling? <Link href="/sell" className="text-gold underline-offset-4 hover:underline">Luxx4less confirms an offer after testing the piece in store.</Link>
+            Selling? <Link href="/sell" className="text-gold underline-offset-4 hover:underline">Orvane confirms an offer after testing the piece in store.</Link>
           </p>
         )}
 

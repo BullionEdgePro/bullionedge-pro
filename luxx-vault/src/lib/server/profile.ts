@@ -28,11 +28,11 @@ const RESERVED = new Set([
 
 /**
  * Fragments that make a handle look official, checked after undoing common
- * look-alike swaps (1→l, 4→a, 0→o…) and separators, so "luxx4less.ph",
- * "1uxx-official" and "the.admin" are all refused. Impersonating the shop is
+ * look-alike swaps (1→l, 4→a, 0→o…) and separators, so "0rvane-gold",
+ * "orv4ne.official" and "the.admin" are all refused. Impersonating the shop is
  * the scam this marketplace most needs to stop.
  */
-const RESERVED_FRAGMENTS = ["luxx", "official", "admin", "moderator", "verified", "l4l"];
+const RESERVED_FRAGMENTS = ["orvane", "official", "admin", "moderator", "verified"];
 const LOOKALIKE: Record<string, string> = { "0": "o", "3": "e", "4": "a", "5": "s", "7": "t" };
 
 export type HandleCheck = { ok: true; handle: string } | { ok: false; reason: string };
@@ -56,7 +56,7 @@ export function validateHandle(input: string): HandleCheck {
   const deleet = squashed.replace(/[03457]/g, (d) => LOOKALIKE[d] ?? d);
   const variants = [squashed, deleet.replace(/1/g, "l"), deleet.replace(/1/g, "i")];
   if (RESERVED_FRAGMENTS.some((f) => variants.some((v) => v.includes(f)))) {
-    return { ok: false, reason: "Handles can't suggest they belong to Luxx4less or its staff." };
+    return { ok: false, reason: "Handles can't suggest they belong to Orvane or its staff." };
   }
   return { ok: true, handle };
 }

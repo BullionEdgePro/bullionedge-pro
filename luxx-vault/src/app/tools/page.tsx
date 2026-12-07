@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Gold tools — calculator, offer check and hallmarks",
   description:
-    "Free tools for buying and selling gold in the Philippines: a gold value calculator, a fair-price check for any offer, a hallmark reader and a weight converter.",
+    "Free tools for buying and selling gold in the UAE: a gold value calculator, a fair-price check for any offer, a hallmark reader and a weight converter.",
   alternates: { canonical: "/tools" },
 };
 
@@ -47,7 +47,7 @@ const MORE = [
   {
     href: "/sell",
     icon: HandCoins,
-    title: "Sell to Luxx4less",
+    title: "Sell to Orvane",
     body: "An instant estimate, then a quote and an appointment to test your piece in store.",
   },
 ] as const;

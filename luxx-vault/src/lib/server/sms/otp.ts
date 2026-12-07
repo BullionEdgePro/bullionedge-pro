@@ -30,7 +30,7 @@ export function generateOtpCode(): string {
 }
 
 export function hashOtp(code: string, ctx: { userId: string; phone: string }, key: string): string {
-  return createHmac("sha256", key).update(`luxx-otp:v1:${ctx.userId}:${ctx.phone}:${code}`).digest("hex");
+  return createHmac("sha256", key).update(`orvane-otp:v1:${ctx.userId}:${ctx.phone}:${code}`).digest("hex");
 }
 
 /** Strips spaces and dashes people paste in; null when it can't be a code. */

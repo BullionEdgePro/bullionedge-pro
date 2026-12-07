@@ -40,11 +40,11 @@ const SECURITY_EVENTS: Record<string, { action: string; title: string } | undefi
   "/two-factor/generate-backup-codes": { action: "auth.backup_codes_regenerated", title: "New backup codes were created" },
   "/passkey/verify-registration": { action: "auth.passkey_added", title: "A passkey was added to your account" },
   "/passkey/delete-passkey": { action: "auth.passkey_removed", title: "A passkey was removed from your account" },
-  "/change-password": { action: "auth.password_changed", title: "Your Luxx4less password was changed" },
+  "/change-password": { action: "auth.password_changed", title: "Your Orvane password was changed" },
 };
 
 export const auth = betterAuth({
-  appName: "Luxx4less",
+  appName: "Orvane",
   baseURL,
   secret: e.BETTER_AUTH_SECRET,
   trustedOrigins: [baseURL],
@@ -75,7 +75,7 @@ export const auth = betterAuth({
     },
     onPasswordReset: async ({ user }) => {
       await audit({ actorId: user.id, action: "auth.password_reset" });
-      await sendSecurityAlert(user.email, user.name, "Your Luxx4less password was changed", [
+      await sendSecurityAlert(user.email, user.name, "Your Orvane password was changed", [
         `Changed on ${new Date().toLocaleString("en-AE", { timeZone: "Asia/Dubai" })} (Dubai time).`,
         "You've been signed out on all other devices.",
       ]);
@@ -123,7 +123,7 @@ export const auth = betterAuth({
   },
 
   hooks: {
-    // Sign-up must carry the consents a Philippine platform needs: terms,
+    // Sign-up must carry the consents the platform needs: terms,
     // privacy notice (Data Privacy Act) and age 18+ (brief §12).
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
@@ -132,7 +132,7 @@ export const auth = betterAuth({
         throw new APIError("BAD_REQUEST", { message: "Please agree to the Terms and the Privacy Notice to create an account." });
       }
       if (body.ageConfirmed !== true) {
-        throw new APIError("BAD_REQUEST", { message: "You must be 18 or older to use Luxx4less." });
+        throw new APIError("BAD_REQUEST", { message: "You must be 18 or older to use Orvane." });
       }
     }),
     // Every security-relevant change is logged and the owner gets an email.
@@ -188,7 +188,7 @@ export const auth = betterAuth({
           if (!known && hasHistory > 0) {
             const user = await db.user.findUnique({ where: { id: session.userId }, select: { email: true, name: true } });
             if (user) {
-              await sendSecurityAlert(user.email, user.name, "New sign-in to your Luxx4less account", [
+              await sendSecurityAlert(user.email, user.name, "New sign-in to your Orvane account", [
                 `Device: ${describeDevice(session.userAgent)}`,
                 `When: ${new Date().toLocaleString("en-AE", { timeZone: "Asia/Dubai" })} (Dubai time)`,
                 ...(session.ipAddress ? [`Network address: ${session.ipAddress}`] : []),
@@ -201,8 +201,8 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    twoFactor({ issuer: "Luxx4less" }),
-    passkey({ rpID, rpName: "Luxx4less", origin: baseURL }),
+    twoFactor({ issuer: "Orvane" }),
+    passkey({ rpID, rpName: "Orvane", origin: baseURL }),
     admin({ ac, roles: roleAccess, defaultRole: "buyer", adminRoles: [...ADMIN_ROLES] }),
     ...(e.HIBP_CHECK === "on"
       ? [haveIBeenPwned({ customPasswordCompromisedMessage: "This password has appeared in a known data breach. Please choose a different one." })]

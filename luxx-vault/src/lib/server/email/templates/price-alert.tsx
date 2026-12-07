@@ -43,13 +43,13 @@ export function PriceAlertEmail({
         </Text>
       ))}
       <Button href={link} style={{ ...s.button, marginTop: "16px" }}>
-        {href && !href.startsWith("/prices") ? "Open Luxx4less" : "See live prices"}
+        {href && !href.startsWith("/prices") ? "Open Orvane" : "See live prices"}
       </Button>
       {footnote ? (
         <Text style={{ ...s.small, marginTop: "24px" }}>{footnote}</Text>
       ) : (
       <Text style={{ ...s.small, marginTop: "24px" }}>
-        You set this alert on Luxx4less. Pause or delete it any time in{" "}
+        You set this alert on Orvane. Pause or delete it any time in{" "}
         <a href={`${baseUrl}${manageHref}`} style={{ color: "#7A5B22" }}>
           your price alerts
         </a>

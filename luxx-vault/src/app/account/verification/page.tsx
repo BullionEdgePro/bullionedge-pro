@@ -118,7 +118,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
         )}
         <h1 className="text-3xl sm:text-4xl">Verification</h1>
         <p className="measure text-muted">
-          Four steps, each opening more of Luxx4less. Every buyer and seller on the marketplace has climbed the same ladder, so you always know who
+          Four steps, each opening more of Orvane. Every buyer and seller on the marketplace has climbed the same ladder, so you always know who
           you&apos;re dealing with.
         </p>
       </header>

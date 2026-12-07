@@ -12,7 +12,7 @@ import { totp } from "./totp";
  *
  *   SELLER_TOTP_SECRET=… ADMIN_TOTP_SECRET=… npx playwright test e2e/marketplace.spec.ts
  *
- * The two secrets belong to seller@luxx.test and admin@luxx.test (both have
+ * The two secrets belong to seller@orvane.test and admin@orvane.test (both have
  * two-step sign-in on). They are read from the environment and never stored
  * in the repo. Every page in the journey is also checked at 390 px for
  * horizontal overflow, and any page error or console error fails the test.
@@ -23,7 +23,7 @@ import { totp } from "./totp";
  * Local databases only.
  */
 
-const DEV_PASSWORD = "Luxx-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
+const DEV_PASSWORD = "Orvane-Dev-Vault-2026!"; // scripts/dev-users.ts (local accounts only)
 const SELLER_TOTP = process.env.SELLER_TOTP_SECRET?.trim() ?? "";
 const ADMIN_TOTP = process.env.ADMIN_TOTP_SECRET?.trim() ?? "";
 const DB_URL = process.env.DATABASE_URL ?? "";
@@ -41,7 +41,7 @@ const CLEAN = "Is the clasp original, and is the hallmark clear on the scale pho
 const expect = baseExpect.configure({ timeout: 20_000 });
 
 // A Tier 4 seller who has NOT turned on two-step sign-in (created here; see beforeAll).
-const NO2FA = { email: "e2e-no2fa-seller@luxx.test", handle: "e2e-no2fa-seller", password: `E2e-${randomBytes(9).toString("base64url")}` };
+const NO2FA = { email: "e2e-no2fa-seller@orvane.test", handle: "e2e-no2fa-seller", password: `E2e-${randomBytes(9).toString("base64url")}` };
 
 test.skip(!LOCAL_DB, "marketplace e2e writes test data: local databases only");
 test.skip(!SELLER_TOTP || !ADMIN_TOTP, "set SELLER_TOTP_SECRET and ADMIN_TOTP_SECRET");
@@ -53,7 +53,7 @@ type Person = { name: string; ctx: BrowserContext; page: Page; errors: string[] 
 const people: Person[] = [];
 
 async function person(browser: Browser, name: string): Promise<Person> {
-  // Filipino users, a Philippine clock: the server may run in any time zone.
+  // UAE users, a Dubai clock: the server may run in any time zone.
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-AE", timezoneId: "Asia/Dubai", reducedMotion: "reduce" });
   const page = await ctx.newPage();
   const p: Person = { name, ctx, page, errors: [] };
@@ -214,11 +214,11 @@ test.beforeAll(async ({ browser }) => {
   seller = await person(browser, "seller");
   buyer = await person(browser, "buyer");
   admin = await person(browser, "admin");
-  await signIn(tier1.page, "tier1@luxx.test", DEV_PASSWORD);
+  await signIn(tier1.page, "tier1@orvane.test", DEV_PASSWORD);
   await signIn(no2fa.page, NO2FA.email, NO2FA.password);
-  await signIn(seller.page, "seller@luxx.test", DEV_PASSWORD, SELLER_TOTP);
-  await signIn(buyer.page, "tier3@luxx.test", DEV_PASSWORD);
-  await signIn(admin.page, "admin@luxx.test", DEV_PASSWORD, ADMIN_TOTP);
+  await signIn(seller.page, "seller@orvane.test", DEV_PASSWORD, SELLER_TOTP);
+  await signIn(buyer.page, "tier3@orvane.test", DEV_PASSWORD);
+  await signIn(admin.page, "admin@orvane.test", DEV_PASSWORD, ADMIN_TOTP);
 });
 
 test.afterEach(() => {
@@ -413,13 +413,13 @@ test("the seller counters and the buyer accepts: a trade opens and the item is r
   const trade = await one<{ status: string; amountAed: string; buyerId: string; sellerId: string }>(`SELECT status, "amountAed", "buyerId", "sellerId" FROM trade WHERE code = $1`, [tradeA]);
   expect(trade.status).toBe("awaiting_payment");
   expect(Number(trade.amountAed)).toBe(counter);
-  expect(trade.buyerId).toBe(await userId("tier3@luxx.test"));
-  expect(trade.sellerId).toBe(await userId("seller@luxx.test"));
+  expect(trade.buyerId).toBe(await userId("tier3@orvane.test"));
+  expect(trade.sellerId).toBe(await userId("seller@orvane.test"));
   const offers = (await db.query<{ status: string; email: string }>(`SELECT o.status, u.email FROM offer o JOIN "user" u ON u.id = o."fromUserId" WHERE o."listingId" = $1 ORDER BY o."createdAt"`, [listing.id])).rows;
   expect(offers).toEqual([
-    { status: "countered", email: "tier3@luxx.test" },
-    { status: "declined", email: "admin@luxx.test" },
-    { status: "accepted", email: "seller@luxx.test" },
+    { status: "countered", email: "tier3@orvane.test" },
+    { status: "declined", email: "admin@orvane.test" },
+    { status: "accepted", email: "seller@orvane.test" },
   ]);
   // The listing now reads as reserved and takes no new offers.
   await go(guest.page, `/marketplace/${codeA}`);
@@ -443,7 +443,7 @@ test("chat: a phone number and an outside-payment request carry a warning for bo
   const flagged = b.locator("ol > li", { hasText: FLAGGED });
   await expect(flagged.getByRole("note")).toContainText("Please read before replying");
   await expect(flagged.getByRole("note")).toContainText("A phone number was shared");
-  await expect(flagged.getByRole("note")).toContainText("Payment outside Luxx4less was suggested");
+  await expect(flagged.getByRole("note")).toContainText("Payment outside Orvane was suggested");
 
   await draft.fill(CLEAN);
   await draft.press("Enter");
@@ -494,7 +494,7 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
   expect((await one<{ status: string }>(`SELECT status FROM trade WHERE code = $1`, [tradeA])).status).toBe("released");
   expect((await one<{ status: string }>(`SELECT status FROM listing WHERE code = $1`, [codeA])).status).toBe("sold");
 
-  // The Luxx4less fee: charged to the seller as the trade completes, at the rate in the fee settings.
+  // The Orvane fee: charged to the seller as the trade completes, at the rate in the fee settings.
   const fee = await one<{ amountAed: string; feePct: string; feeAed: string; feeDueAt: Date | null }>(`SELECT "amountAed", "feePct", "feeAed", "feeDueAt" FROM trade WHERE code = $1`, [tradeA]);
   expect(Number(fee.feeAed)).toBeCloseTo(Math.round(Number(fee.amountAed) * Number(fee.feePct)) / 100, 2);
   expect(fee.feeDueAt).not.toBeNull();
@@ -632,7 +632,7 @@ test("wanted post: matching sellers are told, a seller answers, the buyer declin
   await visit(s, "/account/notifications");
   const note = s.locator("li", { hasText: WANTED_TITLE });
   await expect(note).toContainText("A buyer is looking for something you sell");
-  const n = await one<{ kind: string; href: string }>(`SELECT kind, href FROM notification WHERE "userId" = $1 AND body LIKE $2`, [await userId("seller@luxx.test"), `%${WANTED_TITLE}%`]);
+  const n = await one<{ kind: string; href: string }>(`SELECT kind, href FROM notification WHERE "userId" = $1 AND body LIKE $2`, [await userId("seller@orvane.test"), `%${WANTED_TITLE}%`]);
   expect(n).toEqual({ kind: "request_match", href: `/marketplace/wanted/${wantedCode}` });
 
   await visit(s, `/marketplace/wanted/${wantedCode}`);
@@ -698,7 +698,7 @@ test("dispute: the buyer disputes a held payment and the admin refunds it", asyn
     [tradeB],
   );
   expect(trade).toEqual({ status: "refunded", listing: "expired", dispute: "resolved_buyer" });
-  for (const email of ["tier3@luxx.test", "seller@luxx.test"]) {
+  for (const email of ["tier3@orvane.test", "seller@orvane.test"]) {
     const note = await one<{ body: string }>(`SELECT body FROM notification WHERE "userId" = $1 AND title = $2`, [await userId(email), `Dispute resolved · ${tradeB}`]);
     expect(note?.body, `${email} is told the outcome`).toContain("Decided for the buyer: payment refunded.");
   }

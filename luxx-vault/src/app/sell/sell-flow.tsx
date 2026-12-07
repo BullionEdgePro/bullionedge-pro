@@ -15,7 +15,7 @@ import { requestSellQuote } from "./actions";
 import { SELL_BRANCHES, type SellQuoteState } from "./schema";
 
 const NEXT_STEPS = [
-  { icon: MessageCircle, text: "The Luxx4less team contacts you to confirm the details and a time." },
+  { icon: MessageCircle, text: "The Orvane team contacts you to confirm the details and a time." },
   { icon: Scale, text: "At the branch the piece is weighed in front of you and tested to confirm the karat." },
   { icon: CheckCircle2, text: "You get an offer on the tested weight and karat at that day's price, and you're free to say no." },
 ];
@@ -50,7 +50,7 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
         <CheckCircle2 className="mx-auto size-10 text-champagne" aria-hidden />
         <h2 className="mt-5 text-2xl text-fg sm:text-3xl">{state.firstName ? `Thank you, ${state.firstName}` : "Request received"}</h2>
         <p className="mt-3 text-muted">
-          Your request is with the Luxx4less team{state.branch ? ` at the ${state.branch}` : ""}. Here&rsquo;s what happens next:
+          Your request is with the Orvane team{state.branch ? ` at the ${state.branch}` : ""}. Here&rsquo;s what happens next:
         </p>
         <ol className="mt-8 grid gap-5 text-left">
           {NEXT_STEPS.map(({ icon: Icon, text }, i) => (
@@ -248,7 +248,7 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
                 <p className="text-muted">Our offer, if it tests as stamped</p>
                 <p className="tabular mt-1 text-2xl font-semibold text-fg">≈ {formatAed(roundEstimate(melt * spread.buyRatio))}</p>
                 <p className="mt-2 text-xs text-muted">
-                  Today&rsquo;s Luxx4less buying rate for jewellery: {(spread.buyRatio * 100).toFixed(1)}% of melt value. The final offer is made in
+                  Today&rsquo;s Orvane buying rate for jewellery: {(spread.buyRatio * 100).toFixed(1)}% of melt value. The final offer is made in
                   store on the tested weight and karat.
                 </p>
               </>

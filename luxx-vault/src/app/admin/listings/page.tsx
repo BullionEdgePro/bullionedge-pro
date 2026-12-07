@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@/generated/prisma/client";
-import { LuxxTestedForm } from "@/components/marketplace/admin-forms";
+import { ShopTestedForm } from "@/components/marketplace/admin-forms";
 import { InlineAction } from "@/components/marketplace/inline-action";
 import { MediaImage } from "@/components/marketplace/media-image";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +95,7 @@ export default async function AdminListingsPage({ searchParams }: { searchParams
                     <Badge tone={l.status === "active" ? "success" : l.status === "removed" ? "danger" : "neutral"}>{l.status}</Badge>
                     {l.reportCount > 0 && <Badge tone="warning">{l.reportCount} open reports</Badge>}
                     {v.belowMelt && <Badge tone="danger">Below melt</Badge>}
-                    {l.luxxTestedAt && <Badge tone="ice">Luxx-Tested</Badge>}
+                    {l.shopTestedAt && <Badge tone="ice">Orvane-Tested</Badge>}
                   </div>
                   <p className="truncate font-semibold">{l.title}</p>
                   <p className="text-sm text-muted tabular">
@@ -137,9 +137,9 @@ export default async function AdminListingsPage({ searchParams }: { searchParams
                       </ul>
                     </div>
                   )}
-                  {l.luxxTestedAt && (
+                  {l.shopTestedAt && (
                     <p className="text-sm text-muted">
-                      Luxx-Tested {l.luxxTestedAt.toLocaleDateString("en-AE", { timeZone: "Asia/Dubai" })}: {l.luxxTestResult}
+                      Orvane-Tested {l.shopTestedAt.toLocaleDateString("en-AE", { timeZone: "Asia/Dubai" })}: {l.shopTestResult}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-1">
@@ -157,17 +157,17 @@ export default async function AdminListingsPage({ searchParams }: { searchParams
                         Photos are fine: clear flag
                       </InlineAction>
                     )}
-                    {l.luxxTestedAt && (
-                      <InlineAction action={moderateListing} fields={{ listingId: l.id, op: "clear_tested" }} confirm="Remove the Luxx-Tested badge?">
-                        Clear Luxx-Tested
+                    {l.shopTestedAt && (
+                      <InlineAction action={moderateListing} fields={{ listingId: l.id, op: "clear_tested" }} confirm="Remove the Orvane-Tested badge?">
+                        Clear Orvane-Tested
                       </InlineAction>
                     )}
                   </div>
                   {l.status !== "removed" && (
                     <details className="rounded-xl border border-line p-3">
-                      <summary className="cursor-pointer text-sm font-semibold">{l.luxxTestedAt ? "Update Luxx-Tested result" : "Record a Luxx-Tested result"}</summary>
+                      <summary className="cursor-pointer text-sm font-semibold">{l.shopTestedAt ? "Update Orvane-Tested result" : "Record a Orvane-Tested result"}</summary>
                       <div className="mt-3">
-                        <LuxxTestedForm listingId={l.id} />
+                        <ShopTestedForm listingId={l.id} />
                       </div>
                     </details>
                   )}

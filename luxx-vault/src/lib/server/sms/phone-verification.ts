@@ -22,7 +22,7 @@ export type SendResult =
 
 export type VerifyResult = { ok: true; phoneDisplay: string } | { ok: false; error: string; attemptsLeft?: number; expired?: boolean };
 
-const TAKEN = "This number is already verified on another Luxx4less account. Each number can verify one account. If it's yours, sign in to that account, or contact us through our official channels.";
+const TAKEN = "This number is already verified on another Orvane account. Each number can verify one account. If it's yours, sign in to that account, or contact us through our official channels.";
 
 async function numberTakenByOther(phone: string, userId: string): Promise<boolean> {
   const other = await db.profile.findFirst({ where: { phone, phoneVerifiedAt: { not: null }, userId: { not: userId } }, select: { userId: true } });
@@ -55,7 +55,7 @@ export async function sendPhoneCode(who: Who, rawPhone: string): Promise<SendRes
 
   const sms = smsProvider();
   try {
-    await sms.send(phone, `Your Luxx4less code is ${code}. It expires in 5 minutes. Never share it: Luxx4less staff will never ask for this code.`);
+    await sms.send(phone, `Your Orvane code is ${code}. It expires in 5 minutes. Never share it: Orvane staff will never ask for this code.`);
   } catch (err) {
     // A code that never arrived must not count against the person or stay usable.
     await db.phoneOtp.delete({ where: { id: otp.id } });

@@ -53,7 +53,7 @@ export async function unbanCustomer(_prev: StaffActionState, form: FormData): Pr
     const userId = z.string().min(1).max(64).parse(form.get("userId"));
     await auth.api.unbanUser({ body: { userId }, headers: await headers() });
     await audit({ actorId: session.user.id, action: "customer.unbanned", targetType: "user", targetId: userId, ipAddress: await ip() });
-    await notify(userId, { kind: "kyc_update", title: "Your account is open again", body: "You can sign in and use Luxx4less again.", href: "/account", channels: ["email"] });
+    await notify(userId, { kind: "kyc_update", title: "Your account is open again", body: "You can sign in and use Orvane again.", href: "/account", channels: ["email"] });
     refresh();
     return { ok: true, message: "Ban lifted." };
   } catch (err) {

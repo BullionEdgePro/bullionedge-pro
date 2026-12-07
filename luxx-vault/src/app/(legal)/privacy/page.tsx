@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { DraftNotice } from "@/components/site/draft-notice";
-import { brand } from "@/config/brand";
+import { brand, shown } from "@/config/brand";
 import { POLICY_VERSION } from "@/lib/server/policy";
 
 export const metadata: Metadata = { title: "Privacy Notice" };
 
 export default function PrivacyPage() {
-  const main = brand.branches.find((b) => b.main);
+  const address = shown(brand.address);
   return (
     <article>
       <h1 className="text-4xl">Privacy Notice</h1>
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <div className="mt-6"><DraftNotice /></div>
 
       <p>
-        {brand.legalName} (&ldquo;Luxx4less&rdquo;, &ldquo;we&rdquo;) runs this website. We handle your personal information under the Data Privacy Act
+        {shown(brand.legalName) ?? brand.publicName} (&ldquo;{brand.siteName}&rdquo;, &ldquo;we&rdquo;) runs this website. We handle your personal information under the Data Privacy Act
         of 2012 (Republic Act No. 10173) and its implementing rules.
       </p>
 
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
       <h2>Who we share it with</h2>
       <p>
-        Only service providers who help us run Luxx4less (hosting, email delivery, payments, identity checks and couriers), under contracts that
+        Only service providers who help us run Orvane (hosting, email delivery, payments, identity checks and couriers), under contracts that
         protect your data, and government authorities when the law requires it. We never sell your personal information.
       </p>
 
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
       <h2>Contact our Data Protection Officer</h2>
       <p>
         Email: {brand.contact.email.value}
-        {main ? ` · ${main.address}` : ""}
+        {address ? ` · ${address}` : ""}
       </p>
     </article>
   );
