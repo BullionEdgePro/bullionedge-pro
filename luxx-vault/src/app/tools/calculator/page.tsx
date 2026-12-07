@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Gold value calculator — what is my gold worth?",
   description:
-    "Work out the melt value of gold, silver, platinum or palladium in pesos from its karat or fineness and weight, or from a specific-gravity reading. Live prices.",
+    "Work out the melt value of gold, silver, platinum or palladium in dirhams from its karat or fineness and weight, or from a specific-gravity reading. Live prices.",
   alternates: { canonical: "/tools/calculator" },
 };
 

@@ -51,7 +51,7 @@ export function itemLabel(item: ItemFacts): string {
 /** "12.4 g" — one decimal under 100 g, whole grams above. */
 export function gramsLabel(grams: number): string {
   if (!(grams > 0)) return "—";
-  return grams >= 100 ? `${Math.round(grams).toLocaleString("en-PH")} g` : `${(Math.round(grams * 10) / 10).toFixed(1)} g`;
+  return grams >= 100 ? `${Math.round(grams).toLocaleString("en-AE")} g` : `${(Math.round(grams * 10) / 10).toFixed(1)} g`;
 }
 
 /** "just now", "12 min ago", "2 h ago", "3 d ago", then a date. */
@@ -65,17 +65,17 @@ export function timeAgo(date: Date | string, now: Date = new Date()): string {
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
   if (d < 14) return `${d} d ago`;
-  return t.toLocaleDateString("en-PH", { day: "numeric", month: "short", year: t.getFullYear() === now.getFullYear() ? undefined : "numeric", timeZone: "Asia/Manila" });
+  return t.toLocaleDateString("en-AE", { day: "numeric", month: "short", year: t.getFullYear() === now.getFullYear() ? undefined : "numeric", timeZone: "Asia/Dubai" });
 }
 
-/** Rounded to the nearest ₱10, so a public per-gram figure never reveals an exact total. */
+/** Rounded to the nearest AED 10, so a public per-gram figure never reveals an exact total. */
 export function roundToTen(value: number): number {
   return Math.round(value / 10) * 10;
 }
 
 /** "Member since Sep 2026". */
 export function monthYear(date: Date): string {
-  return date.toLocaleDateString("en-PH", { month: "short", year: "numeric", timeZone: "Asia/Manila" });
+  return date.toLocaleDateString("en-AE", { month: "short", year: "numeric", timeZone: "Asia/Dubai" });
 }
 
 /** "about 2 hours", "under an hour", "within a day" — typical response time. */

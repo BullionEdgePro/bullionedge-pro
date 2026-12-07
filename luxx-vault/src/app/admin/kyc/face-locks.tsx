@@ -35,7 +35,7 @@ export async function FaceLocks() {
                 {p.displayName} <span className="text-sm text-muted">· {p.user.email}</span>
               </p>
               <p className="text-xs text-muted">
-                Paused {p.faceLockedAt?.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" })} · last attempts
+                Paused {p.faceLockedAt?.toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" })} · last attempts
                 from {[...new Set(p.user.faceChecks.map((c) => c.ipAddress ?? "unknown IP"))].join(", ")}
               </p>
               <UnlockFaceForm userId={p.userId} />

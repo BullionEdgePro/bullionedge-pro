@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isValidLocation } from "@/lib/locations";
 import { normalizePhMobile } from "@/lib/phone";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import {
   FULFILMENT_VALUES,
   PAYMENT_METHOD_VALUES,
@@ -94,7 +94,7 @@ const CheckoutSchema = z.object({
 });
 
 /**
- * Place an order from the bag (Tier 2; Tier 3 above ₱100,000). Prices are
+ * Place an order from the bag (Tier 2; Tier 3 from AED 55,000). Prices are
  * worked out again here from today's spot and locked into the order; the
  * pieces are taken out of stock in the same transaction, so two people can't
  * buy the last one.
@@ -145,30 +145,30 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
     const [bag, settings] = await Promise.all([getBag(viewer.userId), getShopSettings()]);
     if (!bag.lines.length) throw new UserError("Your bag is empty.");
     if (!bag.ready) throw new UserError("Something in your bag can't be ordered as it is. Open your bag to fix it.");
-    const deliveryFee = d.fulfilment === "delivery" ? Number(settings.deliveryFeePhp ?? 0) : 0;
+    const deliveryFee = d.fulfilment === "delivery" ? Number(settings.deliveryFeeAed ?? 0) : 0;
     const totals = orderTotals(
-      bag.lines.map((l) => ({ unitPricePhp: l.unitPricePhp!, quantity: l.quantity })),
+      bag.lines.map((l) => ({ unitPriceAed: l.unitPriceAed!, quantity: l.quantity })),
       deliveryFee,
     );
-    if (Math.abs(totals.totalPhp - d.expectedTotal) >= 1) {
+    if (Math.abs(totals.totalAed - d.expectedTotal) >= 1) {
       refresh();
-      return { ok: false, error: `Gold prices moved while you were here. The total is now ${formatPeso(totals.totalPhp)}. Check it and place the order again.` };
+      return { ok: false, error: `Gold prices moved while you were here. The total is now ${formatAed(totals.totalAed)}. Check it and place the order again.` };
     }
-    const needs = checkoutTierNeeded(totals.totalPhp);
-    if (viewer.tier < needs) throw new UserError("Orders over ₱100,000 need an ID-verified account. Verify your ID in your account first.");
+    const needs = checkoutTierNeeded(totals.totalAed);
+    if (viewer.tier < needs) throw new UserError("Orders of AED 55,000 or more need an ID-verified account. Verify your ID in your account first.");
     const problem = checkoutProblem(
       { plan: d.plan, paymentMethod: d.paymentMethod, fulfilment: d.fulfilment },
-      { totalPhp: totals.totalPhp, allLayawayAllowed: bag.allLayawayAllowed, rules: rulesOf(settings) },
+      { totalAed: totals.totalAed, allLayawayAllowed: bag.allLayawayAllowed, rules: rulesOf(settings) },
     );
     if (problem) throw new UserError(problem);
     if (d.paymentMethod === "transfer" && !settings.paymentInstructions?.trim()) throw new UserError("Transfer payments aren't set up yet. Choose another way to pay.");
-    const open = await db.shopOrder.count({ where: { buyerId: viewer.userId, status: { in: ["pending_payment", "awaiting_confirmation"] }, paidPhp: 0 } });
+    const open = await db.shopOrder.count({ where: { buyerId: viewer.userId, status: { in: ["pending_payment", "awaiting_confirmation"] }, paidAed: 0 } });
     if (open >= MAX_OPEN_UNPAID) throw new UserError(`You have ${open} unpaid orders. Pay or cancel one before placing another.`);
 
     const now = new Date();
     const cod = d.paymentMethod === "cod";
     const payBy = cod ? null : new Date(now.getTime() + settings.reserveDays * DAY);
-    const schedule = d.plan === "layaway" ? layawaySchedule(totals.totalPhp, settings.layawayDownPct, settings.layawayMonths, now, payBy!) : [];
+    const schedule = d.plan === "layaway" ? layawaySchedule(totals.totalAed, settings.layawayDownPct, settings.layawayMonths, now, payBy!) : [];
     const code = await uniqueCode("OR", async (c) => Boolean(await db.shopOrder.findUnique({ where: { code: c }, select: { id: true } })));
 
     const order = await db.$transaction(async (tx) => {
@@ -189,10 +189,10 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
           contactPhone: phone!,
           ...(address ?? {}),
           buyerNote: d.buyerNote ?? null,
-          subtotalPhp: totals.subtotalPhp,
-          deliveryFeePhp: totals.deliveryFeePhp,
-          totalPhp: totals.totalPhp,
-          downPaymentPhp: schedule[0]?.amountPhp ?? null,
+          subtotalAed: totals.subtotalAed,
+          deliveryFeeAed: totals.deliveryFeeAed,
+          totalAed: totals.totalAed,
+          downPaymentAed: schedule[0]?.amountAed ?? null,
           payBy,
           items: {
             create: bag.lines.map((l) => ({
@@ -203,11 +203,11 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
               karat: l.karat,
               weightGrams: l.weightGrams,
               quantity: l.quantity,
-              unitPricePhp: l.unitPricePhp!,
+              unitPriceAed: l.unitPriceAed!,
               coverMediaId: l.coverMediaId,
             })),
           },
-          installments: { create: schedule.map((i) => ({ seq: i.seq, dueAt: i.dueAt, amountPhp: i.amountPhp })) },
+          installments: { create: schedule.map((i) => ({ seq: i.seq, dueAt: i.dueAt, amountAed: i.amountAed })) },
         },
         select: { id: true, code: true },
       });
@@ -215,21 +215,21 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
       return created;
     });
 
-    await audit({ actorId: viewer.userId, action: "shop.order.placed", targetType: "shop_order", targetId: order.id, meta: { code, totalPhp: totals.totalPhp, plan: d.plan, paymentMethod: d.paymentMethod, fulfilment: d.fulfilment } });
+    await audit({ actorId: viewer.userId, action: "shop.order.placed", targetType: "shop_order", targetId: order.id, meta: { code, totalAed: totals.totalAed, plan: d.plan, paymentMethod: d.paymentMethod, fulfilment: d.fulfilment } });
     const href = `/account/orders/${code}`;
     await notify(viewer.userId, {
       kind: "order_update",
       title: `Order placed · ${code}`,
       body: cod
-        ? `Thank you. We'll call ${d.contactName} to confirm before we send it. Total ${formatPeso(totals.totalPhp)}.`
-        : `Thank you. Total ${formatPeso(totals.totalPhp)}${schedule.length ? `, down payment ${formatPeso(schedule[0]!.amountPhp)}` : ""}. Open the order to see how to pay.`,
+        ? `Thank you. We'll call ${d.contactName} to confirm before we send it. Total ${formatAed(totals.totalAed)}.`
+        : `Thank you. Total ${formatAed(totals.totalAed)}${schedule.length ? `, down payment ${formatAed(schedule[0]!.amountAed)}` : ""}. Open the order to see how to pay.`,
       href,
       channels: ["email"],
     });
     await notifyShopStaff({
       kind: "order_update",
       title: `New shop order · ${code}`,
-      body: `${formatPeso(totals.totalPhp)} · ${bag.lines.length} ${bag.lines.length === 1 ? "piece" : "pieces"} · ${d.paymentMethod.replace("_", " ")} · ${d.fulfilment}${d.plan === "layaway" ? " · layaway" : ""}`,
+      body: `${formatAed(totals.totalAed)} · ${bag.lines.length} ${bag.lines.length === 1 ? "piece" : "pieces"} · ${d.paymentMethod.replace("_", " ")} · ${d.fulfilment}${d.plan === "layaway" ? " · layaway" : ""}`,
       href: `/admin/orders/${code}`,
       channels: ["email"],
     });
@@ -250,7 +250,7 @@ async function loadMyOrder(form: FormData) {
 export async function cancelMyOrder(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
     const { viewer, order } = await loadMyOrder(form);
-    if (!buyerCanCancel({ status: order.status, paidPhp: Number(order.paidPhp) }, order.payments.some((p) => p.status === "submitted"))) {
+    if (!buyerCanCancel({ status: order.status, paidAed: Number(order.paidAed) }, order.payments.some((p) => p.status === "submitted"))) {
       throw new UserError("This order can't be cancelled here any more. Message us and we'll help.");
     }
     await cancelShopOrder(order.id, "You cancelled this order.", viewer.userId);
@@ -274,24 +274,24 @@ export async function submitPaymentReceipt(_prev: ActionState, form: FormData): 
     }
     const reference = str(form, "reference").replace(/\s+/g, " ");
     if (reference.length < 4 || reference.length > 40) fieldErrors.reference = "Enter the reference number shown on the receipt.";
-    const amount = Number(str(form, "amountPhp").replace(/[,₱\s]/g, ""));
-    const balance = balanceOf({ totalPhp: Number(order.totalPhp), paidPhp: Number(order.paidPhp) });
-    if (!(amount > 0)) fieldErrors.amountPhp = "Enter the amount you sent.";
-    else if (amount > balance + 0.004) fieldErrors.amountPhp = `That's more than the ${formatPeso(balance, true)} still owed.`;
+    const amount = Number(str(form, "amountAed").replace(/AED|[,\s]/gi, ""));
+    const balance = balanceOf({ totalAed: Number(order.totalAed), paidAed: Number(order.paidAed) });
+    if (!(amount > 0)) fieldErrors.amountAed = "Enter the amount you sent.";
+    else if (amount > balance + 0.004) fieldErrors.amountAed = `That's more than the ${formatAed(balance, true)} still owed.`;
     if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
 
     const media = await db.mediaObject.findUnique({ where: { id: proof! }, select: { ownerId: true, purpose: true } });
     if (!media || media.ownerId !== viewer.userId || media.purpose !== "payment_proof") throw new UserError("Please upload the receipt again.");
     const payment = await db.shopPayment.create({
-      data: { orderId: order.id, method: "transfer", amountPhp: money(amount), reference, proofMediaId: proof!, submittedById: viewer.userId },
+      data: { orderId: order.id, method: "transfer", amountAed: money(amount), reference, proofMediaId: proof!, submittedById: viewer.userId },
       select: { id: true },
     });
     await recomputeShopOrder(order.id);
-    await audit({ actorId: viewer.userId, action: "shop.payment.submitted", targetType: "shop_order", targetId: order.id, meta: { code: order.code, paymentId: payment.id, amountPhp: money(amount) } });
+    await audit({ actorId: viewer.userId, action: "shop.payment.submitted", targetType: "shop_order", targetId: order.id, meta: { code: order.code, paymentId: payment.id, amountAed: money(amount) } });
     await notifyShopStaff({
       kind: "order_update",
       title: `Receipt to check · ${order.code}`,
-      body: `${formatPeso(amount, true)} · ref ${reference}. Check it against the account before confirming.`,
+      body: `${formatAed(amount, true)} · ref ${reference}. Check it against the account before confirming.`,
       href: `/admin/orders/${order.code}`,
       channels: ["email"],
     });

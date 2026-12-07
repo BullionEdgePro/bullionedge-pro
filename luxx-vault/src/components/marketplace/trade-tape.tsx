@@ -3,7 +3,7 @@ import { db } from "@/lib/server/db";
 import { gramsLabel, itemLabel, roundToTen, timeAgo } from "@/lib/server/marketplace/describe";
 import { placeLabel } from "@/lib/locations";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import styles from "./trade-tape.module.css";
 
 type TapeEntry = { id: string; item: string; weight: string; place: string; when: string; perGram: string | null };
@@ -22,7 +22,7 @@ async function loadTape(): Promise<TapeEntry[]> {
       goldType: true,
       form: true,
       weightGrams: true,
-      amountPhp: true,
+      amountAed: true,
       regionCode: true,
       cityCode: true,
       releasedAt: true,
@@ -31,9 +31,9 @@ async function loadTape(): Promise<TapeEntry[]> {
   const now = new Date();
   return trades.map((t) => {
     const grams = Number(t.weightGrams);
-    const amount = Number(t.amountPhp);
+    const amount = Number(t.amountAed);
     // Only gold is quoted per gram in the Philippine market; other items would make the figure meaningless.
-    const perGram = t.metal === "gold" && grams > 0 && amount > 0 ? `${formatPeso(roundToTen(amount / grams))}/g` : null;
+    const perGram = t.metal === "gold" && grams > 0 && amount > 0 ? `${formatAed(roundToTen(amount / grams))}/g` : null;
     return {
       id: t.id,
       item: itemLabel(t),

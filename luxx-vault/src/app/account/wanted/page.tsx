@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/marketplace/empty-state";
 import { InlineAction } from "@/components/marketplace/inline-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { closeWanted, renewWanted } from "@/lib/server/marketplace/actions/wanted";
 import { itemLabel, timeAgo } from "@/lib/server/marketplace/describe";
@@ -71,7 +71,7 @@ export default async function MyWantedPage() {
                   {p.title}
                 </Link>
                 <p className="text-sm text-muted tabular">
-                  {itemLabel(p)} · {p.budgetMaxPhp ? `budget up to ${formatPeso(Number(p.budgetMaxPhp))}` : "open budget"} · {p._count.offers} {p._count.offers === 1 ? "offer" : "offers"} · posted {timeAgo(p.createdAt)}
+                  {itemLabel(p)} · {p.budgetMaxAed ? `budget up to ${formatAed(Number(p.budgetMaxAed))}` : "open budget"} · {p._count.offers} {p._count.offers === 1 ? "offer" : "offers"} · posted {timeAgo(p.createdAt)}
                 </p>
                 <div className="flex flex-wrap items-center gap-1">
                   {p.offers.length > 0 && (

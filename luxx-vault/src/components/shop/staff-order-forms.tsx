@@ -31,8 +31,8 @@ export function ReviewPaymentForm({ paymentId, amount }: { paymentId: string; am
     <ActionForm action={reviewPayment} hidden={{ paymentId, decision: "confirmed" }} className="grid gap-3">
       {({ fieldErrors }) => (
         <>
-          <Field label="Amount that arrived (₱)" hint="Check the account first. Change this if a different amount arrived." error={fieldErrors.amountPhp}>
-            {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={String(amount)} className="tabular sm:w-48" />}
+          <Field label="Amount that arrived (AED)" hint="Check the account first. Change this if a different amount arrived." error={fieldErrors.amountAed}>
+            {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={String(amount)} className="tabular sm:w-48" />}
           </Field>
           <div className="flex flex-wrap gap-2">
             <SubmitButton size="sm">
@@ -55,8 +55,8 @@ export function RecordPaymentForm({ orderId, balance, pickup, defaultMethod }: {
       {({ fieldErrors }) => (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="Amount (₱)" error={fieldErrors.amountPhp}>
-              {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
+            <Field label="Amount (AED)" error={fieldErrors.amountAed}>
+              {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
             </Field>
             <Field label="How">
               {(p) => (

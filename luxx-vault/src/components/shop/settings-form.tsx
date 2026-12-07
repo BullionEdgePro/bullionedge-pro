@@ -11,10 +11,10 @@ export type SettingsDefaults = {
   layawayEnabled: boolean;
   layawayDownPct: string;
   layawayMonths: string;
-  layawayMinPhp: string;
+  layawayMinAed: string;
   codEnabled: boolean;
-  codMaxPhp: string;
-  deliveryFeePhp: string;
+  codMaxAed: string;
+  deliveryFeeAed: string;
 };
 
 /** The owner's shop settings: payment details, how long orders are held, layaway terms, cash on delivery and delivery fee. */
@@ -55,8 +55,8 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
               <Field label="Monthly payments" error={fieldErrors.layawayMonths}>
                 {(p) => <Input {...p} name="layawayMonths" inputMode="numeric" defaultValue={defaults.layawayMonths} className="tabular" />}
               </Field>
-              <Field label="Smallest order (₱)" error={fieldErrors.layawayMinPhp}>
-                {(p) => <Input {...p} name="layawayMinPhp" inputMode="decimal" defaultValue={defaults.layawayMinPhp} className="tabular" />}
+              <Field label="Smallest order (AED)" error={fieldErrors.layawayMinAed}>
+                {(p) => <Input {...p} name="layawayMinAed" inputMode="decimal" defaultValue={defaults.layawayMinAed} className="tabular" />}
               </Field>
             </div>
           </section>
@@ -65,11 +65,11 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
             <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Delivery and cash on delivery</h2>
             <Checkbox name="codEnabled" label="Offer cash on delivery and meet-up" defaultChecked={defaults.codEnabled} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Cash on delivery up to (₱)" hint="Leave empty for no limit." error={fieldErrors.codMaxPhp}>
-                {(p) => <Input {...p} name="codMaxPhp" inputMode="decimal" defaultValue={defaults.codMaxPhp} className="tabular" />}
+              <Field label="Cash on delivery up to (AED)" hint="Leave empty for no limit." error={fieldErrors.codMaxAed}>
+                {(p) => <Input {...p} name="codMaxAed" inputMode="decimal" defaultValue={defaults.codMaxAed} className="tabular" />}
               </Field>
-              <Field label="Delivery fee (₱)" hint="Leave empty to quote it per order; 0 for free delivery." error={fieldErrors.deliveryFeePhp}>
-                {(p) => <Input {...p} name="deliveryFeePhp" inputMode="decimal" defaultValue={defaults.deliveryFeePhp} className="tabular" />}
+              <Field label="Delivery fee (AED)" hint="Leave empty to quote it per order; 0 for free delivery." error={fieldErrors.deliveryFeeAed}>
+                {(p) => <Input {...p} name="deliveryFeeAed" inputMode="decimal" defaultValue={defaults.deliveryFeeAed} className="tabular" />}
               </Field>
             </div>
           </section>

@@ -8,7 +8,7 @@ import { DESCRIPTION_MAX, MAX_PHOTOS, TITLE_MAX, TITLE_MIN, normaliseItem, type 
 
 const bool = z.preprocess((v) => v === "on" || v === "true" || v === "1" || v === true, z.boolean());
 const optionalText = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().optional());
-const optionalNumber = z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(String(v).replace(/[,₱\s]/g, ""))), z.number().optional());
+const optionalNumber = z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().optional());
 
 export const productSchema = z.object({
   photos: z.preprocess(
@@ -30,7 +30,7 @@ export const productSchema = z.object({
   form: optionalText,
   weightGrams: z.preprocess((v) => Number(String(v ?? "").replace(/[,\s]/g, "")), z.number("Enter the weight in grams.").min(0.01, "Enter the weight in grams.").max(100_000, "That weight looks too large.")),
   pricingMode: z.enum(["fixed", "spot_premium"]),
-  pricePhp: optionalNumber,
+  priceAed: optionalNumber,
   premiumPct: optionalNumber,
   description: z.string().trim().min(20, "Describe the piece in at least 20 characters.").max(DESCRIPTION_MAX),
   hasCertificate: bool,

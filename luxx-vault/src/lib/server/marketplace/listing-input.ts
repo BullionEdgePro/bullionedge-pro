@@ -13,7 +13,7 @@ export const MAX_PHOTOS = 8;
 
 const bool = z.preprocess((v) => v === "on" || v === "true" || v === "1" || v === true, z.boolean());
 const optionalText = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().optional());
-const optionalNumber = z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(String(v).replace(/[,₱\s]/g, ""))), z.number().optional());
+const optionalNumber = z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().optional());
 
 export const listingSchema = z.object({
   photos: z.preprocess(
@@ -35,7 +35,7 @@ export const listingSchema = z.object({
   form: optionalText,
   weightGrams: z.preprocess((v) => Number(String(v ?? "").replace(/[,\s]/g, "")), z.number("Enter the weight in grams.").min(0.01, "Enter the weight in grams.").max(100_000, "That weight looks too large.")),
   pricingMode: z.enum(["fixed", "spot_premium"]),
-  pricePhp: optionalNumber,
+  priceAed: optionalNumber,
   premiumPct: optionalNumber,
   openToOffers: bool,
   description: z.string().trim().min(20, "Describe the piece in at least 20 characters: condition, marks, what's included.").max(DESCRIPTION_MAX),
@@ -80,7 +80,7 @@ export type ItemFields = {
   goldType?: string;
   form?: string;
   pricingMode: "fixed" | "spot_premium";
-  pricePhp?: number;
+  priceAed?: number;
   premiumPct?: number;
 };
 
@@ -110,11 +110,11 @@ export function normaliseItem(d: ItemFields, errors: FieldErrors): void {
   }
   if (d.form && !FORMS.some((f) => f.value === d.form)) errors.form = "Choose what it is.";
   if (d.pricingMode === "fixed") {
-    if (!d.pricePhp || d.pricePhp < 100 || d.pricePhp > 1_000_000_000) errors.pricePhp = "Enter a price in pesos.";
+    if (!d.priceAed || d.priceAed < 100 || d.priceAed > 1_000_000_000) errors.priceAed = "Enter a price in dirhams.";
     d.premiumPct = undefined;
   } else {
     if (!metal || !d.finenessPermille) errors.pricingMode = "Spot-pegged pricing needs a metal and its purity.";
     if (d.premiumPct === undefined || d.premiumPct < -50 || d.premiumPct > 300) errors.premiumPct = "Enter a premium between −50% and 300%.";
-    d.pricePhp = undefined;
+    d.priceAed = undefined;
   }
 }

@@ -7,6 +7,7 @@ import { Field, FormAlert, Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 import { purityFromKarat } from "@/lib/market";
 import { createAlert, type ActionState } from "./actions";
+import { formatAed } from "@/lib/money";
 
 const METALS = [
   { value: "gold", label: "Gold" },
@@ -16,7 +17,6 @@ const METALS = [
 ] as const;
 type MetalKey = (typeof METALS)[number]["value"];
 
-const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function AlertForm({
   prices,
@@ -24,7 +24,7 @@ export function AlertForm({
   linked,
   remaining,
 }: {
-  /** Pure-metal ₱ per gram, or null when unknown. */
+  /** Pure-metal AED per gram, or null when unknown. */
   prices: Record<MetalKey, number | null>;
   karats: readonly number[];
   linked: { viber: boolean; messenger: boolean };
@@ -129,7 +129,7 @@ export function AlertForm({
           <span>
             {now != null ? (
               <>
-                Now <strong className="tabular font-semibold text-fg">{peso.format(now)}</strong> per gram at this purity (spot melt, before dealer spread).
+                Now <strong className="tabular font-semibold text-fg">{formatAed(now, true)}</strong> per gram at this purity (spot melt, before dealer spread).
               </>
             ) : (
               "Live price unavailable right now; you can still set a target."
@@ -140,8 +140,8 @@ export function AlertForm({
         {(p) => (
           <div className="grid gap-2">
             <div className="relative">
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3.5 grid place-items-center font-display text-lg text-champagne">
-                ₱
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3.5 grid place-items-center font-display text-sm tracking-wide text-champagne">
+                AED
               </span>
               <Input
                 {...p}
@@ -151,7 +151,7 @@ export function AlertForm({
                 placeholder={now != null ? now.toFixed(2) : "0.00"}
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
-                className="pl-9 tabular text-lg"
+                className="pl-14 tabular text-lg"
                 required
               />
             </div>

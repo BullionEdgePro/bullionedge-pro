@@ -97,7 +97,7 @@ export default async function KycQueuePage({ searchParams }: { searchParams: Pro
                         <span className="text-muted">{r.level}</span>
                         <Badge tone={st.tone}>{st.label}</Badge>
                         <span className="ml-auto text-xs text-muted">
-                          {r.reviewer?.name ?? "—"} · {r.reviewedAt?.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" })}
+                          {r.reviewer?.name ?? "—"} · {r.reviewedAt?.toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" })}
                         </span>
                       </Link>
                     </li>

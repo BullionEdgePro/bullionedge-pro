@@ -16,9 +16,9 @@ export default async function CheckoutPage() {
   const viewer = await requireTier(2, "/shop/checkout");
   const [bag, settings] = await Promise.all([getBag(viewer.userId), getShopSettings()]);
   if (!bag.lines.length || !bag.ready) redirect("/shop/bag");
-  const deliveryFee = settings.deliveryFeePhp === null ? null : Number(settings.deliveryFeePhp);
-  // The biggest total this bag can reach is with delivery; above ₱100,000 we need an ID-verified buyer.
-  if (viewer.tier < checkoutTierNeeded(bag.subtotalPhp)) redirect(`/account/verification?step=identity&next=${encodeURIComponent("/shop/checkout")}`);
+  const deliveryFee = settings.deliveryFeeAed === null ? null : Number(settings.deliveryFeeAed);
+  // The biggest total this bag can reach is with delivery; from AED 55,000 we need an ID-verified buyer.
+  if (viewer.tier < checkoutTierNeeded(bag.subtotalAed)) redirect(`/account/verification?step=identity&next=${encodeURIComponent("/shop/checkout")}`);
 
   return (
     <>
@@ -34,10 +34,10 @@ export default async function CheckoutPage() {
           <h1 className="mt-3 text-4xl text-pearl">Checkout</h1>
           <div className="mt-8">
             <CheckoutForm
-              lines={bag.lines.map((l) => ({ code: l.code, title: l.title, quantity: l.quantity, unitPricePhp: l.unitPricePhp!, coverUrl: l.coverUrl, live: l.live, layawayAllowed: l.layawayAllowed }))}
+              lines={bag.lines.map((l) => ({ code: l.code, title: l.title, quantity: l.quantity, unitPriceAed: l.unitPriceAed!, coverUrl: l.coverUrl, live: l.live, layawayAllowed: l.layawayAllowed }))}
               rules={rulesOf(settings)}
               reserveDays={settings.reserveDays}
-              deliveryFeePhp={deliveryFee}
+              deliveryFeeAed={deliveryFee}
               transferReady={Boolean(settings.paymentInstructions?.trim())}
               branches={pickupBranches()}
               tier={viewer.tier}

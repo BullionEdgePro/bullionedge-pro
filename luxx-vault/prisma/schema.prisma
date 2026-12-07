@@ -310,9 +310,9 @@ model PriceSnapshot {
   /// gold | silver | platinum | palladium
   metal      String
   usdPerOz   Decimal  @db.Decimal(12, 4)
-  usdPhp     Decimal  @db.Decimal(10, 4)
+  usdAed     Decimal  @db.Decimal(10, 4)
   /// Pure metal, PHP per gram.
-  phpPerGram Decimal  @db.Decimal(12, 4)
+  aedPerGram Decimal  @db.Decimal(12, 4)
   source     String
   fxSource   String
   /// When the source says the price was set.
@@ -329,8 +329,8 @@ model PriceDaily {
   metal      String
   day        DateTime @db.Date
   usdPerOz   Decimal  @db.Decimal(12, 4)
-  usdPhp     Decimal? @db.Decimal(10, 4)
-  phpPerGram Decimal? @db.Decimal(12, 4)
+  usdAed     Decimal? @db.Decimal(10, 4)
+  aedPerGram Decimal? @db.Decimal(12, 4)
   source     String
 
   @@id([metal, day])
@@ -366,7 +366,7 @@ model PriceAlert {
   karat            Int?
   /// above | below
   direction        String
-  targetPhpPerGram Decimal   @db.Decimal(12, 2)
+  targetAedPerGram Decimal   @db.Decimal(12, 2)
   /// email | viber | messenger | in_app
   channels         String[]  @default(["email", "in_app"])
   active           Boolean   @default(true)
@@ -424,7 +424,7 @@ model Listing {
   weightGrams      Decimal        @db.Decimal(10, 3)
   /// fixed | spot_premium
   pricingMode      String         @default("fixed")
-  pricePhp         Decimal?       @db.Decimal(14, 2)
+  priceAed         Decimal?       @db.Decimal(14, 2)
   /// spot_premium: price = melt value x (1 + premiumPct / 100).
   premiumPct       Decimal?       @db.Decimal(6, 2)
   openToOffers     Boolean        @default(false)
@@ -485,7 +485,7 @@ model BuyRequest {
   form          String?
   minGrams      Decimal?       @db.Decimal(10, 3)
   maxGrams      Decimal?       @db.Decimal(10, 3)
-  budgetMaxPhp  Decimal?       @db.Decimal(14, 2)
+  budgetMaxAed  Decimal?       @db.Decimal(14, 2)
   description   String
   regionCode    String
   provinceCode  String?
@@ -516,7 +516,7 @@ model Offer {
   fromUser     User        @relation("offerFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
   toUserId     String
   toUser       User        @relation("offerTo", fields: [toUserId], references: [id], onDelete: Cascade)
-  amountPhp    Decimal     @db.Decimal(14, 2)
+  amountAed    Decimal     @db.Decimal(14, 2)
   weightGrams  Decimal?    @db.Decimal(10, 3)
   message      String?
   /// pending | accepted | declined | withdrawn | countered | expired
@@ -593,7 +593,7 @@ model Trade {
   buyer           User          @relation("tradeBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
   sellerId        String
   seller          User          @relation("tradeSeller", fields: [sellerId], references: [id], onDelete: Restrict)
-  amountPhp       Decimal       @db.Decimal(14, 2)
+  amountAed       Decimal       @db.Decimal(14, 2)
   /// Snapshot of what was traded, for the anonymised trade tape.
   category        String
   metal           String?
@@ -619,7 +619,7 @@ model Trade {
   hideFromTape    Boolean       @default(false)
   /// Luxx4less commission, charged to the seller when the trade completes (listing is free).
   feePct          Decimal?      @db.Decimal(5, 2)
-  feePhp          Decimal?      @db.Decimal(14, 2)
+  feeAed          Decimal?      @db.Decimal(14, 2)
   feeDueAt        DateTime?
   feePaidAt       DateTime?
   /// Staff waived it (with a reason in the audit log).
@@ -717,7 +717,7 @@ model SellQuote {
   karat            Int?
   finenessPermille Int?
   weightGrams      Decimal   @db.Decimal(10, 3)
-  estimatePhp      Decimal   @db.Decimal(14, 2)
+  estimateAed      Decimal   @db.Decimal(14, 2)
   /// antipolo | ongpin | online
   branch           String
   preferredDate    DateTime?
@@ -825,7 +825,7 @@ model Product {
   weightGrams      Decimal         @db.Decimal(10, 3)
   /// fixed | spot_premium
   pricingMode      String          @default("fixed")
-  pricePhp         Decimal?        @db.Decimal(14, 2)
+  priceAed         Decimal?        @db.Decimal(14, 2)
   /// spot_premium: price = melt value x (1 + premiumPct / 100), locked when an order is placed.
   premiumPct       Decimal?        @db.Decimal(6, 2)
   description      String
@@ -899,13 +899,13 @@ model ShopOrder {
   provinceCode   String?
   cityCode       String?
   buyerNote      String?
-  subtotalPhp    Decimal           @db.Decimal(14, 2)
-  deliveryFeePhp Decimal           @default(0) @db.Decimal(14, 2)
-  totalPhp       Decimal           @db.Decimal(14, 2)
+  subtotalAed    Decimal           @db.Decimal(14, 2)
+  deliveryFeeAed Decimal           @default(0) @db.Decimal(14, 2)
+  totalAed       Decimal           @db.Decimal(14, 2)
   /// Sum of confirmed payments.
-  paidPhp        Decimal           @default(0) @db.Decimal(14, 2)
+  paidAed        Decimal           @default(0) @db.Decimal(14, 2)
   /// Layaway: what must be paid first to reserve the items.
-  downPaymentPhp Decimal?          @db.Decimal(14, 2)
+  downPaymentAed Decimal?          @db.Decimal(14, 2)
   /// An order with nothing paid is cancelled after this and its items go back on sale.
   payBy          DateTime?
   courier        String?
@@ -938,7 +938,7 @@ model ShopOrderItem {
   karat        Int?
   weightGrams  Decimal   @db.Decimal(10, 3)
   quantity     Int
-  unitPricePhp Decimal   @db.Decimal(14, 2)
+  unitPriceAed Decimal   @db.Decimal(14, 2)
   coverMediaId String?
 
   @@index([orderId])
@@ -953,7 +953,7 @@ model ShopPayment {
   order         ShopOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   /// transfer | in_store | cod
   method        String
-  amountPhp     Decimal   @db.Decimal(14, 2)
+  amountAed     Decimal   @db.Decimal(14, 2)
   /// The GCash or bank reference number the buyer typed.
   reference     String?
   proofMediaId  String?
@@ -977,7 +977,7 @@ model ShopInstallment {
   order      ShopOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   seq        Int
   dueAt      DateTime
-  amountPhp  Decimal   @db.Decimal(14, 2)
+  amountAed  Decimal   @db.Decimal(14, 2)
   paidAt     DateTime?
   remindedAt DateTime?
 
@@ -997,12 +997,12 @@ model ShopSettings {
   layawayEnabled      Boolean  @default(true)
   layawayDownPct      Int      @default(30)
   layawayMonths       Int      @default(3)
-  layawayMinPhp       Decimal  @default(5000) @db.Decimal(14, 2)
+  layawayMinAed       Decimal  @default(1000) @db.Decimal(14, 2)
   codEnabled          Boolean  @default(true)
   /// Cash on delivery only up to this total. Null = no limit.
-  codMaxPhp           Decimal? @db.Decimal(14, 2)
+  codMaxAed           Decimal? @db.Decimal(14, 2)
   /// Null = quoted after ordering, not added to the total.
-  deliveryFeePhp      Decimal? @db.Decimal(14, 2)
+  deliveryFeeAed      Decimal? @db.Decimal(14, 2)
   updatedById         String?
   updatedAt           DateTime @updatedAt
 
@@ -1017,7 +1017,7 @@ model FeePayment {
   id           String    @id @default(cuid())
   sellerId     String
   seller       User      @relation(fields: [sellerId], references: [id], onDelete: Restrict)
-  amountPhp    Decimal   @db.Decimal(14, 2)
+  amountAed    Decimal   @db.Decimal(14, 2)
   /// transfer | in_store
   method       String    @default("transfer")
   reference    String?
@@ -1040,8 +1040,8 @@ model MarketSettings {
   id          String   @id @default("market")
   /// Commission on each completed trade, paid by the seller.
   feePct      Decimal  @default(3) @db.Decimal(5, 2)
-  feeMinPhp   Decimal? @db.Decimal(14, 2)
-  feeMaxPhp   Decimal? @db.Decimal(14, 2)
+  feeMinAed   Decimal? @db.Decimal(14, 2)
+  feeMaxAed   Decimal? @db.Decimal(14, 2)
   /// Days a seller has to pay a fee before their new selling pauses.
   feePayDays  Int      @default(7)
   updatedById String?

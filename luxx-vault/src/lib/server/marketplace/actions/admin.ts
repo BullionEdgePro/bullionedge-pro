@@ -85,7 +85,7 @@ export async function resolveDispute(_prev: ActionState, form: FormData): Promis
       if (outcome === "resolved_seller") {
         await releaseTrade(t.id, staffId, "dispute_seller");
       } else {
-        if (t.paymentRef) await paymentsFor(t.paymentProvider).refund(t.paymentRef, Number(t.amountPhp));
+        if (t.paymentRef) await paymentsFor(t.paymentProvider).refund(t.paymentRef, Number(t.amountAed));
         await db.trade.update({ where: { id: t.id }, data: { status: "refunded", autoReleaseAt: null } });
         // The item goes back to its seller, not back on sale: they can renew it after checking it.
         if (t.listingId) await db.listing.updateMany({ where: { id: t.listingId, status: "reserved" }, data: { status: "expired" } });
@@ -95,7 +95,7 @@ export async function resolveDispute(_prev: ActionState, form: FormData): Promis
       await db.dispute.update({ where: { id }, data: { status: "open", resolution: null, resolvedById: null, resolvedAt: null } });
       throw err;
     }
-    await audit({ actorId: staffId, action: `dispute.${outcome}`, targetType: "dispute", targetId: id, meta: { trade: t.code, note: note.data, amountPhp: Number(t.amountPhp) } });
+    await audit({ actorId: staffId, action: `dispute.${outcome}`, targetType: "dispute", targetId: id, meta: { trade: t.code, note: note.data, amountAed: Number(t.amountAed) } });
     const href = `/account/trades/${t.code}`;
     const body = `${outcome === "resolved_buyer" ? "Decided for the buyer: payment refunded." : "Decided for the seller: payment released."} Note from Luxx4less: ${note.data}`;
     await notify(t.buyerId, { kind: "trade_update", title: `Dispute resolved · ${t.code}`, body, href, channels: ["email"] });

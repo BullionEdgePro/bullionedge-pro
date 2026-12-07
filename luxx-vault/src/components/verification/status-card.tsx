@@ -17,7 +17,7 @@ export type StatusSubmission = {
   reviewedAt: Date | null;
 };
 
-const when = (d: Date) => d.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
+const when = (d: Date) => d.toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" });
 
 /** Step 5 of the wizard: where an application stands, in plain words. */
 export function StatusCard({ submission, restartHref, continueHref }: { submission: StatusSubmission; restartHref?: string; continueHref?: string | null }) {

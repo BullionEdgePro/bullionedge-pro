@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { METALS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { UNITS, meltValuePhp, purityFromSpecificGravity, toGrams, type Market, type Unit } from "@/lib/market";
-import { formatPeso } from "@/lib/pricing";
+import { UNITS, meltValueAed, purityFromSpecificGravity, toGrams, type Market, type Unit } from "@/lib/market";
+import { formatAed } from "@/lib/money";
 import { findPublicSpread, formatPerGram, marketStatus, parseAmount, purityOptions, roundEstimate, type PublicSpread } from "@/lib/prices-format";
 
 type Mode = "karat" | "sg";
@@ -29,14 +29,14 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
   const [productType, setProductType] = useState<"jewelry" | "bullion">("jewelry");
 
   const options = purityOptions(metal);
-  const pure = market?.metals[metal]?.phpPerGram ?? null;
+  const pure = market?.metals[metal]?.aedPerGram ?? null;
   const weight = parseAmount(weightRaw);
   const grams = weight ? toGrams(weight, unit) : null;
   const sg = parseAmount(sgRaw);
   const sgPurity = sg ? purityFromSpecificGravity(sg) : null;
   const effectiveMode: Mode = metal === "gold" ? mode : "karat";
   const fraction = effectiveMode === "sg" ? sgPurity : (options.find((o) => o.value === purity)?.fraction ?? null);
-  const melt = pure && grams && fraction ? meltValuePhp(pure, grams, fraction) : null;
+  const melt = pure && grams && fraction ? meltValueAed(pure, grams, fraction) : null;
   const spread = effectiveMode === "karat" ? findPublicSpread(spreads, metal, purity, productType) : undefined;
   const status = marketStatus(market, stale);
 
@@ -164,11 +164,11 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
       {/* ---------------------------------------------------------------- result */}
       <div aria-live="polite" className="rounded-2xl border border-champagne/30 bg-surface p-6 shadow-[0_24px_60px_-36px_rgb(214_178_110/0.55)] sm:p-7">
         <p className="text-sm text-muted">Melt value</p>
-        <p className="tabular mt-1 font-display text-4xl text-gold-metal sm:text-5xl">{melt ? formatPeso(melt) : "—"}</p>
+        <p className="tabular mt-1 font-display text-4xl text-gold-metal sm:text-5xl">{melt ? formatAed(melt) : "—"}</p>
         <dl className="tabular mt-5 grid gap-2 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-muted">Weight</dt>
-            <dd className="text-fg">{grams ? `${grams.toLocaleString("en-PH", { maximumFractionDigits: 3 })} g` : "—"}</dd>
+            <dd className="text-fg">{grams ? `${grams.toLocaleString("en-AE", { maximumFractionDigits: 3 })} g` : "—"}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted">Purity</dt>
@@ -178,7 +178,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">₱ per gram at this purity</dt>
+            <dt className="text-muted">AED per gram at this purity</dt>
             <dd className="text-fg">{pure && fraction ? formatPerGram(pure * fraction) : "—"}</dd>
           </div>
         </dl>
@@ -186,7 +186,7 @@ export function ValueCalculator({ initial, spreads }: { initial: Market; spreads
         {spread && melt ? (
           <div className="mt-6 rounded-xl border border-line bg-surface-sunk p-4">
             <p className="text-sm text-muted">Luxx4less would pay about</p>
-            <p className="tabular mt-1 text-2xl font-semibold text-fg">{formatPeso(roundEstimate(melt * spread.buyRatio))}</p>
+            <p className="tabular mt-1 text-2xl font-semibold text-fg">{formatAed(roundEstimate(melt * spread.buyRatio))}</p>
             <p className="mt-1 text-xs text-muted">At today&rsquo;s buying rate for {productType === "jewelry" ? "jewellery" : "bars and coins"}, after an in-store test.</p>
             <Button asChild size="sm" className="mt-4">
               <Link href="/sell">Get a quote</Link>

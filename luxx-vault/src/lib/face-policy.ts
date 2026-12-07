@@ -6,7 +6,7 @@
  *  - session:        once per signed-in session (a new sign-in on any device),
  *                    before the first trading action; lasts 12 hours.
  *  - high_value:     a check from the last 15 minutes before accepting or
- *                    paying for a trade of ₱100,000 or more.
+ *                    paying for a trade of AED 6,000 or more.
  *  - account_change: a check from the last 15 minutes before changing payout details.
  *
  * Three failed checks in a row lock trading until staff review.
@@ -17,7 +17,7 @@ export type FacePurpose = "session" | "high_value" | "account_change";
 export const FACE_POLICY = {
   sessionTtlMs: 12 * 60 * 60_000,
   freshTtlMs: 15 * 60_000,
-  highValuePhp: 100_000,
+  highValueAed: 6_000,
   maxConsecutiveFailures: 3,
 } as const;
 
@@ -53,8 +53,8 @@ export function consecutiveFailures(checks: readonly FaceCheckRecord[]): number 
 }
 
 /** Which purpose a trade amount calls for. */
-export function purposeForAmount(amountPhp: number): FacePurpose {
-  return amountPhp >= FACE_POLICY.highValuePhp ? "high_value" : "session";
+export function purposeForAmount(amountAed: number): FacePurpose {
+  return amountAed >= FACE_POLICY.highValueAed ? "high_value" : "session";
 }
 
 export const FACE_PURPOSE_COPY: Record<FacePurpose, string> = {

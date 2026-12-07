@@ -2,7 +2,7 @@ import { MapPin, PackageSearch } from "lucide-react";
 import Link from "next/link";
 import { TierBadge } from "@/components/ui/badge";
 import { GOLD_TYPES, labelOf } from "@/config/catalog";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { itemLabel, timeAgo } from "@/lib/server/marketplace/describe";
 import type { WantedCard as Card } from "@/lib/server/marketplace/listings";
 
@@ -37,7 +37,7 @@ export function WantedCard({ card }: { card: Card }) {
       <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
         <div>
           <p className="text-xs text-muted">Budget up to</p>
-          <p className="font-display text-xl text-gold tabular">{card.budgetMaxPhp ? formatPeso(card.budgetMaxPhp) : "Open"}</p>
+          <p className="font-display text-xl text-gold tabular">{card.budgetMaxAed ? formatAed(card.budgetMaxAed) : "Open"}</p>
         </div>
         <div className="text-right text-xs text-muted">
           <p className="tabular">

@@ -7,7 +7,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { STAFF_ROLES, hasAnyRole, parseRoles, verificationTier } from "@/config/roles";
 import { idTypeLabel, maskIdNumber } from "@/config/kyc";
 import { placeLabel } from "@/lib/locations";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { customerDetail, reportsAgainst } from "@/lib/server/admin/customers";
 import { requireRole } from "@/lib/server/session";
 import { BanForm, StaffRoles } from "../customer-forms";
@@ -15,7 +15,7 @@ import { BanForm, StaffRoles } from "../customer-forms";
 export const metadata: Metadata = { title: "Customer" };
 
 const when = (d: Date | null | undefined) =>
-  d ? d.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" }) : "—";
+  d ? d.toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }) : "—";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -169,7 +169,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   <li key={`${t.side}-${t.code}`} className="flex flex-wrap items-center gap-2">
                     <span className="w-14 text-muted">{t.side}</span>
                     <span className="font-medium">{t.code}</span>
-                    <span>{formatPeso(Number(t.amountPhp))}</span>
+                    <span>{formatAed(Number(t.amountAed))}</span>
                     <Badge>{t.status.replace("_", " ")}</Badge>
                   </li>
                 ))}

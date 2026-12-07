@@ -13,7 +13,7 @@ export class MockPaymentProvider implements PaymentProvider {
   readonly displayName = "Test payments";
 
   async createHold(req: HoldRequest): Promise<HoldResult> {
-    if (!(req.amountPhp > 0)) throw new Error("Nothing to hold.");
+    if (!(req.amountAed > 0)) throw new Error("Nothing to hold.");
     return { status: "held", ref: `mock_hold_${req.tradeCode}_${randomBytes(4).toString("hex")}` };
   }
 

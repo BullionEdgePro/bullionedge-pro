@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NEW_SELLER_LIMITS } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { markListingSold, removeListing, renewListing } from "@/lib/server/marketplace/actions/listings";
@@ -69,7 +69,7 @@ export default async function MyListingsPage() {
       {canSell && newSeller && (
         <p className="rounded-xl border border-line bg-surface-sunk/60 px-4 py-3 text-sm text-muted">
           New-seller limits apply until you complete {NEW_SELLER_LIMITS.tradesToGraduate} trades (you have {sales}): up to {NEW_SELLER_LIMITS.maxActiveListings} listings at once, each up to{" "}
-          {formatPeso(NEW_SELLER_LIMITS.maxListingValuePhp)}.
+          {formatAed(NEW_SELLER_LIMITS.maxListingValueAed)}.
         </p>
       )}
 
@@ -109,7 +109,7 @@ export default async function MyListingsPage() {
                     {l.title}
                   </Link>
                   <p className="text-sm text-muted tabular">
-                    {gramsLabel(Number(l.weightGrams))} · {v.pricePhp !== null ? formatPeso(v.pricePhp) : "price pending live spot"}
+                    {gramsLabel(Number(l.weightGrams))} · {v.priceAed !== null ? formatAed(v.priceAed) : "price pending live spot"}
                     {v.premiumPct !== null ? ` · ${premiumLabel(v.premiumPct)}` : ""}
                   </p>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular">
@@ -122,7 +122,7 @@ export default async function MyListingsPage() {
                     <span className="inline-flex items-center gap-1">
                       <Gavel className="size-3.5" aria-hidden /> {l._count.offers} offers
                     </span>
-                    <span>{l.status === "active" ? `Up until ${l.expiresAt.toLocaleDateString("en-PH", { day: "numeric", month: "short", timeZone: "Asia/Manila" })}` : `Listed ${timeAgo(l.createdAt)}`}</span>
+                    <span>{l.status === "active" ? `Up until ${l.expiresAt.toLocaleDateString("en-AE", { day: "numeric", month: "short", timeZone: "Asia/Dubai" })}` : `Listed ${timeAgo(l.createdAt)}`}</span>
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     {["active", "expired"].includes(l.status) && canSell && (

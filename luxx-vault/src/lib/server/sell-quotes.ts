@@ -3,7 +3,7 @@ import type { QuoteStatus, SellQuoteInput } from "@/app/sell/schema";
 import { SELL_BRANCHES } from "@/app/sell/schema";
 import { ADMIN_ROLES, hasAnyRole } from "@/config/roles";
 import { METALS, type Metal } from "@/config/catalog";
-import { meltValuePhp } from "@/lib/market";
+import { meltValueAed } from "@/lib/market";
 import { fractionFor } from "@/lib/prices-format";
 import { audit } from "./audit";
 import { db } from "./db";
@@ -28,10 +28,10 @@ function purityLabel(metal: string, purity: number | null | undefined) {
 
 export async function createSellQuote(input: SellQuoteInput, ctx: { userId: string | null; ip: string }) {
   const market = await getMarket();
-  const pure = market.metals[input.metal]?.phpPerGram ?? null;
+  const pure = market.metals[input.metal]?.aedPerGram ?? null;
   const fraction = fractionFor(input.metal, input.purity);
   // 0 means "no price was available when they asked"; the inbox says so.
-  const melt = pure && fraction ? meltValuePhp(pure, input.weightGrams, fraction) : 0;
+  const melt = pure && fraction ? meltValueAed(pure, input.weightGrams, fraction) : 0;
 
   const quote = await db.sellQuote.create({
     data: {
@@ -42,7 +42,7 @@ export async function createSellQuote(input: SellQuoteInput, ctx: { userId: stri
       karat: input.metal === "gold" ? input.purity : null,
       finenessPermille: input.metal === "gold" ? null : input.purity,
       weightGrams: input.weightGrams,
-      estimatePhp: Math.round(melt * 100) / 100,
+      estimateAed: Math.round(melt * 100) / 100,
       branch: input.branch,
       preferredDate: input.preferredDate ? new Date(`${input.preferredDate}T00:00:00+08:00`) : null,
       notes: input.notes ?? null,
@@ -87,7 +87,7 @@ export type QuoteRow = {
   purityLabel: string;
   purityFraction: number | null;
   weightGrams: number;
-  estimatePhp: number;
+  estimateAed: number;
   branch: string;
   preferredDate: string | null;
   notes: string | null;
@@ -116,7 +116,7 @@ export async function listSellQuotes(status?: QuoteStatus): Promise<{ rows: Quot
         purityLabel: purityLabel(r.metal, purity),
         purityFraction: purity != null && isMetal(r.metal) ? fractionFor(r.metal, purity) : null,
         weightGrams: Number(r.weightGrams),
-        estimatePhp: Number(r.estimatePhp),
+        estimateAed: Number(r.estimateAed),
         branch: SELL_BRANCHES.find((b) => b.value === r.branch)?.label ?? r.branch,
         preferredDate: r.preferredDate ? r.preferredDate.toISOString() : null,
         notes: r.notes,

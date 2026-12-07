@@ -7,7 +7,7 @@ import { MediaImage } from "@/components/marketplace/media-image";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { LocationPicker } from "@/components/ui/location-picker";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import {
   FULFILMENTS,
   PAYMENT_METHODS,
@@ -22,10 +22,10 @@ import {
 } from "@/lib/shop";
 import { placeOrder } from "@/lib/server/shop/actions";
 
-type Line = { code: string; title: string; quantity: number; unitPricePhp: number; coverUrl: string | null; live: boolean; layawayAllowed: boolean };
+type Line = { code: string; title: string; quantity: number; unitPriceAed: number; coverUrl: string | null; live: boolean; layawayAllowed: boolean };
 
 const DAY = 86_400_000;
-const dateFmt = new Intl.DateTimeFormat("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" });
+const dateFmt = new Intl.DateTimeFormat("en-AE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
 
 /**
  * Checkout: how you'll get it, how you'll pay, in full or on layaway, and who
@@ -36,7 +36,7 @@ export function CheckoutForm({
   lines,
   rules,
   reserveDays,
-  deliveryFeePhp,
+  deliveryFeeAed,
   transferReady,
   branches,
   tier,
@@ -46,7 +46,7 @@ export function CheckoutForm({
   lines: Line[];
   rules: ShopRules;
   reserveDays: number;
-  deliveryFeePhp: number | null;
+  deliveryFeeAed: number | null;
   transferReady: boolean;
   branches: { name: string; address: string }[];
   tier: number;
@@ -59,8 +59,8 @@ export function CheckoutForm({
   const [plan, setPlan] = useState<Plan>("full");
   const allLayaway = lines.every((l) => l.layawayAllowed);
 
-  const totals = useMemo(() => orderTotals(lines, fulfilment === "delivery" ? (deliveryFeePhp ?? 0) : 0), [lines, fulfilment, deliveryFeePhp]);
-  const ctx = { totalPhp: totals.totalPhp, allLayawayAllowed: allLayaway, rules };
+  const totals = useMemo(() => orderTotals(lines, fulfilment === "delivery" ? (deliveryFeeAed ?? 0) : 0), [lines, fulfilment, deliveryFeeAed]);
+  const ctx = { totalAed: totals.totalAed, allLayawayAllowed: allLayaway, rules };
   const why = (m: PaymentMethod, f: Fulfilment = fulfilment, p: Plan = plan): string | null => {
     if (m === "transfer" && !transferReady) return "Not set up yet: choose another way to pay.";
     return checkoutProblem({ plan: p, paymentMethod: m, fulfilment: f }, ctx);
@@ -69,7 +69,7 @@ export function CheckoutForm({
     const anyOk = (Object.keys(PAYMENT_METHODS) as PaymentMethod[]).some((m) => why(m, fulfilment, "layaway") === null);
     if (!rules.layawayEnabled) return "Not available right now.";
     if (!allLayaway) return "A piece in your bag can't go on layaway.";
-    if (totals.totalPhp < rules.layawayMinPhp) return `Starts at ${formatPeso(rules.layawayMinPhp)}.`;
+    if (totals.totalAed < rules.layawayMinAed) return `Starts at ${formatAed(rules.layawayMinAed)}.`;
     return anyOk ? null : "Pay in store or by transfer to use layaway.";
   })();
 
@@ -88,9 +88,9 @@ export function CheckoutForm({
     pickMethod(fulfilment, p);
   };
 
-  const schedule = plan === "layaway" && layawayWhy === null ? layawaySchedule(totals.totalPhp, rules.layawayDownPct, rules.layawayMonths, new Date(now), new Date(now + reserveDays * DAY)) : null;
+  const schedule = plan === "layaway" && layawayWhy === null ? layawaySchedule(totals.totalAed, rules.layawayDownPct, rules.layawayMonths, new Date(now), new Date(now + reserveDays * DAY)) : null;
   const methodProblem = why(method);
-  const needsId = tier < checkoutTierNeeded(totals.totalPhp);
+  const needsId = tier < checkoutTierNeeded(totals.totalAed);
 
   return (
     <ActionForm action={placeOrder} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -99,7 +99,7 @@ export function CheckoutForm({
           <input type="hidden" name="fulfilment" value={fulfilment} />
           <input type="hidden" name="paymentMethod" value={method} />
           <input type="hidden" name="plan" value={plan} />
-          <input type="hidden" name="expectedTotal" value={totals.totalPhp} />
+          <input type="hidden" name="expectedTotal" value={totals.totalAed} />
 
           <div className="grid content-start gap-8">
             <Step n={1} title="How you'll get it">
@@ -128,7 +128,7 @@ export function CheckoutForm({
                   </Field>
                   <LocationPicker defaultRegion={defaults.regionCode} defaultProvince={defaults.provinceCode} defaultCity={defaults.cityCode} errors={{ city: fieldErrors.cityCode }} />
                   <p className="text-xs text-muted">
-                    {deliveryFeePhp === null ? "We'll confirm the delivery fee with you before sending." : deliveryFeePhp > 0 ? `Delivery fee ${formatPeso(deliveryFeePhp)}, insured with tracking.` : "Free insured delivery with tracking."}
+                    {deliveryFeeAed === null ? "We'll confirm the delivery fee with you before sending." : deliveryFeeAed > 0 ? `Delivery fee ${formatAed(deliveryFeeAed)}, insured with tracking.` : "Free insured delivery with tracking."}
                   </p>
                 </div>
               )}
@@ -152,7 +152,7 @@ export function CheckoutForm({
                   {schedule.map((i) => (
                     <li key={i.seq} className="flex justify-between gap-3">
                       <span className="text-muted">{i.seq === 0 ? `Down payment, by ${dateFmt.format(i.dueAt)}` : `Payment ${i.seq}, ${dateFmt.format(i.dueAt)}`}</span>
-                      <span className={cn("font-semibold", i.seq === 0 && "text-gold")}>{formatPeso(i.amountPhp)}</span>
+                      <span className={cn("font-semibold", i.seq === 0 && "text-gold")}>{formatAed(i.amountAed)}</span>
                     </li>
                   ))}
                   <li className="mt-1 border-t border-line pt-2 text-xs text-muted">The pieces stay reserved for you until the last payment, then they&rsquo;re yours to collect or have delivered.</li>
@@ -210,34 +210,34 @@ export function CheckoutForm({
                       {l.live && <Radio className="ml-1 inline size-3 text-champagne" aria-label="live price" />}
                     </span>
                   </span>
-                  <span className="font-semibold tabular">{formatPeso(l.unitPricePhp * l.quantity)}</span>
+                  <span className="font-semibold tabular">{formatAed(l.unitPriceAed * l.quantity)}</span>
                 </li>
               ))}
             </ul>
             <dl className="grid gap-1.5 border-t border-line pt-3 text-sm tabular">
               <div className="flex justify-between">
                 <dt className="text-muted">Subtotal</dt>
-                <dd>{formatPeso(totals.subtotalPhp)}</dd>
+                <dd>{formatAed(totals.subtotalAed)}</dd>
               </div>
               {fulfilment === "delivery" && (
                 <div className="flex justify-between">
                   <dt className="text-muted">Delivery</dt>
-                  <dd>{deliveryFeePhp === null ? "To confirm" : deliveryFeePhp > 0 ? formatPeso(deliveryFeePhp) : "Free"}</dd>
+                  <dd>{deliveryFeeAed === null ? "To confirm" : deliveryFeeAed > 0 ? formatAed(deliveryFeeAed) : "Free"}</dd>
                 </div>
               )}
               <div className="flex items-baseline justify-between border-t border-line pt-2">
                 <dt className="font-semibold">Total</dt>
-                <dd className="font-display text-3xl text-gold-metal">{formatPeso(totals.totalPhp, true)}</dd>
+                <dd className="font-display text-3xl text-gold-metal">{formatAed(totals.totalAed, true)}</dd>
               </div>
               {schedule && (
                 <div className="flex justify-between text-champagne">
                   <dt>Due now (down payment)</dt>
-                  <dd className="font-semibold">{formatPeso(schedule[0]!.amountPhp)}</dd>
+                  <dd className="font-semibold">{formatAed(schedule[0]!.amountAed)}</dd>
                 </div>
               )}
             </dl>
             {lines.some((l) => l.live) && <p className="text-xs text-muted">Live-priced pieces lock at these prices when you place the order.</p>}
-            {needsId && <p className="rounded-xl bg-warning-tint px-3 py-2 text-sm text-warning">Orders over ₱100,000 need an ID-verified account.</p>}
+            {needsId && <p className="rounded-xl bg-warning-tint px-3 py-2 text-sm text-warning">Orders of AED 55,000 or more need an ID-verified account.</p>}
             <SubmitButton size="lg" className="w-full" disabled={methodProblem !== null || needsId} pendingLabel="Placing your order…">
               <Check aria-hidden /> Place order
             </SubmitButton>

@@ -70,7 +70,7 @@ export const listingCardSelect = {
   form: true,
   weightGrams: true,
   pricingMode: true,
-  pricePhp: true,
+  priceAed: true,
   premiumPct: true,
   openToOffers: true,
   luxxTestedAt: true,
@@ -87,7 +87,7 @@ export const listingCardSelect = {
 
 type ListingRow = Prisma.ListingGetPayload<{ select: typeof listingCardSelect }>;
 
-export function valuationOf(row: Pick<ListingRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "pricePhp" | "premiumPct">, spot: Awaited<ReturnType<typeof getSpot>>["spot"]) {
+export function valuationOf(row: Pick<ListingRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "priceAed" | "premiumPct">, spot: Awaited<ReturnType<typeof getSpot>>["spot"]) {
   return valueItem(
     {
       metal: row.metal,
@@ -95,7 +95,7 @@ export function valuationOf(row: Pick<ListingRow, "metal" | "karat" | "finenessP
       finenessPermille: row.finenessPermille,
       weightGrams: Number(row.weightGrams),
       pricingMode: row.pricingMode,
-      pricePhp: row.pricePhp === null ? null : Number(row.pricePhp),
+      priceAed: row.priceAed === null ? null : Number(row.priceAed),
       premiumPct: row.premiumPct === null ? null : Number(row.premiumPct),
     },
     spot,
@@ -181,16 +181,16 @@ export async function searchListings(f: MarketFilters): Promise<{ items: Listing
   const capped = rows.length > SCAN_LIMIT;
   let cards = await toCards(rows.slice(0, SCAN_LIMIT));
 
-  if (f.minPrice !== null) cards = cards.filter((c) => c.valuation.pricePhp !== null && c.valuation.pricePhp >= f.minPrice!);
-  if (f.maxPrice !== null) cards = cards.filter((c) => c.valuation.pricePhp !== null && c.valuation.pricePhp <= f.maxPrice!);
+  if (f.minPrice !== null) cards = cards.filter((c) => c.valuation.priceAed !== null && c.valuation.priceAed >= f.minPrice!);
+  if (f.maxPrice !== null) cards = cards.filter((c) => c.valuation.priceAed !== null && c.valuation.priceAed <= f.maxPrice!);
 
   const last = Number.POSITIVE_INFINITY;
   switch (f.sort) {
     case "price_asc":
-      cards.sort((a, b) => (a.valuation.pricePhp ?? last) - (b.valuation.pricePhp ?? last));
+      cards.sort((a, b) => (a.valuation.priceAed ?? last) - (b.valuation.priceAed ?? last));
       break;
     case "price_desc":
-      cards.sort((a, b) => (b.valuation.pricePhp ?? -1) - (a.valuation.pricePhp ?? -1));
+      cards.sort((a, b) => (b.valuation.priceAed ?? -1) - (a.valuation.priceAed ?? -1));
       break;
     case "premium":
       cards.sort((a, b) => (a.valuation.premiumPct ?? last) - (b.valuation.premiumPct ?? last));
@@ -221,7 +221,7 @@ export type WantedCard = {
   form: string | null;
   minGrams: number | null;
   maxGrams: number | null;
-  budgetMaxPhp: number | null;
+  budgetMaxAed: number | null;
   place: string;
   createdAt: Date;
   expiresAt: Date;
@@ -244,11 +244,11 @@ export async function searchWanted(f: MarketFilters): Promise<{ items: WantedCar
   if (f.city) and.push({ cityCode: f.city });
   if (f.minGrams !== null) and.push({ OR: [{ maxGrams: null }, { maxGrams: { gte: f.minGrams } }] });
   if (f.maxGrams !== null) and.push({ OR: [{ minGrams: null }, { minGrams: { lte: f.maxGrams } }] });
-  if (f.minPrice !== null) and.push({ OR: [{ budgetMaxPhp: null }, { budgetMaxPhp: { gte: f.minPrice } }] });
-  if (f.maxPrice !== null) and.push({ budgetMaxPhp: { lte: f.maxPrice } });
+  if (f.minPrice !== null) and.push({ OR: [{ budgetMaxAed: null }, { budgetMaxAed: { gte: f.minPrice } }] });
+  if (f.maxPrice !== null) and.push({ budgetMaxAed: { lte: f.maxPrice } });
   const where = { AND: and };
   const orderBy: Prisma.BuyRequestOrderByWithRelationInput =
-    f.sort === "price_desc" ? { budgetMaxPhp: { sort: "desc", nulls: "last" } } : f.sort === "price_asc" ? { budgetMaxPhp: { sort: "asc", nulls: "last" } } : { createdAt: "desc" };
+    f.sort === "price_desc" ? { budgetMaxAed: { sort: "desc", nulls: "last" } } : f.sort === "price_asc" ? { budgetMaxAed: { sort: "asc", nulls: "last" } } : { createdAt: "desc" };
   const total = await db.buyRequest.count({ where });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(f.page, pages);
@@ -275,7 +275,7 @@ export async function searchWanted(f: MarketFilters): Promise<{ items: WantedCar
       form: r.form,
       minGrams: r.minGrams === null ? null : Number(r.minGrams),
       maxGrams: r.maxGrams === null ? null : Number(r.maxGrams),
-      budgetMaxPhp: r.budgetMaxPhp === null ? null : Number(r.budgetMaxPhp),
+      budgetMaxAed: r.budgetMaxAed === null ? null : Number(r.budgetMaxAed),
       place: placeLabel(r.cityCode, r.regionCode),
       createdAt: r.createdAt,
       expiresAt: r.expiresAt,
@@ -302,7 +302,7 @@ export async function marketStats(): Promise<MarketStats> {
     db.buyRequest.count({ where: { status: "open", expiresAt: { gt: now }, reportCount: { lt: REPORT_HIDE_THRESHOLD } } }),
     db.listing.findMany({
       where: { ...PUBLIC_LISTING, expiresAt: { gt: now }, metal: "gold", karat: { in: [18, 21, 24] } },
-      select: { metal: true, karat: true, finenessPermille: true, weightGrams: true, pricingMode: true, pricePhp: true, premiumPct: true },
+      select: { metal: true, karat: true, finenessPermille: true, weightGrams: true, pricingMode: true, priceAed: true, premiumPct: true },
       take: 3000,
     }),
   ]);

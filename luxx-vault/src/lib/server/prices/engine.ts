@@ -1,11 +1,12 @@
 import "server-only";
 import { after } from "next/server";
 import { METALS, type Metal } from "@/config/catalog";
+import { CURRENCY } from "@/config/currency";
 import { STALE_AFTER_MS, isMetalsMarketClosed, type Market, type MetalPrice } from "@/lib/market";
-import { phpPerGram } from "@/lib/pricing";
+import { aedPerGram } from "@/lib/pricing";
 import { db } from "../db";
 import { env } from "../env";
-import { frankfurterFx, goldApiSpot, metalsDevSpot, openErApiFx, type FxQuote, type MetalQuote } from "./sources";
+import { goldApiSpot, metalsDevSpot, type MetalQuote } from "./sources";
 
 /**
  * The live price engine (brief §10).
@@ -20,12 +21,10 @@ import { frankfurterFx, goldApiSpot, metalsDevSpot, openErApiFx, type FxQuote, t
 const FRESH_MS = 60_000;
 /** A move larger than this within two hours is treated as a bad feed and ignored. */
 const MAX_JUMP = 0.08;
-/** Two FX sources that disagree by more than this are reported in the notes. */
-const FX_DIVERGENCE = 0.015;
+/** The dirham is pegged to the dollar, so there is no exchange-rate feed to fail. */
+const FX_SOURCE = `USD peg ${CURRENCY.usdPeg}`;
 
 const METAL_KEYS = METALS.map((m) => m.value);
-
-type Snapshot = Awaited<ReturnType<typeof latestSnapshots>>[number];
 
 async function latestSnapshots() {
   return Promise.all(
@@ -43,38 +42,12 @@ function refreshOnce(): Promise<string[]> {
   return inflight;
 }
 
-async function pickFx(previous: Snapshot | undefined): Promise<{ fx: FxQuote | null; notes: string[] }> {
-  const [a, b] = await Promise.allSettled([openErApiFx(), frankfurterFx()]);
-  const notes: string[] = [];
-  const primary = a.status === "fulfilled" ? a.value : null;
-  const secondary = b.status === "fulfilled" ? b.value : null;
-  if (primary && secondary && Math.abs(primary.usdPhp - secondary.usdPhp) / secondary.usdPhp > FX_DIVERGENCE) {
-    notes.push(`USD/PHP sources disagree (${primary.usdPhp.toFixed(3)} vs ${secondary.usdPhp.toFixed(3)}); showing ${primary.source}.`);
-  }
-  if (primary) return { fx: primary, notes };
-  if (secondary) return { fx: { ...secondary }, notes: [...notes, `USD/PHP from ${secondary.source} (primary unavailable).`] };
-  // Exchange rates move slowly and both sources publish daily; a rate from the last day is still honest.
-  if (previous && Date.now() - previous.createdAt.getTime() < 24 * 3600_000) {
-    return {
-      fx: { usdPhp: Number(previous.usdPhp), observedAt: previous.createdAt, source: previous.fxSource },
-      notes: ["USD/PHP sources unavailable; using the last rate from the past 24 hours."],
-    };
-  }
-  return { fx: null, notes: ["USD/PHP sources unavailable."] };
-}
-
 async function refresh(): Promise<string[]> {
   const previous = await latestSnapshots();
   const byMetal = new Map(previous.flatMap((s) => (s ? [[s.metal, s] as const] : [])));
   const notes: string[] = [];
 
-  const [spot, fxPick] = await Promise.all([
-    Promise.allSettled(METAL_KEYS.map((m) => goldApiSpot(m))),
-    pickFx(previous.find(Boolean) ?? undefined),
-  ]);
-  notes.push(...fxPick.notes);
-  const fx = fxPick.fx;
-  if (!fx) return notes;
+  const spot = await Promise.allSettled(METAL_KEYS.map((m) => goldApiSpot(m)));
 
   const quotes = new Map<Metal, MetalQuote>();
   spot.forEach((r, i) => {
@@ -105,10 +78,10 @@ async function refresh(): Promise<string[]> {
     rows.push({
       metal,
       usdPerOz: q.usdPerOz,
-      usdPhp: fx.usdPhp,
-      phpPerGram: phpPerGram(q.usdPerOz, fx.usdPhp),
+      usdAed: CURRENCY.usdPeg,
+      aedPerGram: aedPerGram(q.usdPerOz),
       source: q.source,
-      fxSource: fx.source,
+      fxSource: FX_SOURCE,
       observedAt: q.observedAt,
     });
   }
@@ -121,8 +94,8 @@ async function refresh(): Promise<string[]> {
     rows.map((r) =>
       db.priceDaily.upsert({
         where: { metal_day: { metal: r.metal, day } },
-        create: { metal: r.metal, day, usdPerOz: r.usdPerOz, usdPhp: r.usdPhp, phpPerGram: r.phpPerGram, source: "snapshots" },
-        update: { usdPerOz: r.usdPerOz, usdPhp: r.usdPhp, phpPerGram: r.phpPerGram },
+        create: { metal: r.metal, day, usdPerOz: r.usdPerOz, usdAed: r.usdAed, aedPerGram: r.aedPerGram, source: "snapshots" },
+        update: { usdPerOz: r.usdPerOz, usdAed: r.usdAed, aedPerGram: r.aedPerGram },
       }),
     ),
   );
@@ -145,18 +118,18 @@ async function change24h(metal: Metal, current: number): Promise<number | null> 
   const dayAgo = await db.priceSnapshot.findFirst({
     where: { metal, createdAt: { lte: new Date(Date.now() - 24 * 3600_000) } },
     orderBy: { createdAt: "desc" },
-    select: { phpPerGram: true, createdAt: true },
+    select: { aedPerGram: true, createdAt: true },
   });
   // A "24h" figure from a week-old reading would mislead; require one from the last 30 hours.
   if (dayAgo && Date.now() - dayAgo.createdAt.getTime() < 30 * 3600_000) {
-    return ((current - Number(dayAgo.phpPerGram)) / Number(dayAgo.phpPerGram)) * 100;
+    return ((current - Number(dayAgo.aedPerGram)) / Number(dayAgo.aedPerGram)) * 100;
   }
   const yesterday = await db.priceDaily.findFirst({
-    where: { metal, day: { lt: new Date(new Date().toISOString().slice(0, 10)) }, phpPerGram: { not: null } },
+    where: { metal, day: { lt: new Date(new Date().toISOString().slice(0, 10)) }, aedPerGram: { not: null } },
     orderBy: { day: "desc" },
   });
-  if (yesterday?.phpPerGram && Date.now() - yesterday.day.getTime() < 3 * 24 * 3600_000) {
-    return ((current - Number(yesterday.phpPerGram)) / Number(yesterday.phpPerGram)) * 100;
+  if (yesterday?.aedPerGram && Date.now() - yesterday.day.getTime() < 3 * 24 * 3600_000) {
+    return ((current - Number(yesterday.aedPerGram)) / Number(yesterday.aedPerGram)) * 100;
   }
   return null;
 }
@@ -195,14 +168,14 @@ export async function getMarket(options: { refresh?: boolean; wait?: boolean } =
         metals[metal] = null;
         return;
       }
-      const php = Number(s.phpPerGram);
+      const aed = Number(s.aedPerGram);
       metals[metal] = {
         metal,
         usdPerOz: Number(s.usdPerOz),
-        phpPerGram: php,
+        aedPerGram: aed,
         observedAt: s.observedAt.toISOString(),
         source: s.source,
-        change24hPct: await change24h(metal, php),
+        change24hPct: await change24h(metal, aed),
       };
     }),
   );
@@ -217,7 +190,7 @@ export async function getMarket(options: { refresh?: boolean; wait?: boolean } =
 
   return {
     metals,
-    usdPhp: any ? Number(any.usdPhp) : null,
+    usdAed: any ? Number(any.usdAed) : null,
     fxSource: any?.fxSource ?? null,
     checkedAt: new Date(lastChecked || Date.now()).toISOString(),
     delayed,

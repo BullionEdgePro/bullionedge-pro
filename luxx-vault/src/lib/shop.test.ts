@@ -14,8 +14,8 @@ import {
   type ShopRules,
 } from "./shop";
 
-const RULES: ShopRules = { layawayEnabled: true, layawayDownPct: 30, layawayMonths: 3, layawayMinPhp: 5000, codEnabled: true, codMaxPhp: 50_000 };
-const ok = { totalPhp: 20_000, allLayawayAllowed: true, rules: RULES };
+const RULES: ShopRules = { layawayEnabled: true, layawayDownPct: 30, layawayMonths: 3, layawayMinAed: 5000, codEnabled: true, codMaxAed: 50_000 };
+const ok = { totalAed: 20_000, allLayawayAllowed: true, rules: RULES };
 
 describe("checkoutProblem", () => {
   it("accepts the sensible combinations", () => {
@@ -33,28 +33,28 @@ describe("checkoutProblem", () => {
   it("limits cash on delivery", () => {
     expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "pickup" }, ok)).toMatch(/Pay in store/);
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "cod", fulfilment: "delivery" }, ok)).toMatch(/Layaway/);
-    expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "delivery" }, { ...ok, totalPhp: 60_000 })).toMatch(/up to ₱50,000/);
-    expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "delivery" }, { ...ok, totalPhp: 60_000, rules: { ...RULES, codMaxPhp: null } })).toBeNull();
+    expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "delivery" }, { ...ok, totalAed: 60_000 })).toMatch(/up to AED 50,000/);
+    expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "delivery" }, { ...ok, totalAed: 60_000, rules: { ...RULES, codMaxAed: null } })).toBeNull();
     expect(checkoutProblem({ plan: "full", paymentMethod: "cod", fulfilment: "delivery" }, { ...ok, rules: { ...RULES, codEnabled: false } })).toMatch(/isn't available/);
   });
 
   it("checks layaway terms", () => {
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, allLayawayAllowed: false })).toMatch(/can't be put on layaway/);
-    expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, totalPhp: 4000 })).toMatch(/starts at ₱5,000/);
+    expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, totalAed: 4000 })).toMatch(/starts at AED 5,000/);
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, rules: { ...RULES, layawayEnabled: false } })).toMatch(/isn't available/);
   });
 });
 
 describe("checkoutTierNeeded", () => {
-  it("asks for an ID above ₱100,000", () => {
-    expect(checkoutTierNeeded(100_000)).toBe(2);
-    expect(checkoutTierNeeded(100_001)).toBe(3);
+  it("asks for an ID from AED 55,000, the UAE cash threshold for gold dealers", () => {
+    expect(checkoutTierNeeded(54_999.99)).toBe(2);
+    expect(checkoutTierNeeded(55_000)).toBe(3);
   });
 });
 
 describe("orderTotals", () => {
-  it("adds items and delivery to the centavo", () => {
-    expect(orderTotals([{ unitPricePhp: 12_345.5, quantity: 2 }, { unitPricePhp: 0.1, quantity: 3 }], 150.2)).toEqual({ subtotalPhp: 24_691.3, deliveryFeePhp: 150.2, totalPhp: 24_841.5 });
+  it("adds items and delivery to the fils", () => {
+    expect(orderTotals([{ unitPriceAed: 12_345.5, quantity: 2 }, { unitPriceAed: 0.1, quantity: 3 }], 150.2)).toEqual({ subtotalAed: 24_691.3, deliveryFeeAed: 150.2, totalAed: 24_841.5 });
   });
 });
 
@@ -73,14 +73,14 @@ describe("layawaySchedule", () => {
   it("adds up to the total exactly", () => {
     for (const total of [5000, 12_345, 99_999.5, 250_001]) {
       const plan = layawaySchedule(total, 30, 3, at, by);
-      expect(plan.reduce((s, i) => s + i.amountPhp, 0)).toBeCloseTo(total, 6);
+      expect(plan.reduce((s, i) => s + i.amountAed, 0)).toBeCloseTo(total, 6);
       expect(plan).toHaveLength(4);
     }
   });
 
   it("takes the down payment first, then monthly", () => {
     const plan = layawaySchedule(10_000, 30, 3, at, by);
-    expect(plan.map((i) => i.amountPhp)).toEqual([3000, 2333, 2333, 2334]);
+    expect(plan.map((i) => i.amountAed)).toEqual([3000, 2333, 2333, 2334]);
     expect(plan[0]!.dueAt).toBe(by);
     expect(plan[1]!.dueAt.toISOString()).toBe("2026-11-01T02:00:00.000Z");
     expect(plan[3]!.dueAt.toISOString()).toBe("2027-01-01T02:00:00.000Z");
@@ -95,12 +95,12 @@ describe("layawaySchedule", () => {
 
 describe("coveredInstallments and nextAmountDue", () => {
   const plan = [
-    { seq: 0, amountPhp: 3000 },
-    { seq: 1, amountPhp: 2333 },
-    { seq: 2, amountPhp: 2333 },
-    { seq: 3, amountPhp: 2334 },
+    { seq: 0, amountAed: 3000 },
+    { seq: 1, amountAed: 2333 },
+    { seq: 2, amountAed: 2333 },
+    { seq: 3, amountAed: 2334 },
   ];
-  const order = { plan: "layaway", totalPhp: 10_000, downPaymentPhp: 3000 };
+  const order = { plan: "layaway", totalAed: 10_000, downPaymentAed: 3000 };
 
   it("covers instalments oldest first", () => {
     expect([...coveredInstallments(plan, 0)]).toEqual([]);
@@ -110,17 +110,17 @@ describe("coveredInstallments and nextAmountDue", () => {
   });
 
   it("asks for the rest of the current instalment", () => {
-    expect(nextAmountDue({ ...order, paidPhp: 0 }, plan)).toBe(3000);
-    expect(nextAmountDue({ ...order, paidPhp: 3000 }, plan)).toBe(2333);
-    expect(nextAmountDue({ ...order, paidPhp: 4000 }, plan)).toBe(1333);
-    expect(nextAmountDue({ ...order, paidPhp: 10_000 }, plan)).toBe(0);
-    expect(nextAmountDue({ plan: "full", totalPhp: 8000, paidPhp: 0, downPaymentPhp: null }, [])).toBe(8000);
+    expect(nextAmountDue({ ...order, paidAed: 0 }, plan)).toBe(3000);
+    expect(nextAmountDue({ ...order, paidAed: 3000 }, plan)).toBe(2333);
+    expect(nextAmountDue({ ...order, paidAed: 4000 }, plan)).toBe(1333);
+    expect(nextAmountDue({ ...order, paidAed: 10_000 }, plan)).toBe(0);
+    expect(nextAmountDue({ plan: "full", totalAed: 8000, paidAed: 0, downPaymentAed: null }, [])).toBe(8000);
   });
 });
 
 describe("statusAfterPayment", () => {
-  const full = { status: "pending_payment", plan: "full", paymentMethod: "transfer", totalPhp: 10_000, downPaymentPhp: null };
-  const lay = { ...full, plan: "layaway", downPaymentPhp: 3000 };
+  const full = { status: "pending_payment", plan: "full", paymentMethod: "transfer", totalAed: 10_000, downPaymentAed: null };
+  const lay = { ...full, plan: "layaway", downPaymentAed: 3000 };
 
   it("moves forward as money is confirmed", () => {
     expect(statusAfterPayment(full, 0, true)).toBe("payment_review");
@@ -153,14 +153,14 @@ describe("staffSteps and buyerCanCancel", () => {
   });
 
   it("lets buyers cancel only before money moves", () => {
-    expect(buyerCanCancel({ status: "pending_payment", paidPhp: 0 }, false)).toBe(true);
-    expect(buyerCanCancel({ status: "pending_payment", paidPhp: 0 }, true)).toBe(false);
-    expect(buyerCanCancel({ status: "layaway", paidPhp: 3000 }, false)).toBe(false);
-    expect(buyerCanCancel({ status: "awaiting_confirmation", paidPhp: 0 }, false)).toBe(true);
+    expect(buyerCanCancel({ status: "pending_payment", paidAed: 0 }, false)).toBe(true);
+    expect(buyerCanCancel({ status: "pending_payment", paidAed: 0 }, true)).toBe(false);
+    expect(buyerCanCancel({ status: "layaway", paidAed: 3000 }, false)).toBe(false);
+    expect(buyerCanCancel({ status: "awaiting_confirmation", paidAed: 0 }, false)).toBe(true);
   });
 
   it("works out the balance", () => {
-    expect(balanceOf({ totalPhp: 100.3, paidPhp: 50.1 })).toBe(50.2);
-    expect(balanceOf({ totalPhp: 100, paidPhp: 120 })).toBe(0);
+    expect(balanceOf({ totalAed: 100.3, paidAed: 50.1 })).toBe(50.2);
+    expect(balanceOf({ totalAed: 100, paidAed: 120 })).toBe(0);
   });
 });

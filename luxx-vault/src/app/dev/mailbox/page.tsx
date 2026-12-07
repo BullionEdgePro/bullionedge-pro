@@ -64,7 +64,7 @@ export default async function MailboxPage({ searchParams }: { searchParams: Prom
                 <CardBody className="grid gap-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-semibold" data-testid="mail-subject">{m.subject}</p>
-                    <p className="text-xs text-muted">{m.createdAt.toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</p>
+                    <p className="text-xs text-muted">{m.createdAt.toLocaleString("en-AE", { timeZone: "Asia/Dubai" })}</p>
                   </div>
                   <p className="text-sm text-muted">To: <span data-testid="mail-to">{m.to}</span></p>
                   {link && (

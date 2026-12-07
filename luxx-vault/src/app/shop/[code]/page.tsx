@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { brand } from "@/config/brand";
 import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf } from "@/config/catalog";
 import { ADMIN_ROLES } from "@/config/roles";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { layawaySchedule } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
@@ -63,12 +63,12 @@ export default async function ProductPage({ params }: Props) {
   const v = productValuation(p, spot);
   const purity = itemPurity(p);
   const pureSpot = p.metal ? spot[p.metal as keyof typeof spot] : undefined;
-  const available = p.status === "active" && p.stock > 0 && v.pricePhp !== null;
+  const available = p.status === "active" && p.stock > 0 && v.priceAed !== null;
   const photos = p.images.map((i) => ({ id: i.mediaId, url: mediaUrl(i.mediaId) }));
   const branches = pickupBranches();
   const layaway =
-    settings.layawayEnabled && p.layawayAllowed && v.pricePhp !== null && v.pricePhp >= Number(settings.layawayMinPhp)
-      ? layawaySchedule(v.pricePhp, settings.layawayDownPct, settings.layawayMonths, new Date(), new Date())
+    settings.layawayEnabled && p.layawayAllowed && v.priceAed !== null && v.priceAed >= Number(settings.layawayMinAed)
+      ? layawaySchedule(v.priceAed, settings.layawayDownPct, settings.layawayMonths, new Date(), new Date())
       : null;
   const others = related.filter((r) => r.id !== p.id && r.stock > 0).slice(0, 4);
 
@@ -123,8 +123,8 @@ export default async function ProductPage({ params }: Props) {
 
               <div className="rounded-2xl border border-champagne/30 bg-[linear-gradient(135deg,rgb(214_178_110/0.1),transparent_55%)] p-5 sm:p-6">
                 <p className="text-xs font-semibold tracking-wide text-muted uppercase">{v.live ? "Price today" : "Price"}</p>
-                {v.pricePhp !== null ? (
-                  <p className="mt-1 font-display text-5xl leading-none text-gold-metal tabular animate-molten">{formatPeso(v.pricePhp)}</p>
+                {v.priceAed !== null ? (
+                  <p className="mt-1 font-display text-5xl leading-none text-gold-metal tabular animate-molten">{formatAed(v.priceAed)}</p>
                 ) : (
                   <p className="mt-2 text-muted">Live prices are unavailable, so this piece&rsquo;s price can&rsquo;t be shown right now.</p>
                 )}
@@ -141,8 +141,8 @@ export default async function ProductPage({ params }: Props) {
                   <p className="mt-4 flex gap-2 text-sm text-fg/90">
                     <HandCoins className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
                     <span>
-                      Layaway: <strong className="tabular">{formatPeso(layaway[0]!.amountPhp)}</strong> down, then {layaway.length - 1} monthly payments of about{" "}
-                      <strong className="tabular">{formatPeso(layaway[1]!.amountPhp)}</strong>. The piece is reserved for you until it&rsquo;s paid.
+                      Layaway: <strong className="tabular">{formatAed(layaway[0]!.amountAed)}</strong> down, then {layaway.length - 1} monthly payments of about{" "}
+                      <strong className="tabular">{formatAed(layaway[1]!.amountAed)}</strong>. The piece is reserved for you until it&rsquo;s paid.
                     </span>
                   </p>
                 )}
@@ -197,7 +197,7 @@ export default async function ProductPage({ params }: Props) {
                     <strong className="text-fg">Delivery or meet-up</strong>
                     <span className="block text-muted">
                       Pay by GCash or bank transfer{settings.codEnabled ? ", or in cash on delivery" : ""}.{" "}
-                      {settings.deliveryFeePhp === null ? "Delivery fee confirmed after you order." : Number(settings.deliveryFeePhp) > 0 ? `Delivery ${formatPeso(Number(settings.deliveryFeePhp))}.` : "Free delivery."}
+                      {settings.deliveryFeeAed === null ? "Delivery fee confirmed after you order." : Number(settings.deliveryFeeAed) > 0 ? `Delivery ${formatAed(Number(settings.deliveryFeeAed))}.` : "Free delivery."}
                     </span>
                   </span>
                 </p>
@@ -213,7 +213,7 @@ export default async function ProductPage({ params }: Props) {
                 <h2 id="breakdown-title" className="font-display text-sm tracking-[0.2em] text-champagne uppercase">
                   Live price breakdown
                 </h2>
-                {purity !== null && pureSpot && v.meltPhp !== null ? (
+                {purity !== null && pureSpot && v.meltAed !== null ? (
                   <dl className="mt-4 grid gap-2 text-sm tabular">
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">Weight</dt>
@@ -225,24 +225,24 @@ export default async function ProductPage({ params }: Props) {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">× Pure {p.metal} spot, per gram</dt>
-                      <dd>{formatPeso(pureSpot, true)}</dd>
+                      <dd>{formatAed(pureSpot, true)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
                       <dt>= Melt value today</dt>
-                      <dd>{formatPeso(v.meltPhp)}</dd>
+                      <dd>{formatAed(v.meltAed)}</dd>
                     </div>
-                    {v.pricePhp !== null && v.premiumPct !== null && (
+                    {v.priceAed !== null && v.premiumPct !== null && (
                       <>
                         <div className="flex justify-between gap-4">
                           <dt className="text-muted">{v.premiumPct >= 0 ? "+ Workmanship and design" : "− Below melt"}</dt>
                           <dd>
-                            {formatPeso(Math.abs(v.pricePhp - v.meltPhp))} ({v.premiumPct >= 0 ? "+" : "−"}
+                            {formatAed(Math.abs(v.priceAed - v.meltAed))} ({v.premiumPct >= 0 ? "+" : "−"}
                             {Math.abs(v.premiumPct).toFixed(1)}%)
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-semibold text-gold">
                           <dt>= Price</dt>
-                          <dd>{formatPeso(v.pricePhp)}</dd>
+                          <dd>{formatAed(v.priceAed)}</dd>
                         </div>
                       </>
                     )}
@@ -299,12 +299,12 @@ export default async function ProductPage({ params }: Props) {
           ...(photos[0] ? { image: photos.map((x) => x.url) } : {}),
           ...(p.metal ? { material: labelOf(METALS, p.metal) } : {}),
           weight: { "@type": "QuantitativeValue", value: Number(p.weightGrams), unitCode: "GRM" },
-          ...(v.pricePhp !== null
+          ...(v.priceAed !== null
             ? {
                 offers: {
                   "@type": "Offer",
-                  price: v.pricePhp,
-                  priceCurrency: "PHP",
+                  price: v.priceAed,
+                  priceCurrency: "AED",
                   availability: available ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
                   url: `/shop/${p.code}`,
                   seller: { "@type": "Organization", name: brand.publicName },

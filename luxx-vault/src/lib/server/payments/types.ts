@@ -17,7 +17,7 @@ export type PaymentProviderId = "mock" | "paymongo" | "xendit";
 export type HoldRequest = {
   tradeId: string;
   tradeCode: string;
-  amountPhp: number;
+  amountAed: number;
   buyerId: string;
   sellerId: string;
 };
@@ -34,7 +34,7 @@ export interface PaymentProvider {
   readonly displayName: string;
   createHold(req: HoldRequest): Promise<HoldResult>;
   /** Pay the held amount out to the seller. */
-  release(ref: string, amountPhp: number): Promise<void>;
+  release(ref: string, amountAed: number): Promise<void>;
   /** Return the held amount to the buyer. */
-  refund(ref: string, amountPhp: number): Promise<void>;
+  refund(ref: string, amountAed: number): Promise<void>;
 }

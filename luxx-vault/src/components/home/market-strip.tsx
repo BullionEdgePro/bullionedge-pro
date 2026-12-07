@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import type { Market } from "@/lib/market";
 import { formatPerGram, formatUsd, marketStatus } from "@/lib/prices-format";
 
-/** Four metals, live: ₱/g, USD/oz and 24h change, each opening its chart on /prices. */
+/** Four metals, live: AED/g, USD/oz and 24h change, each opening its chart on /prices. */
 export function MarketStrip({ initial }: { initial: Market }) {
   const { market, stale } = useLiveMarket(initial);
   const status = marketStatus(market, stale);
@@ -26,7 +26,7 @@ export function MarketStrip({ initial }: { initial: Market }) {
                   <Change pct={p?.change24hPct} className="text-xs" />
                 </span>
                 <span className="tabular mt-3 block text-xl font-semibold whitespace-nowrap text-fg sm:text-3xl">
-                  {formatPerGram(p?.phpPerGram)}
+                  {formatPerGram(p?.aedPerGram)}
                   <span className="text-sm font-normal text-muted"> /g</span>
                 </span>
                 <span className="tabular mt-1 block text-xs text-muted">{formatUsd(p?.usdPerOz)} per troy oz</span>

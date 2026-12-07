@@ -242,7 +242,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           {[
             { href: "/marketplace/sell", icon: Store, title: "Post a listing", body: viewer.tier >= 4 ? "Photos, price and publish in five steps." : "For verified sellers." },
             { href: "/marketplace/wanted/new", icon: PackageSearch, title: "Post a wanted request", body: "Let sellers with a match come to you." },
-            { href: "/prices", icon: LineChart, title: "Check today's prices", body: "Live ₱ per gram for every karat." },
+            { href: "/prices", icon: LineChart, title: "Check today's prices", body: "Live AED per gram for every karat." },
           ].map((a) => (
             <Link key={a.href} href={a.href} className="group flex items-center gap-4 rounded-2xl border border-line p-4 transition-colors hover:border-champagne/45">
               <span className="grid size-10 shrink-0 place-items-center rounded-full border border-champagne/30 text-champagne">

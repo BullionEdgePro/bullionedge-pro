@@ -67,7 +67,7 @@ export async function createAlert(_prev: ActionState, formData: FormData): Promi
         metal: parsed.data.metal,
         karat: parsed.data.karat,
         direction: parsed.data.direction,
-        targetPhpPerGram: parsed.data.target,
+        targetAedPerGram: parsed.data.target,
         channels,
       },
     });

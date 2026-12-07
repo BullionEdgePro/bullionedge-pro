@@ -101,8 +101,8 @@ export function WantedForm({ defaults }: { defaults: { regionCode: string; provi
         <Field label="Max. weight (g)" error={e.maxGrams}>
           {(p) => <Input {...p} name="maxGrams" inputMode="decimal" className="tabular" />}
         </Field>
-        <Field label="Budget up to (₱)" error={e.budgetMaxPhp}>
-          {(p) => <Input {...p} name="budgetMaxPhp" inputMode="numeric" className="tabular" />}
+        <Field label="Budget up to (AED)" error={e.budgetMaxAed}>
+          {(p) => <Input {...p} name="budgetMaxAed" inputMode="numeric" className="tabular" />}
         </Field>
       </div>
       <Field label="Anything else sellers should know?" hint="Condition, certificate, meet-up or shipping. No phone numbers: sellers answer here." error={e.description}>

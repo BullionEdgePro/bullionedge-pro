@@ -6,7 +6,7 @@ import { TestModeNote } from "@/components/marketplace/test-mode-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { payments } from "@/lib/server/payments";
 import { gramsLabel, itemLabel, timeAgo } from "@/lib/server/marketplace/describe";
@@ -68,7 +68,7 @@ export default async function TradesPage() {
             </div>
             <p className="mt-1.5 truncate font-semibold text-fg">{t.listing?.title ?? t.buyRequest?.title ?? itemLabel(t)}</p>
             <p className="text-sm text-muted tabular">
-              {formatPeso(Number(t.amountPhp))} · {gramsLabel(Number(t.weightGrams))} · updated {timeAgo(t.updatedAt)}
+              {formatAed(Number(t.amountAed))} · {gramsLabel(Number(t.weightGrams))} · updated {timeAgo(t.updatedAt)}
             </p>
             {todo && <p className="mt-1.5 text-sm font-semibold text-champagne">Your turn: {todo}</p>}
           </div>

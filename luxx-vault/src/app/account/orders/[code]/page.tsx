@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { cityName, provinceName, regionShort } from "@/lib/locations";
 import { formatPhMobile } from "@/lib/phone";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { ORDER_STATUSES, PAYMENT_METHODS, buyerCanCancel, nextAmountDue, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { normaliseCode } from "@/lib/server/marketplace/codes";
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Order", robots: { index: false } };
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
-const dateTime = (d: Date) => d.toLocaleString("en-PH", { weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+const dateTime = (d: Date) => d.toLocaleString("en-AE", { weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dubai" });
 
 export default async function OrderPage({ params, searchParams }: Props) {
   const code = normaliseCode(decodeURIComponent((await params).code), "OR");
@@ -35,10 +35,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
   if (!order || order.buyerId !== viewer.userId) notFound();
   const settings = await getShopSettings();
 
-  const total = Number(order.totalPhp);
+  const total = Number(order.totalAed);
   const due = nextAmountDue(
-    { plan: order.plan, totalPhp: total, paidPhp: Number(order.paidPhp), downPaymentPhp: order.downPaymentPhp === null ? null : Number(order.downPaymentPhp) },
-    order.installments.map((i) => ({ seq: i.seq, amountPhp: Number(i.amountPhp) })),
+    { plan: order.plan, totalAed: total, paidAed: Number(order.paidAed), downPaymentAed: order.downPaymentAed === null ? null : Number(order.downPaymentAed) },
+    order.installments.map((i) => ({ seq: i.seq, amountAed: Number(i.amountAed) })),
   );
   const submitted = order.payments.some((p) => p.status === "submitted");
   const awaitingMoney = ["pending_payment", "layaway", "payment_review"].includes(order.status) && due > 0;
@@ -78,7 +78,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <div className="grid content-start gap-6">
           {/* ------------------------------------------- what to do now */}
           {order.status === "pending_payment" && order.paymentMethod === "in_store" && order.plan === "full" && (
-            <Panel icon={<Store className="size-5" aria-hidden />} title={`Pay ${formatPeso(due, true)} when you pick it up`}>
+            <Panel icon={<Store className="size-5" aria-hidden />} title={`Pay ${formatAed(due, true)} when you pick it up`}>
               <p>
                 At <strong className="text-fg">{order.branch}</strong>
                 {branch ? `, ${branch.address}` : ""}. Bring a valid ID and your order number <strong className="text-fg tabular">{order.code}</strong>.
@@ -95,13 +95,13 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <Panel icon={<Phone className="size-5" aria-hidden />} title="We'll call to confirm">
               <p>
                 Expect a call or text at <strong className="text-fg tabular">{formatPhMobile(order.contactPhone)}</strong> from Luxx4less. Once confirmed, we prepare your order and you pay{" "}
-                {formatPeso(total, true)} in cash when it reaches you.
+                {formatAed(total, true)} in cash when it reaches you.
               </p>
             </Panel>
           )}
 
           {awaitingMoney && order.paymentMethod === "in_store" && order.plan === "layaway" && (
-            <Panel icon={<Store className="size-5" aria-hidden />} title={`Next payment: ${formatPeso(due, true)}`}>
+            <Panel icon={<Store className="size-5" aria-hidden />} title={`Next payment: ${formatAed(due, true)}`}>
               <p>
                 Pay at <strong className="text-fg">{order.branch}</strong>
                 {canTransfer ? ", or by GCash or bank transfer using the details below" : ""}. Mention order <strong className="text-fg tabular">{order.code}</strong>.
@@ -114,9 +114,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <section aria-labelledby="pay-title" className="grid gap-4 rounded-2xl border border-champagne/40 bg-[linear-gradient(150deg,rgb(214_178_110/0.10),transparent_60%)] p-5 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h2 id="pay-title" className="text-xl">
-                  Send {formatPeso(due, true)}
+                  Send {formatAed(due, true)}
                 </h2>
-                {order.payBy && Number(order.paidPhp) === 0 && <p className="text-sm text-warning">by {dateTime(order.payBy)}</p>}
+                {order.payBy && Number(order.paidAed) === 0 && <p className="text-sm text-warning">by {dateTime(order.payBy)}</p>}
               </div>
               <div className="rounded-xl border border-line bg-velvet/60 p-4">
                 <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-champagne uppercase">
@@ -155,7 +155,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <Panel icon={<Truck className="size-5" aria-hidden />} title="On the way">
               <p>
                 {order.courier} · tracking <strong className="text-fg tabular">{order.trackingNumber}</strong>
-                {order.paymentMethod === "cod" && Number(order.paidPhp) < total ? `. Have ${formatPeso(total - Number(order.paidPhp), true)} in cash ready.` : "."}
+                {order.paymentMethod === "cod" && Number(order.paidAed) < total ? `. Have ${formatAed(total - Number(order.paidAed), true)} in cash ready.` : "."}
               </p>
             </Panel>
           )}
@@ -164,7 +164,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <LayawaySchedule order={order} />
           <PaymentHistory order={order} />
 
-          {buyerCanCancel({ status: order.status, paidPhp: Number(order.paidPhp) }, submitted) && (
+          {buyerCanCancel({ status: order.status, paidAed: Number(order.paidAed) }, submitted) && (
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-4 text-sm">
               <span className="text-muted">Changed your mind?</span>
               <InlineAction action={cancelMyOrder} fields={{ code: order.code }} variant="secondary" confirm="Cancel this order? The pieces go back on sale.">

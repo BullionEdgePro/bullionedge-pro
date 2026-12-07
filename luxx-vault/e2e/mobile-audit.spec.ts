@@ -40,8 +40,8 @@ async function phone(browser: Browser, who: string) {
     isMobile: true,
     hasTouch: true,
     colorScheme: "dark",
-    locale: "en-PH",
-    timezoneId: "Asia/Manila",
+    locale: "en-AE",
+    timezoneId: "Asia/Dubai",
     reducedMotion: "reduce",
     userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36",
   });

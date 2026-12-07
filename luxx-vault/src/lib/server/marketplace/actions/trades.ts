@@ -11,7 +11,7 @@ import { notify } from "@/lib/server/notify";
 import { payments } from "@/lib/server/payments";
 import { assertRateLimit } from "@/lib/server/rate-limit";
 import { assertTier } from "@/lib/server/viewer";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { systemMessage } from "../conversations";
 import { assertSeller, runAction, UserError, type ActionState } from "../context";
 import { AUTO_RELEASE_DAYS, COURIERS, DISPUTE_REASONS, notifyStaff, releaseTrade, reopenAfterTrade } from "../trades";
@@ -37,9 +37,9 @@ export async function payIntoHold(_prev: ActionState, form: FormData): Promise<A
     const { viewer, trade, role, href } = await loadTrade(form);
     if (role !== "buyer") throw new UserError("Only the buyer pays into the hold.");
     if (trade.status !== "awaiting_payment") throw new UserError("This trade isn't waiting for payment.");
-    await requireFaceForAction(purposeForAmount(Number(trade.amountPhp)));
+    await requireFaceForAction(purposeForAmount(Number(trade.amountAed)));
     const provider = payments();
-    const hold = await provider.createHold({ tradeId: trade.id, tradeCode: trade.code, amountPhp: Number(trade.amountPhp), buyerId: trade.buyerId, sellerId: trade.sellerId });
+    const hold = await provider.createHold({ tradeId: trade.id, tradeCode: trade.code, amountAed: Number(trade.amountAed), buyerId: trade.buyerId, sellerId: trade.sellerId });
     if (hold.status === "redirect") {
       // Real providers: store the reference and send the buyer to pay; the webhook marks the hold.
       await db.trade.update({ where: { id: trade.id }, data: { paymentRef: hold.ref, paymentProvider: provider.id } });
@@ -50,8 +50,8 @@ export async function payIntoHold(_prev: ActionState, form: FormData): Promise<A
       data: { status: "payment_held", paymentRef: hold.ref, paymentProvider: provider.id },
     });
     if (claimed.count !== 1) throw new UserError("This trade was just updated. Please refresh.");
-    await audit({ actorId: viewer.userId, action: "trade.payment_held", targetType: "trade", targetId: trade.id, meta: { code: trade.code, amountPhp: Number(trade.amountPhp), provider: provider.id, testMode: provider.testMode } });
-    if (trade.conversation) await systemMessage(trade.conversation.id, `${formatPeso(Number(trade.amountPhp))} is now in the protected hold. Seller: ship with tracking, or arrange a meet-up, on the trade page.`);
+    await audit({ actorId: viewer.userId, action: "trade.payment_held", targetType: "trade", targetId: trade.id, meta: { code: trade.code, amountAed: Number(trade.amountAed), provider: provider.id, testMode: provider.testMode } });
+    if (trade.conversation) await systemMessage(trade.conversation.id, `${formatAed(Number(trade.amountAed))} is now in the protected hold. Seller: ship with tracking, or arrange a meet-up, on the trade page.`);
     await notify(trade.sellerId, { kind: "trade_update", title: `Payment held · ${trade.code}`, body: "The buyer's payment is in the protected hold. Please ship or arrange the meet-up.", href, channels: ["email"] });
     refresh();
     return { ok: true, message: provider.testMode ? "Test payment held. No real money moved." : "Payment held." };

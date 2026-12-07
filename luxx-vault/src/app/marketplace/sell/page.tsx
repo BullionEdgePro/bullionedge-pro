@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { FormAlert } from "@/components/ui/field";
 import { FaceCheckPrompt } from "@/components/verification/face-check-prompt";
 import { requireFaceForPage } from "@/lib/server/face/gate";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { feeRateLabel } from "@/lib/fees";
 import { feeRulesOf, getMarketSettings, overdueFees } from "@/lib/server/fees";
 import { requireSeller } from "@/lib/server/marketplace/context";
@@ -39,7 +39,7 @@ export default async function SellPage() {
               <FaceCheckPrompt status={faceLock} />
             ) : fees.overdue ? (
               <FormAlert tone="info">
-                You have {formatPeso(fees.overduePhp, true)} in Luxx4less fees past their due date, so new listings are paused.{" "}
+                You have {formatAed(fees.overdueAed, true)} in Luxx4less fees past their due date, so new listings are paused.{" "}
                 <Link href="/account/fees" className="font-semibold underline underline-offset-4">
                   Pay your fees
                 </Link>{" "}
@@ -48,7 +48,7 @@ export default async function SellPage() {
             ) : atLimit ? (
               <FormAlert tone="info">
                 New sellers can have {props.limits.maxActive} listings up at a time until they complete {props.limits.tradesToGraduate} trades (up to{" "}
-                {formatPeso(props.limits.maxListingValuePhp)} each). Mark one sold or take one down in{" "}
+                {formatAed(props.limits.maxListingValueAed)} each). Mark one sold or take one down in{" "}
                 <Link href="/account/listings" className="underline underline-offset-4">
                   My listings
                 </Link>{" "}

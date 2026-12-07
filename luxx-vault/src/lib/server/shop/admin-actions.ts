@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasAnyRole, requiresTwoFactor } from "@/config/roles";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { balanceOf, money, staffSteps, type StaffStep } from "@/lib/shop";
 import { audit } from "@/lib/server/audit";
 import { assertAdmin } from "@/lib/server/b-admin";
@@ -48,7 +48,7 @@ export async function saveProduct(_prev: ActionState, form: FormData): Promise<A
       form: d.form ?? null,
       weightGrams: d.weightGrams,
       pricingMode: d.pricingMode,
-      pricePhp: d.pricePhp ?? null,
+      priceAed: d.priceAed ?? null,
       premiumPct: d.premiumPct ?? null,
       description: d.description,
       hasCertificate: d.hasCertificate,
@@ -100,10 +100,10 @@ const SettingsSchema = z.object({
   layawayEnabled: z.preprocess((v) => v === "on", z.boolean()),
   layawayDownPct: z.coerce.number().int().min(5, "Between 5% and 90%.").max(90, "Between 5% and 90%."),
   layawayMonths: z.coerce.number().int().min(1, "Between 1 and 12 months.").max(12, "Between 1 and 12 months."),
-  layawayMinPhp: z.coerce.number().min(0).max(10_000_000),
+  layawayMinAed: z.coerce.number().min(0).max(10_000_000),
   codEnabled: z.preprocess((v) => v === "on", z.boolean()),
-  codMaxPhp: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/[,₱\s]/g, ""))), z.number().min(0).nullable()),
-  deliveryFeePhp: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/[,₱\s]/g, ""))), z.number().min(0).max(100_000).nullable()),
+  codMaxAed: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().min(0).nullable()),
+  deliveryFeeAed: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().min(0).max(100_000).nullable()),
 });
 
 /**
@@ -158,25 +158,25 @@ export async function reviewPayment(_prev: ActionState, form: FormData): Promise
     const decision = z.enum(["confirmed", "rejected"]).parse(form.get("decision"));
     const note = str(form, "note");
     if (decision === "rejected" && note.length < 5) return { ok: false, fieldErrors: { note: "Say why, so the buyer can fix it (they see this)." } };
-    const payment = await db.shopPayment.findUnique({ where: { id }, include: { order: { select: { id: true, code: true, buyerId: true, totalPhp: true, paidPhp: true } } } });
+    const payment = await db.shopPayment.findUnique({ where: { id }, include: { order: { select: { id: true, code: true, buyerId: true, totalAed: true, paidAed: true } } } });
     if (!payment || payment.status !== "submitted") throw new UserError("This receipt was already checked.");
-    let amount = Number(payment.amountPhp);
-    if (decision === "confirmed" && str(form, "amountPhp")) {
-      amount = Number(str(form, "amountPhp").replace(/[,₱\s]/g, ""));
-      if (!(amount > 0)) return { ok: false, fieldErrors: { amountPhp: "Enter the amount that actually arrived." } };
+    let amount = Number(payment.amountAed);
+    if (decision === "confirmed" && str(form, "amountAed")) {
+      amount = Number(str(form, "amountAed").replace(/AED|[,\s]/gi, ""));
+      if (!(amount > 0)) return { ok: false, fieldErrors: { amountAed: "Enter the amount that actually arrived." } };
     }
     const claimed = await db.shopPayment.updateMany({
       where: { id, status: "submitted" },
-      data: { status: decision, amountPhp: money(amount), reviewedById: staffId, reviewedAt: new Date(), reviewNote: note || null },
+      data: { status: decision, amountAed: money(amount), reviewedById: staffId, reviewedAt: new Date(), reviewNote: note || null },
     });
     if (claimed.count !== 1) throw new UserError("This receipt was already checked.");
     await recomputeShopOrder(payment.order.id);
-    await audit({ actorId: staffId, action: `shop.payment.${decision}`, targetType: "shop_order", targetId: payment.order.id, meta: { code: payment.order.code, paymentId: id, amountPhp: money(amount), note } });
+    await audit({ actorId: staffId, action: `shop.payment.${decision}`, targetType: "shop_order", targetId: payment.order.id, meta: { code: payment.order.code, paymentId: id, amountAed: money(amount), note } });
     if (decision === "rejected") {
       await notify(payment.order.buyerId, {
         kind: "order_update",
         title: `Receipt not accepted · ${payment.order.code}`,
-        body: `We couldn't match your payment of ${formatPeso(Number(payment.amountPhp), true)}: ${note}`,
+        body: `We couldn't match your payment of ${formatAed(Number(payment.amountAed), true)}: ${note}`,
         href: `/account/orders/${payment.order.code}`,
         channels: ["email"],
       });
@@ -191,16 +191,16 @@ export async function recordPayment(_prev: ActionState, form: FormData): Promise
     const { staffId, order } = await loadOrder(form);
     if (order.status === "cancelled" || order.status === "completed") throw new UserError("This order is closed.");
     const method = z.enum(["in_store", "cod", "transfer"]).parse(form.get("method"));
-    const amount = Number(str(form, "amountPhp").replace(/[,₱\s]/g, ""));
-    const balance = balanceOf({ totalPhp: Number(order.totalPhp), paidPhp: Number(order.paidPhp) });
-    if (!(amount > 0)) return { ok: false, fieldErrors: { amountPhp: "Enter the amount received." } };
-    if (amount > balance + 0.004) return { ok: false, fieldErrors: { amountPhp: `Only ${formatPeso(balance, true)} is owed.` } };
+    const amount = Number(str(form, "amountAed").replace(/AED|[,\s]/gi, ""));
+    const balance = balanceOf({ totalAed: Number(order.totalAed), paidAed: Number(order.paidAed) });
+    if (!(amount > 0)) return { ok: false, fieldErrors: { amountAed: "Enter the amount received." } };
+    if (amount > balance + 0.004) return { ok: false, fieldErrors: { amountAed: `Only ${formatAed(balance, true)} is owed.` } };
     const note = str(form, "note").slice(0, 300);
     await db.shopPayment.create({
-      data: { orderId: order.id, method, amountPhp: money(amount), status: "confirmed", submittedById: staffId, reviewedById: staffId, reviewedAt: new Date(), reviewNote: note || null, reference: str(form, "reference").slice(0, 40) || null },
+      data: { orderId: order.id, method, amountAed: money(amount), status: "confirmed", submittedById: staffId, reviewedById: staffId, reviewedAt: new Date(), reviewNote: note || null, reference: str(form, "reference").slice(0, 40) || null },
     });
     const { to } = await recomputeShopOrder(order.id);
-    await audit({ actorId: staffId, action: "shop.payment.recorded", targetType: "shop_order", targetId: order.id, meta: { code: order.code, method, amountPhp: money(amount) } });
+    await audit({ actorId: staffId, action: "shop.payment.recorded", targetType: "shop_order", targetId: order.id, meta: { code: order.code, method, amountAed: money(amount) } });
     // At the counter: paid in full and handed over in one step.
     if (str(form, "handOver") === "on" && order.fulfilment === "pickup" && (to === "preparing" || to === "ready")) {
       const done = await db.shopOrder.updateMany({ where: { id: order.id, status: to }, data: { status: "completed", completedAt: new Date() } });
@@ -249,12 +249,12 @@ export async function advanceOrder(_prev: ActionState, form: FormData): Promise<
       body = `Sent with ${courier.data}, tracking ${tracking}.`;
     }
     if (step === "complete") {
-      const balance = balanceOf({ totalPhp: Number(order.totalPhp), paidPhp: Number(order.paidPhp) });
+      const balance = balanceOf({ totalAed: Number(order.totalAed), paidAed: Number(order.paidAed) });
       if (balance > 0) {
-        if (order.paymentMethod !== "cod") throw new UserError(`${formatPeso(balance, true)} is still owed. Record the payment first.`);
+        if (order.paymentMethod !== "cod") throw new UserError(`${formatAed(balance, true)} is still owed. Record the payment first.`);
         // Cash on delivery: handing it over is when the cash is collected.
         await db.shopPayment.create({
-          data: { orderId: order.id, method: "cod", amountPhp: balance, status: "confirmed", submittedById: staffId, reviewedById: staffId, reviewedAt: new Date(), reviewNote: "Cash collected on delivery" },
+          data: { orderId: order.id, method: "cod", amountAed: balance, status: "confirmed", submittedById: staffId, reviewedById: staffId, reviewedAt: new Date(), reviewNote: "Cash collected on delivery" },
         });
         await recomputeShopOrder(order.id);
       }
@@ -279,6 +279,6 @@ export async function staffCancelOrder(_prev: ActionState, form: FormData): Prom
     const reason = str(form, "reason");
     if (reason.length < 5) return { ok: false, fieldErrors: { reason: "Give the buyer a reason." } };
     if (!(await cancelShopOrder(order.id, reason.slice(0, 300), staffId))) throw new UserError("This order is already closed.");
-    redirect(`/admin/orders/${order.code}?done=${Number(order.paidPhp) > 0 ? "cancelled_refund" : "cancelled"}`);
+    redirect(`/admin/orders/${order.code}?done=${Number(order.paidAed) > 0 ? "cancelled_refund" : "cancelled"}`);
   });
 }

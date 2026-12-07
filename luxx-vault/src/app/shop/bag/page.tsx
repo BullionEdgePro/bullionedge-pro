@@ -7,7 +7,7 @@ import { BagLineControls } from "@/components/shop/bag-forms";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { gramsLabel, purityLabel } from "@/lib/server/marketplace/describe";
 import { getBag } from "@/lib/server/shop/bag";
 import { sweepUnpaidOrders } from "@/lib/server/shop/orders";
@@ -54,10 +54,10 @@ export default async function BagPage() {
                         <Link href={`/shop/${l.code}`} className="min-w-0 font-semibold text-fg hover:text-champagne">
                           <span className="line-clamp-2">{l.title}</span>
                         </Link>
-                        {l.unitPricePhp !== null && <p className="shrink-0 font-display text-xl text-gold tabular">{formatPeso(l.unitPricePhp * l.quantity)}</p>}
+                        {l.unitPriceAed !== null && <p className="shrink-0 font-display text-xl text-gold tabular">{formatAed(l.unitPriceAed * l.quantity)}</p>}
                       </div>
                       <p className="text-xs text-muted tabular">
-                        {[l.code, purityLabel(l), gramsLabel(l.weightGrams), l.quantity > 1 && l.unitPricePhp !== null ? `${formatPeso(l.unitPricePhp)} each` : ""].filter(Boolean).join(" · ")}
+                        {[l.code, purityLabel(l), gramsLabel(l.weightGrams), l.quantity > 1 && l.unitPriceAed !== null ? `${formatAed(l.unitPriceAed)} each` : ""].filter(Boolean).join(" · ")}
                         {l.live && (
                           <span className="ml-2 inline-flex items-center gap-1 text-champagne">
                             <Radio className="size-3" aria-hidden /> live price
@@ -78,7 +78,7 @@ export default async function BagPage() {
               <aside className="grid content-start gap-4 rounded-2xl border border-champagne/30 bg-[linear-gradient(160deg,rgb(214_178_110/0.08),transparent_60%)] p-5 lg:sticky lg:top-28">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-sm text-muted">Subtotal</p>
-                  <p className="font-display text-3xl text-gold-metal tabular">{formatPeso(bag.subtotalPhp)}</p>
+                  <p className="font-display text-3xl text-gold-metal tabular">{formatAed(bag.subtotalAed)}</p>
                 </div>
                 {bag.hasLivePrices && <p className="text-xs text-muted">Live-priced pieces follow today&rsquo;s gold price until you place the order. Then the price is locked.</p>}
                 {bag.pricesDelayed && <p className="text-xs text-warning">Gold prices are delayed right now.</p>}

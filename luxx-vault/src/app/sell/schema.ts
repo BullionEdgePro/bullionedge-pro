@@ -35,9 +35,9 @@ export function parseContact(raw: string): { kind: "mobile" | "email"; value: st
 
 const DAY_MS = 86_400_000;
 
-/** yyyy-mm-dd in Manila, so "today" matches the shop's calendar. */
+/** yyyy-mm-dd in Dubai, so "today" matches the shop's calendar. */
 export function manilaToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 export function sellQuoteSchema(now = new Date()) {

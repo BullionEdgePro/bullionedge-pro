@@ -6,7 +6,7 @@ import { UNITS, type Unit } from "@/lib/market";
 import { convertAll, parseAmount } from "@/lib/prices-format";
 
 const fmt = (n: number) =>
-  new Intl.NumberFormat("en-PH", { maximumSignificantDigits: 7, maximumFractionDigits: n < 1 ? 6 : 4 }).format(n);
+  new Intl.NumberFormat("en-AE", { maximumSignificantDigits: 7, maximumFractionDigits: n < 1 ? 6 : 4 }).format(n);
 
 /** Troy ounce ↔ gram ↔ kilogram ↔ tola ↔ tael (PARITY P4). */
 export function UnitConverter() {

@@ -27,10 +27,10 @@ export default async function ShopSettingsPage() {
           layawayEnabled: s.layawayEnabled,
           layawayDownPct: String(s.layawayDownPct),
           layawayMonths: String(s.layawayMonths),
-          layawayMinPhp: n(s.layawayMinPhp),
+          layawayMinAed: n(s.layawayMinAed),
           codEnabled: s.codEnabled,
-          codMaxPhp: n(s.codMaxPhp),
-          deliveryFeePhp: n(s.deliveryFeePhp),
+          codMaxAed: n(s.codMaxAed),
+          deliveryFeeAed: n(s.deliveryFeeAed),
         }}
       />
     </div>

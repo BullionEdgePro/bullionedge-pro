@@ -29,9 +29,9 @@ export function ShareButtons({ path, className }: { path: string; className?: st
       </button>
       <a
         className={btn}
-        href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(path)}`}
+        href={`https://www.facebook.com/sharer/sharer.aed?u=${encodeURIComponent(path)}`}
         onClick={(e) => {
-          e.currentTarget.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(absolute())}`;
+          e.currentTarget.href = `https://www.facebook.com/sharer/sharer.aed?u=${encodeURIComponent(absolute())}`;
         }}
         target="_blank"
         rel="noopener noreferrer"

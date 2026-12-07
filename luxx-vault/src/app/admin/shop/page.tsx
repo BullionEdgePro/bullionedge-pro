@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/field";
 import { ADMIN_ROLES } from "@/config/roles";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { getSpot } from "@/lib/server/marketplace/context";
@@ -113,7 +113,7 @@ export default async function AdminShopPage({ searchParams }: { searchParams: Pr
                   </div>
                   <p className="truncate font-semibold">{p.title}</p>
                   <p className="text-sm text-muted tabular">
-                    {[purityLabel(p), gramsLabel(Number(p.weightGrams)), v.pricePhp !== null ? formatPeso(v.pricePhp) : "no live price", `${p.stock} in stock`, p._count.orderItems ? `${p._count.orderItems} ordered` : ""].filter(Boolean).join(" · ")}
+                    {[purityLabel(p), gramsLabel(Number(p.weightGrams)), v.priceAed !== null ? formatAed(v.priceAed) : "no live price", `${p.stock} in stock`, p._count.orderItems ? `${p._count.orderItems} ordered` : ""].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1 sm:justify-end">

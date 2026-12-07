@@ -5,7 +5,7 @@ import { Spotlight } from "@/components/product/spotlight";
 import { ProductBadge } from "@/components/ui/badge";
 import { GOLD_TYPES, labelOf } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { gramsLabel, purityLabel } from "@/lib/server/marketplace/describe";
 import type { ProductCard as Card } from "@/lib/server/shop/products";
 
@@ -55,8 +55,8 @@ export function ProductCard({ card, priority = false, className }: { card: Card;
           <p className="text-xs text-muted tabular">{facts.join(" · ")}</p>
           <h3 className="line-clamp-2 font-display text-lg leading-snug text-fg">{card.title}</h3>
           <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-            {v.pricePhp !== null ? (
-              <p className="font-display text-2xl leading-none text-gold tabular">{formatPeso(v.pricePhp)}</p>
+            {v.priceAed !== null ? (
+              <p className="font-display text-2xl leading-none text-gold tabular">{formatAed(v.priceAed)}</p>
             ) : (
               <p className="text-sm text-muted">Price returns with live prices</p>
             )}

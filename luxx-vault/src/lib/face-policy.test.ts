@@ -36,7 +36,7 @@ describe("consecutiveFailures", () => {
 
 describe("purposeForAmount", () => {
   it("treats the threshold and above as high value", () => {
-    expect(purposeForAmount(FACE_POLICY.highValuePhp - 1)).toBe("session");
-    expect(purposeForAmount(FACE_POLICY.highValuePhp)).toBe("high_value");
+    expect(purposeForAmount(FACE_POLICY.highValueAed - 1)).toBe("session");
+    expect(purposeForAmount(FACE_POLICY.highValueAed)).toBe("high_value");
   });
 });

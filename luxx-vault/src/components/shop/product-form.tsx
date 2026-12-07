@@ -7,7 +7,7 @@ import { PhotoUploader, type UploadedPhoto } from "@/components/marketplace/phot
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { CATEGORIES, FORMS, GOLD_KARATS, GOLD_TYPES, OTHER_FINENESS } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { premiumLabel, valueItem, type SpotTable } from "@/lib/server/marketplace/valuation";
 import { saveProduct } from "@/lib/server/shop/admin-actions";
 
@@ -23,7 +23,7 @@ export type ProductDefaults = {
   form: string;
   weightGrams: string;
   pricingMode: "fixed" | "spot_premium";
-  pricePhp: string;
+  priceAed: string;
   premiumPct: string;
   description: string;
   hasCertificate: boolean;
@@ -34,7 +34,7 @@ export type ProductDefaults = {
   status: "draft" | "active" | "archived";
 };
 
-const num = (s: string) => Number(s.replace(/[,₱\s]/g, ""));
+const num = (s: string) => Number(s.replace(/AED|[,\s]/gi, ""));
 
 /**
  * Add or edit an Official Shop piece (admins). One page: photos, what it is,
@@ -50,7 +50,7 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
   const [fineness, setFineness] = useState(defaults.finenessPermille);
   const [grams, setGrams] = useState(defaults.weightGrams);
   const [mode, setMode] = useState(defaults.pricingMode);
-  const [price, setPrice] = useState(defaults.pricePhp);
+  const [price, setPrice] = useState(defaults.priceAed);
   const [premium, setPremium] = useState(defaults.premiumPct);
 
   const permille = metal === "gold" ? GOLD_KARATS.find((k) => String(k.karat) === karat)?.permille : Number(fineness) || undefined;
@@ -63,7 +63,7 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
           finenessPermille: permille ?? null,
           weightGrams: num(grams) || 0,
           pricingMode: mode,
-          pricePhp: mode === "fixed" ? num(price) || null : null,
+          priceAed: mode === "fixed" ? num(price) || null : null,
           premiumPct: mode === "spot_premium" && premium !== "" ? num(premium) : null,
         },
         spot,
@@ -206,8 +206,8 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
             </div>
             {fieldErrors.pricingMode && <p className="text-sm text-danger" role="alert">{fieldErrors.pricingMode}</p>}
             {mode === "fixed" ? (
-              <Field label="Price (₱)" error={fieldErrors.pricePhp}>
-                {(p) => <Input {...p} name="pricePhp" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="tabular" placeholder="45000" />}
+              <Field label="Price (AED)" error={fieldErrors.priceAed}>
+                {(p) => <Input {...p} name="priceAed" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="tabular" placeholder="45000" />}
               </Field>
             ) : (
               <Field label="Premium over melt (%)" hint="e.g. 18 for melt value + 18% workmanship. Re-priced live; locked when someone orders." error={fieldErrors.premiumPct}>
@@ -215,10 +215,10 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
               </Field>
             )}
             <p className="text-sm text-muted tabular">
-              {v.pricePhp !== null ? (
+              {v.priceAed !== null ? (
                 <>
-                  Shoppers see <strong className="text-gold">{formatPeso(v.pricePhp)}</strong> today
-                  {v.meltPhp !== null && ` · melt ${formatPeso(v.meltPhp)}`}
+                  Shoppers see <strong className="text-gold">{formatAed(v.priceAed)}</strong> today
+                  {v.meltAed !== null && ` · melt ${formatAed(v.meltAed)}`}
                   {v.premiumPct !== null && ` · ${premiumLabel(v.premiumPct)}`}
                 </>
               ) : (

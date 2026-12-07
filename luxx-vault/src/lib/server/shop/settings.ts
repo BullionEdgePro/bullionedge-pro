@@ -20,9 +20,9 @@ export function rulesOf(s: ShopSettingsRow): ShopRules {
     layawayEnabled: s.layawayEnabled,
     layawayDownPct: s.layawayDownPct,
     layawayMonths: s.layawayMonths,
-    layawayMinPhp: Number(s.layawayMinPhp),
+    layawayMinAed: Number(s.layawayMinAed),
     codEnabled: s.codEnabled,
-    codMaxPhp: s.codMaxPhp === null ? null : Number(s.codMaxPhp),
+    codMaxAed: s.codMaxAed === null ? null : Number(s.codMaxAed),
   };
 }
 

@@ -15,7 +15,6 @@
     "images": "tsx scripts/process-images.ts",
     "audit:reference": "tsx scripts/audit-reference.ts",
     "screenshots": "tsx scripts/screenshot-pages.ts",
-    "brand:peso": "tsx scripts/build-peso-font.ts",
     "brand:logo": "tsx scripts/build-logo.ts",
     "test:e2e": "playwright test",
     "postinstall": "prisma generate",

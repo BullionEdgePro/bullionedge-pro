@@ -8,8 +8,8 @@ import { GRAMS_PER_TROY_OUNCE } from "./pricing";
 export type MetalPrice = {
   metal: Metal;
   usdPerOz: number;
-  /** Pure metal, ₱ per gram. */
-  phpPerGram: number;
+  /** Pure metal, AED per gram. */
+  aedPerGram: number;
   /** ISO time the source set this price. */
   observedAt: string;
   source: string;
@@ -19,7 +19,7 @@ export type MetalPrice = {
 
 export type Market = {
   metals: Record<Metal, MetalPrice | null>;
-  usdPhp: number | null;
+  usdAed: number | null;
   fxSource: string | null;
   /** When the server last asked the sources. */
   checkedAt: string;
@@ -59,9 +59,9 @@ export function purityFromKarat(karat: number): number {
 }
 
 /** Value of the metal content alone: what it is worth melted, before any dealer spread. */
-export function meltValuePhp(pureMetalPhpPerGram: number, grams: number, purity: number): number {
-  if (!(pureMetalPhpPerGram > 0) || !(grams > 0) || !(purity > 0)) return 0;
-  return pureMetalPhpPerGram * grams * purity;
+export function meltValueAed(pureMetalAedPerGram: number, grams: number, purity: number): number {
+  if (!(pureMetalAedPerGram > 0) || !(grams > 0) || !(purity > 0)) return 0;
+  return pureMetalAedPerGram * grams * purity;
 }
 
 /**
@@ -91,7 +91,7 @@ export function toGrams(amount: number, unit: Unit): number {
 }
 
 /** How a price compares with melt value, e.g. +8.2 (% above melt). */
-export function premiumOverMeltPct(pricePhp: number, meltPhp: number): number | null {
-  if (!(meltPhp > 0) || !(pricePhp > 0)) return null;
-  return ((pricePhp - meltPhp) / meltPhp) * 100;
+export function premiumOverMeltPct(priceAed: number, meltAed: number): number | null {
+  if (!(meltAed > 0) || !(priceAed > 0)) return null;
+  return ((priceAed - meltAed) / meltAed) * 100;
 }

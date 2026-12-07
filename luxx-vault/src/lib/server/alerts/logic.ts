@@ -10,6 +10,7 @@
  */
 import { purityFromKarat } from "@/lib/market";
 import { GOLD_KARATS, METAL_VALUES, type Metal } from "@/config/catalog";
+import { formatAed } from "@/lib/money";
 
 export const ALERT_COOLDOWN_MS = 12 * 3600_000;
 export const MAX_ALERTS_PER_USER = 20;
@@ -29,9 +30,9 @@ export function alertPurity(metal: Metal | string, karat: number | null): number
   return 1;
 }
 
-/** ₱ per gram at the alert's purity, from the pure-metal ₱ per gram. */
-export function priceAtPurity(purePhpPerGram: number, metal: Metal | string, karat: number | null): number {
-  return purePhpPerGram * alertPurity(metal, karat);
+/** AED per gram at the alert's purity, from the pure-metal AED per gram. */
+export function priceAtPurity(pureAedPerGram: number, metal: Metal | string, karat: number | null): number {
+  return pureAedPerGram * alertPurity(metal, karat);
 }
 
 /** True when `price` satisfies the alert (at or past the target). */
@@ -73,10 +74,10 @@ export function evaluateAlert(alert: AlertState, previous: PricePoint | null, cu
   return { fire: true };
 }
 
-/** Signed distance from the current price to the target, as ₱ and % of the current price. */
-export function distanceToTarget(current: number, target: number): { php: number; pct: number } {
-  const php = target - current;
-  return { php, pct: current > 0 ? (php / current) * 100 : 0 };
+/** Signed distance from the current price to the target, as AED and % of the current price. */
+export function distanceToTarget(current: number, target: number): { aed: number; pct: number } {
+  const aed = target - current;
+  return { aed, pct: current > 0 ? (aed / current) * 100 : 0 };
 }
 
 const METAL_NAMES: Record<string, string> = { gold: "Gold", silver: "Silver", platinum: "Platinum", palladium: "Palladium" };
@@ -88,16 +89,15 @@ export function alertLabel(metal: string, karat: number | null): string {
   return `Pure ${name.toLowerCase()}`;
 }
 
-const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** The message every channel carries when an alert fires. Plain text: it goes to Viber and Messenger as-is. */
 export function alertMessage(input: { metal: string; karat: number | null; direction: AlertDirection; target: number; price: number }) {
   const label = alertLabel(input.metal, input.karat);
   const verb = input.direction === "above" ? "rose above" : "fell below";
   return {
-    title: `${label} ${verb} ${peso.format(input.target)}/g`,
+    title: `${label} ${verb} ${formatAed(input.target, true)}/g`,
     body: [
-      `${label} is now ${peso.format(input.price)} per gram, past your target of ${peso.format(input.target)}.`,
+      `${label} is now ${formatAed(input.price, true)} per gram, past your target of ${formatAed(input.target, true)}.`,
       "Spot-based melt price at this purity, before any dealer spread. Prices move; check the live board before you buy or sell.",
     ].join("\n"),
   };

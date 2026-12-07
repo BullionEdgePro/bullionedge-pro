@@ -4,49 +4,49 @@
  */
 import { BELOW_MELT_WARNING, GOLD_KARATS, OTHER_FINENESS, type Metal } from "@/config/catalog";
 import { UNITS, type Market, type Unit } from "./market";
-import { formatPeso } from "./pricing";
+import { formatAed } from "@/lib/money";
 
 export const DASH = "—";
 
-/** Manila time, fixed, so the server render and the browser agree (no hydration drift). */
-const manilaTime = new Intl.DateTimeFormat("en-PH", {
-  timeZone: "Asia/Manila",
+/** Dubai time, fixed, so the server render and the browser agree (no hydration drift). */
+const dubaiTime = new Intl.DateTimeFormat("en-AE", {
+  timeZone: "Asia/Dubai",
   hour: "numeric",
   minute: "2-digit",
 });
-const manilaDateTime = new Intl.DateTimeFormat("en-PH", {
-  timeZone: "Asia/Manila",
+const dubaiDateTime = new Intl.DateTimeFormat("en-AE", {
+  timeZone: "Asia/Dubai",
   day: "numeric",
   month: "short",
   hour: "numeric",
   minute: "2-digit",
 });
-const manilaDate = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", day: "numeric", month: "short", year: "numeric" });
-const shortDate = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", day: "numeric", month: "short" });
-const monthYear = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", year: "numeric" });
+const dubaiDate = new Intl.DateTimeFormat("en-AE", { timeZone: "Asia/Dubai", day: "numeric", month: "short", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat("en-AE", { timeZone: "Asia/Dubai", day: "numeric", month: "short" });
+const monthYear = new Intl.DateTimeFormat("en-AE", { timeZone: "Asia/Dubai", month: "short", year: "numeric" });
 
-export function formatManilaTime(iso: string): string {
-  return manilaTime.format(new Date(iso));
+export function formatDubaiTime(iso: string): string {
+  return dubaiTime.format(new Date(iso));
 }
-export function formatManilaDateTime(iso: string): string {
-  return manilaDateTime.format(new Date(iso));
+export function formatDubaiDateTime(iso: string): string {
+  return dubaiDateTime.format(new Date(iso));
 }
-export function formatManilaDate(isoOrDay: string): string {
-  return manilaDate.format(new Date(isoOrDay));
+export function formatDubaiDate(isoOrDay: string): string {
+  return dubaiDate.format(new Date(isoOrDay));
 }
 
 /** Axis/tooltip label for a chart point: time for intraday, day for weeks, month for years. */
 export function formatPointTime(t: string, spanDays: number): string {
   const d = new Date(t);
-  if (spanDays <= 1.5) return manilaTime.format(d);
+  if (spanDays <= 1.5) return dubaiTime.format(d);
   if (spanDays <= 200) return shortDate.format(d);
   return monthYear.format(d);
 }
 
-/** ₱ per gram: centavos below ₱1,000 (silver), whole pesos above (gold, platinum). */
-export function formatPerGram(php: number | null | undefined): string {
-  if (php == null || !Number.isFinite(php) || php <= 0) return DASH;
-  return formatPeso(php, php < 1000);
+/** AED per gram: fils below AED 1,000 (silver), whole dirhams above (gold, platinum). */
+export function formatPerGram(aed: number | null | undefined): string {
+  if (aed == null || !Number.isFinite(aed) || aed <= 0) return DASH;
+  return formatAed(aed, aed < 1000);
 }
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 2 });
@@ -63,12 +63,12 @@ export function formatPct(pct: number | null | undefined, digits = 2): string {
   return `${rounded > 0 ? "+" : "−"}${Math.abs(rounded).toFixed(digits)}%`;
 }
 
-/** Signed peso change, e.g. "+₱12.40"; "—" when unknown. */
-export function formatPesoChange(php: number | null | undefined): string {
-  if (php == null || !Number.isFinite(php)) return DASH;
-  const cents = Math.abs(php) < 1000;
-  if (Math.abs(php) < 0.005) return formatPeso(0, true);
-  return `${php > 0 ? "+" : "−"}${formatPeso(Math.abs(php), cents)}`;
+/** Signed AED change, e.g. "+AED 12.40"; "—" when unknown. */
+export function formatAedChange(aed: number | null | undefined): string {
+  if (aed == null || !Number.isFinite(aed)) return DASH;
+  const cents = Math.abs(aed) < 1000;
+  if (Math.abs(aed) < 0.005) return formatAed(0, true);
+  return `${aed > 0 ? "+" : "−"}${formatAed(Math.abs(aed), cents)}`;
 }
 
 export type Direction = "up" | "down" | "flat";
@@ -80,9 +80,9 @@ export function direction(value: number | null | undefined): Direction | null {
 
 /* ------------------------------------------------------------------ tables */
 
-export type KaratRow = { karat: number; permille: number; purityPct: number; partsPer24: number; phpPerGram: number | null };
+export type KaratRow = { karat: number; permille: number; purityPct: number; partsPer24: number; aedPerGram: number | null };
 
-/** Gold 24K → 6K at today's price. `pure` is ₱/g of pure gold; null when there's no price. */
+/** Gold 24K → 6K at today's price. `pure` is AED/g of pure gold; null when there's no price. */
 export function karatRows(pure: number | null): KaratRow[] {
   return GOLD_KARATS.map(({ karat, permille }) => ({
     karat,
@@ -90,17 +90,17 @@ export function karatRows(pure: number | null): KaratRow[] {
     purityPct: permille / 10,
     // Parts of pure gold in 24, from the fineness actually used (24K at .999 is 23.98 parts).
     partsPer24: Number(((permille / 1000) * 24).toFixed(2)),
-    phpPerGram: pure && pure > 0 ? (pure * permille) / 1000 : null,
+    aedPerGram: pure && pure > 0 ? (pure * permille) / 1000 : null,
   }));
 }
 
-export type FinenessRow = { permille: number; purityPct: number; phpPerGram: number | null };
+export type FinenessRow = { permille: number; purityPct: number; aedPerGram: number | null };
 
 export function finenessRows(metal: Exclude<Metal, "gold">, pure: number | null): FinenessRow[] {
   return OTHER_FINENESS[metal].map((permille) => ({
     permille,
     purityPct: permille / 10,
-    phpPerGram: pure && pure > 0 ? (pure * permille) / 1000 : null,
+    aedPerGram: pure && pure > 0 ? (pure * permille) / 1000 : null,
   }));
 }
 
@@ -127,7 +127,7 @@ export function convertAll(amount: number, from: Unit): Record<Unit, number> {
 
 /** Parse a user-typed number: accepts "1,234.5", rejects blanks, negatives and junk. */
 export function parseAmount(raw: string): number | null {
-  const cleaned = raw.replace(/[,\s₱]/g, "");
+  const cleaned = raw.replace(/AED|[,\s]/gi, "");
   if (!/^\d*\.?\d+$/.test(cleaned)) return null;
   const n = Number(cleaned);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -147,9 +147,9 @@ export type OfferVerdict = "suspicious" | "below-melt" | "near-melt" | "typical"
  * - near-melt / typical: at or above melt (workmanship and margin push jewellery above melt)
  * - well-above: more than WELL_ABOVE_MELT × melt
  */
-export function offerVerdict(pricePhp: number, meltPhp: number): { verdict: OfferVerdict; ratio: number; premiumPct: number } | null {
-  if (!(pricePhp > 0) || !(meltPhp > 0)) return null;
-  const ratio = pricePhp / meltPhp;
+export function offerVerdict(priceAed: number, meltAed: number): { verdict: OfferVerdict; ratio: number; premiumPct: number } | null {
+  if (!(priceAed > 0) || !(meltAed > 0)) return null;
+  const ratio = priceAed / meltAed;
   const premiumPct = (ratio - 1) * 100;
   let verdict: OfferVerdict;
   if (ratio < BELOW_MELT_WARNING) verdict = "suspicious";
@@ -168,9 +168,9 @@ export function findPublicSpread(spreads: readonly PublicSpread[], metal: string
   return spreads.find((s) => s.metal === metal && s.purity === purity && s.productType === productType);
 }
 
-/** Round a peso estimate down to the nearest ₱10 so it never reads as more exact than it is. */
-export function roundEstimate(php: number): number {
-  return Math.floor(php / 10) * 10;
+/** Round an AED estimate down to the nearest AED 10 so it never reads as more exact than it is. */
+export function roundEstimate(aed: number): number {
+  return Math.floor(aed / 10) * 10;
 }
 
 /* ------------------------------------------------------------------ chart */
@@ -254,7 +254,7 @@ export type MarketStatus = { tone: "live" | "closed" | "delayed" | "none"; text:
 /** One line describing how fresh the prices are. Never presents an old number as live (brief §10). */
 export function marketStatus(market: Market | null, stale = false): MarketStatus {
   if (!market || !Object.values(market.metals).some(Boolean)) return { tone: "none", text: "Prices unavailable right now" };
-  if (market.delayed || stale) return { tone: "delayed", text: `Prices delayed · last update ${formatManilaDateTime(market.checkedAt)}` };
-  if (market.marketClosed) return { tone: "closed", text: `Markets closed · last close, checked ${formatManilaDateTime(market.checkedAt)}` };
-  return { tone: "live", text: `Live · updated ${formatManilaTime(market.checkedAt)} Manila time` };
+  if (market.delayed || stale) return { tone: "delayed", text: `Prices delayed · last update ${formatDubaiDateTime(market.checkedAt)}` };
+  if (market.marketClosed) return { tone: "closed", text: `Markets closed · last close, checked ${formatDubaiDateTime(market.checkedAt)}` };
+  return { tone: "live", text: `Live · updated ${formatDubaiTime(market.checkedAt)} Dubai time` };
 }

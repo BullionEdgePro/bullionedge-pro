@@ -18,7 +18,7 @@ export type BagLine = {
   quantity: number;
   stock: number;
   /** Today's price for one piece, or null when a spot-pegged price can't be worked out. */
-  unitPricePhp: number | null;
+  unitPriceAed: number | null;
   live: boolean;
   layawayAllowed: boolean;
   /** Why this line can't be ordered as it stands, or null. */
@@ -27,7 +27,7 @@ export type BagLine = {
 
 export type Bag = {
   lines: BagLine[];
-  subtotalPhp: number;
+  subtotalAed: number;
   /** Every line can be ordered as it stands. */
   ready: boolean;
   allLayawayAllowed: boolean;
@@ -54,7 +54,7 @@ export async function getBag(userId: string): Promise<Bag> {
           ? "Sold out"
           : quantity > p.stock
             ? `Only ${p.stock} left: lower the quantity`
-            : v.pricePhp === null
+            : v.priceAed === null
               ? "Its price returns when live gold prices are back"
               : null;
     return {
@@ -69,16 +69,16 @@ export async function getBag(userId: string): Promise<Bag> {
       weightGrams: Number(p.weightGrams),
       quantity,
       stock: p.stock,
-      unitPricePhp: v.pricePhp,
+      unitPriceAed: v.priceAed,
       live: v.live,
       layawayAllowed: p.layawayAllowed,
       problem,
     };
   });
-  const subtotalPhp = money(lines.reduce((s, l) => s + (l.problem ? 0 : (l.unitPricePhp ?? 0) * l.quantity), 0));
+  const subtotalAed = money(lines.reduce((s, l) => s + (l.problem ? 0 : (l.unitPriceAed ?? 0) * l.quantity), 0));
   return {
     lines,
-    subtotalPhp,
+    subtotalAed,
     ready: lines.length > 0 && lines.every((l) => !l.problem),
     allLayawayAllowed: lines.every((l) => l.layawayAllowed),
     pricesDelayed: delayed,

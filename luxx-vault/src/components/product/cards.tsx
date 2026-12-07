@@ -1,6 +1,6 @@
 import { Heart, MapPin } from "lucide-react";
 import { ProductBadge, TierBadge } from "@/components/ui/badge";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { cn } from "@/lib/cn";
 import { PlaceholderPhoto } from "./placeholder-photo";
 import { Spotlight } from "./spotlight";
@@ -42,9 +42,9 @@ export function EditorialProductCard({
             <dt className="text-muted">Weight</dt>
             <dd className="tabular text-right">{grams.toFixed(2)} g</dd>
             <dt className="text-muted">Per gram today</dt>
-            <dd className="tabular text-right">{formatPeso(pricePerGram)}</dd>
+            <dd className="tabular text-right">{formatAed(pricePerGram)}</dd>
           </dl>
-          <p className="tabular border-t border-line pt-4 font-display text-3xl text-gold">{formatPeso(grams * pricePerGram)}</p>
+          <p className="tabular border-t border-line pt-4 font-display text-3xl text-gold">{formatAed(grams * pricePerGram)}</p>
         </div>
       </article>
     </Spotlight>
@@ -89,7 +89,7 @@ export function CompactListingCard({
             {karat}K · <span className="tabular">{grams.toFixed(1)} g</span>
           </p>
           <p className="tabular mt-1 font-semibold">
-            {formatPeso(price)}{" "}
+            {formatAed(price)}{" "}
             <span className={cn("text-xs font-medium", below ? "text-danger" : "text-muted")}>
               {premiumPct >= 0 ? "+" : "−"}
               {Math.abs(premiumPct).toFixed(1)}% vs melt

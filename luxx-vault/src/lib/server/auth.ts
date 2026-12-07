@@ -76,7 +76,7 @@ export const auth = betterAuth({
     onPasswordReset: async ({ user }) => {
       await audit({ actorId: user.id, action: "auth.password_reset" });
       await sendSecurityAlert(user.email, user.name, "Your Luxx4less password was changed", [
-        `Changed on ${new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" })} (Philippine time).`,
+        `Changed on ${new Date().toLocaleString("en-AE", { timeZone: "Asia/Dubai" })} (Dubai time).`,
         "You've been signed out on all other devices.",
       ]);
     },
@@ -148,7 +148,7 @@ export const auth = betterAuth({
       if (!event) return;
       await audit({ actorId: session.user.id, action: event.action, ipAddress: session.session.ipAddress ?? null });
       await sendSecurityAlert(session.user.email, session.user.name, event.title, [
-        `When: ${new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" })} (Philippine time)`,
+        `When: ${new Date().toLocaleString("en-AE", { timeZone: "Asia/Dubai" })} (Dubai time)`,
         `Device: ${describeDevice(session.session.userAgent)}`,
       ]);
     }),
@@ -190,7 +190,7 @@ export const auth = betterAuth({
             if (user) {
               await sendSecurityAlert(user.email, user.name, "New sign-in to your Luxx4less account", [
                 `Device: ${describeDevice(session.userAgent)}`,
-                `When: ${new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" })} (Philippine time)`,
+                `When: ${new Date().toLocaleString("en-AE", { timeZone: "Asia/Dubai" })} (Dubai time)`,
                 ...(session.ipAddress ? [`Network address: ${session.ipAddress}`] : []),
               ]);
             }

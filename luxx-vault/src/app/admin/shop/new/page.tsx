@@ -32,7 +32,7 @@ export default async function NewProductPage() {
           form: "",
           weightGrams: "",
           pricingMode: "fixed",
-          pricePhp: "",
+          priceAed: "",
           premiumPct: "",
           description: "",
           hasCertificate: false,

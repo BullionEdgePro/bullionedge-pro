@@ -15,7 +15,7 @@ const pctInput =
 
 /**
  * The owner's "we buy / we sell" rates as a percent of melt value, per metal
- * purity and per product type, with a live ₱/g preview at today's price.
+ * purity and per product type, with a live AED/g preview at today's price.
  * Empty rows mean "no public price": the site then says offers are made in store.
  */
 export function SpreadsEditor({ initial, pure }: { initial: Record<string, string>; pure: Record<Metal, number | null> }) {
@@ -52,7 +52,7 @@ export function SpreadsEditor({ initial, pure }: { initial: Record<string, strin
               <legend className="px-2 font-display text-sm tracking-[0.14em] text-champagne uppercase">{m.label}</legend>
               <div className="hidden grid-cols-[5rem_7rem_1fr_1fr_minmax(0,1.4fr)] gap-3 px-1 pb-2 text-xs text-muted md:grid">
                 <span>Purity</span>
-                <span className="text-right">Melt ₱/g</span>
+                <span className="text-right">Melt AED/g</span>
                 <span className="text-right">We buy, % of melt</span>
                 <span className="text-right">We sell, % of melt</span>
                 <span>Preview at today&rsquo;s price</span>

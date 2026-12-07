@@ -17,8 +17,8 @@ export function ReceiptForm({ code, amountDue }: { code: string; amountDue: numb
             <Field label="Reference number" error={fieldErrors.reference}>
               {(p) => <Input {...p} name="reference" autoComplete="off" placeholder="e.g. 1012 345 678901" />}
             </Field>
-            <Field label="Amount sent (₱)" error={fieldErrors.amountPhp}>
-              {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={amountDue > 0 ? String(amountDue) : ""} className="tabular" />}
+            <Field label="Amount sent (AED)" error={fieldErrors.amountAed}>
+              {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={amountDue > 0 ? String(amountDue) : ""} className="tabular" />}
             </Field>
           </div>
           <SubmitButton className="sm:w-fit" pendingLabel="Sending…">

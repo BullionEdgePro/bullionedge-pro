@@ -112,7 +112,7 @@ export const LISTING_LIFETIME_DAYS = 30;
 export const REQUEST_LIFETIME_DAYS = 30;
 
 /** Brand-new sellers are capped until they complete trades (brief §9, cooling-off). */
-export const NEW_SELLER_LIMITS = { maxActiveListings: 5, maxListingValuePhp: 150_000, tradesToGraduate: 3 } as const;
+export const NEW_SELLER_LIMITS = { maxActiveListings: 5, maxListingValueAed: 10_000, tradesToGraduate: 3 } as const;
 
 /** A listing priced this far below melt value gets a "verify before buying" warning. */
 export const BELOW_MELT_WARNING = 0.9;

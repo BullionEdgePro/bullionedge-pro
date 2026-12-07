@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Prisma } from "@/generated/prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { ORDER_STATUSES, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { timeAgo } from "@/lib/server/marketplace/describe";
@@ -87,8 +87,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
-                    <p className="font-display text-xl text-gold tabular">{formatPeso(Number(o.totalPhp))}</p>
-                    {Number(o.paidPhp) > 0 && Number(o.paidPhp) < Number(o.totalPhp) && <p className="text-xs text-muted tabular">{formatPeso(Number(o.paidPhp))} paid</p>}
+                    <p className="font-display text-xl text-gold tabular">{formatAed(Number(o.totalAed))}</p>
+                    {Number(o.paidAed) > 0 && Number(o.paidAed) < Number(o.totalAed) && <p className="text-xs text-muted tabular">{formatAed(Number(o.paidAed))} paid</p>}
                   </div>
                 </Link>
               </li>

@@ -178,11 +178,11 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
           </div>
         </fieldset>
         <fieldset>
-          <legend className={label}>{isSale ? "Price (₱)" : "Budget (₱)"}</legend>
+          <legend className={label}>{isSale ? "Price (AED)" : "Budget (AED)"}</legend>
           <div className="flex items-center gap-2">
-            <Input name="minP" inputMode="numeric" aria-label="Minimum price in pesos" placeholder="Min" defaultValue={filters.minPrice ?? ""} onBlur={autoApply} className={small} />
+            <Input name="minP" inputMode="numeric" aria-label="Minimum price in dirhams" placeholder="Min" defaultValue={filters.minPrice ?? ""} onBlur={autoApply} className={small} />
             <span className="text-muted">–</span>
-            <Input name="maxP" inputMode="numeric" aria-label="Maximum price in pesos" placeholder="Max" defaultValue={filters.maxPrice ?? ""} onBlur={autoApply} className={small} />
+            <Input name="maxP" inputMode="numeric" aria-label="Maximum price in dirhams" placeholder="Max" defaultValue={filters.maxPrice ?? ""} onBlur={autoApply} className={small} />
           </div>
         </fieldset>
         <div className="grid gap-2">
@@ -252,7 +252,7 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 sm:col-span-2 lg:col-span-4">
           <p className="text-sm text-muted" aria-live="polite">
-            {pending ? "Updating…" : `${total.toLocaleString("en-PH")} ${isSale ? (total === 1 ? "listing" : "listings") : total === 1 ? "wanted post" : "wanted posts"}`}
+            {pending ? "Updating…" : `${total.toLocaleString("en-AE")} ${isSale ? (total === 1 ? "listing" : "listings") : total === 1 ? "wanted post" : "wanted posts"}`}
           </p>
           <div className="flex gap-2">
             {count > 0 && (

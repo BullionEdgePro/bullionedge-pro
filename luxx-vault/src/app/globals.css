@@ -93,7 +93,7 @@
   --color-gold-tint: var(--gold-tint);
 
   /* Peso face first: it only holds ₱, so every other glyph comes from Cinzel. */
-  --font-display: var(--font-peso), var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-display: var(--font-cinzel), "Cinzel", Georgia, serif;
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Type scale — 1.25 ratio from a 16px base */

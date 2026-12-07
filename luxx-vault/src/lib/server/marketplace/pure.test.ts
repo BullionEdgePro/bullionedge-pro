@@ -71,9 +71,9 @@ describe("valuation", () => {
   });
 
   it("values a fixed-price 18K piece against melt", () => {
-    const v = valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", pricePhp: 66_000 }, spot);
-    expect(v.meltPhp).toBe(60_000);
-    expect(v.pricePhp).toBe(66_000);
+    const v = valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 66_000 }, spot);
+    expect(v.meltAed).toBe(60_000);
+    expect(v.priceAed).toBe(66_000);
     expect(v.premiumPct).toBeCloseTo(10);
     expect(v.belowMelt).toBe(false);
     expect(v.live).toBe(false);
@@ -81,22 +81,22 @@ describe("valuation", () => {
 
   it("prices a spot-pegged listing live", () => {
     const v = valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", premiumPct: 8 }, spot);
-    expect(v.pricePhp).toBe(64_800);
+    expect(v.priceAed).toBe(64_800);
     expect(v.premiumPct).toBeCloseTo(8);
     expect(v.live).toBe(true);
-    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", premiumPct: 8 }, {}).pricePhp).toBeNull();
+    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", premiumPct: 8 }, {}).priceAed).toBeNull();
   });
 
   it("warns when priced far below melt", () => {
-    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", pricePhp: 50_000 }, spot).belowMelt).toBe(true);
-    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", pricePhp: 54_000 }, spot).belowMelt).toBe(false);
+    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 50_000 }, spot).belowMelt).toBe(true);
+    expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 54_000 }, spot).belowMelt).toBe(false);
   });
 
   it("has no melt value for stones", () => {
-    const v = valueItem({ metal: null, weightGrams: 1, pricingMode: "fixed", pricePhp: 90_000 }, spot);
-    expect(v.meltPhp).toBeNull();
+    const v = valueItem({ metal: null, weightGrams: 1, pricingMode: "fixed", priceAed: 90_000 }, spot);
+    expect(v.meltAed).toBeNull();
     expect(v.premiumPct).toBeNull();
-    expect(v.pricePhp).toBe(90_000);
+    expect(v.priceAed).toBe(90_000);
   });
 
   it("computes medians and labels", () => {
@@ -120,7 +120,7 @@ describe("search params", () => {
       karat: "18",
       minG: "20",
       maxG: "10",
-      minP: "₱50,000",
+      minP: "AED 50,000",
       region: "040000000",
       city: "045802000",
       offers: "1",

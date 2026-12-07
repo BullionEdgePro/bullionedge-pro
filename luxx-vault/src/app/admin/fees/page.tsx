@@ -5,7 +5,7 @@ import { MarketSettingsForm, RecordFeeForm, ReviewFeeForm, WaiveFeeForm } from "
 import { Badge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { ADMIN_ROLES, hasAnyRole } from "@/config/roles";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { getMarketSettings, sellerFees } from "@/lib/server/fees";
 import { mediaUrl } from "@/lib/server/media";
@@ -22,23 +22,23 @@ const DONE: Record<string, string> = {
   settings: "Fee settings saved. They apply to trades completed from now on.",
 };
 
-const day = (d: Date) => d.toLocaleDateString("en-PH", { day: "numeric", month: "short", timeZone: "Asia/Manila" });
+const day = (d: Date) => d.toLocaleDateString("en-AE", { day: "numeric", month: "short", timeZone: "Asia/Dubai" });
 
 export default async function AdminFeesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await requireRole(ORDER_STAFF, "/admin/fees");
   const isAdmin = hasAnyRole(session.user.role, ADMIN_ROLES);
   const done = DONE[(await searchParams).done ?? ""];
-  const monthStart = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+  const monthStart = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
   const [settings, receipts, sellersWithFees, earnedMonth, earnedAll, chargedMonth] = await Promise.all([
     getMarketSettings(),
     db.feePayment.findMany({ where: { status: "submitted" }, orderBy: { createdAt: "asc" }, include: { seller: { select: { id: true, name: true, email: true } } } }),
-    db.trade.groupBy({ by: ["sellerId"], where: { status: "released", feePhp: { gt: 0 }, feePaidAt: null, feeWaivedAt: null } }),
-    db.feePayment.aggregate({ where: { status: "confirmed", reviewedAt: { gte: monthStart } }, _sum: { amountPhp: true } }),
-    db.feePayment.aggregate({ where: { status: "confirmed" }, _sum: { amountPhp: true } }),
-    db.trade.aggregate({ where: { status: "released", releasedAt: { gte: monthStart }, feeWaivedAt: null }, _sum: { feePhp: true }, _count: { feePhp: true } }),
+    db.trade.groupBy({ by: ["sellerId"], where: { status: "released", feeAed: { gt: 0 }, feePaidAt: null, feeWaivedAt: null } }),
+    db.feePayment.aggregate({ where: { status: "confirmed", reviewedAt: { gte: monthStart } }, _sum: { amountAed: true } }),
+    db.feePayment.aggregate({ where: { status: "confirmed" }, _sum: { amountAed: true } }),
+    db.trade.aggregate({ where: { status: "released", releasedAt: { gte: monthStart }, feeWaivedAt: null }, _sum: { feeAed: true }, _count: { feeAed: true } }),
   ]);
 
   // Everyone who owes something, most overdue first.
@@ -67,10 +67,10 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: "Collected this month", value: formatPeso(Number(earnedMonth._sum.amountPhp ?? 0)) },
-          { label: "Charged this month", value: `${formatPeso(Number(chargedMonth._sum.feePhp ?? 0))} · ${chargedMonth._count.feePhp} sales` },
-          { label: "Still owed", value: formatPeso(outstanding) },
-          { label: "Collected in total", value: formatPeso(Number(earnedAll._sum.amountPhp ?? 0)) },
+          { label: "Collected this month", value: formatAed(Number(earnedMonth._sum.amountAed ?? 0)) },
+          { label: "Charged this month", value: `${formatAed(Number(chargedMonth._sum.feeAed ?? 0))} · ${chargedMonth._count.feeAed} sales` },
+          { label: "Still owed", value: formatAed(outstanding) },
+          { label: "Collected in total", value: formatAed(Number(earnedAll._sum.amountAed ?? 0)) },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-line bg-surface p-4">
             <dt className="text-xs text-muted">{s.label}</dt>
@@ -94,10 +94,10 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
               <Link href={`/admin/customers/${p.seller.id}`} className="font-semibold text-fg hover:text-champagne">
                 {p.seller.name}
               </Link>{" "}
-              · {formatPeso(Number(p.amountPhp), true)} · ref <strong className="text-fg">{p.reference}</strong> · {day(p.createdAt)}
+              · {formatAed(Number(p.amountAed), true)} · ref <strong className="text-fg">{p.reference}</strong> · {day(p.createdAt)}
             </p>
             <p className="text-sm text-muted">Find this amount and reference in the account before confirming. A screenshot alone proves nothing.</p>
-            <ReviewFeeForm paymentId={p.id} amount={Number(p.amountPhp)} />
+            <ReviewFeeForm paymentId={p.id} amount={Number(p.amountAed)} />
           </div>
         </section>
       ))}
@@ -121,7 +121,7 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
                     {f.overdue ? <Badge tone="danger">Past due · selling paused</Badge> : f.nextDueAt && <Badge tone="gold">Due {day(f.nextDueAt)}</Badge>}
                     {f.checking && <Badge tone="ice">Receipt being checked</Badge>}
                   </span>
-                  <span className="font-display text-xl text-gold tabular">{formatPeso(f.balance, true)}</span>
+                  <span className="font-display text-xl text-gold tabular">{formatAed(f.balance, true)}</span>
                 </div>
                 <ul className="grid gap-1 text-sm">
                   {f.trades
@@ -129,7 +129,7 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
                     .map((t) => (
                       <li key={t.id} className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-muted tabular">
-                          {t.code} · sold for {formatPeso(Number(t.amountPhp))} · fee {formatPeso(Number(t.feePhp), true)} · due {t.feeDueAt ? day(t.feeDueAt) : ""}
+                          {t.code} · sold for {formatAed(Number(t.amountAed))} · fee {formatAed(Number(t.feeAed), true)} · due {t.feeDueAt ? day(t.feeDueAt) : ""}
                         </span>
                         {isAdmin && <WaiveFeeForm tradeId={t.id} />}
                       </li>
@@ -162,8 +162,8 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
           <MarketSettingsForm
             defaults={{
               feePct: String(Number(settings.feePct)),
-              feeMinPhp: settings.feeMinPhp === null ? "" : String(Number(settings.feeMinPhp)),
-              feeMaxPhp: settings.feeMaxPhp === null ? "" : String(Number(settings.feeMaxPhp)),
+              feeMinAed: settings.feeMinAed === null ? "" : String(Number(settings.feeMinAed)),
+              feeMaxAed: settings.feeMaxAed === null ? "" : String(Number(settings.feeMaxAed)),
               feePayDays: String(settings.feePayDays),
             }}
           />

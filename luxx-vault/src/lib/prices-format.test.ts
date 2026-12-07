@@ -6,7 +6,7 @@ import {
   finenessRows,
   formatPct,
   formatPerGram,
-  formatPesoChange,
+  formatAedChange,
   fractionFor,
   karatRows,
   nearestIndex,
@@ -25,17 +25,17 @@ describe("formatting", () => {
     expect(formatPct(Number.NaN)).toBe("—");
   });
 
-  it("uses centavos only for small per-gram prices", () => {
+  it("uses fils only for small per-gram prices", () => {
     expect(formatPerGram(121.344)).toMatch(/121\.34$/);
     expect(formatPerGram(8360.78)).toMatch(/8,361$/);
     expect(formatPerGram(null)).toBe("—");
     expect(formatPerGram(0)).toBe("—");
   });
 
-  it("signs peso changes", () => {
-    expect(formatPesoChange(12.4)).toMatch(/^\+₱12\.40$/);
-    expect(formatPesoChange(-1500)).toMatch(/^−₱1,500$/);
-    expect(formatPesoChange(null)).toBe("—");
+  it("signs AED changes", () => {
+    expect(formatAedChange(12.4)).toMatch(/^\+AED 12\.40$/);
+    expect(formatAedChange(-1500)).toMatch(/^−AED 1,500$/);
+    expect(formatAedChange(null)).toBe("—");
   });
 
   it("classifies direction", () => {
@@ -51,15 +51,15 @@ describe("tables", () => {
     const rows = karatRows(8000);
     expect(rows.map((r) => r.karat)).toEqual([24, 22, 21, 20, 18, 14, 10, 9, 6]);
     const k18 = rows.find((r) => r.karat === 18)!;
-    expect(k18.phpPerGram).toBeCloseTo(6000);
+    expect(k18.aedPerGram).toBeCloseTo(6000);
     expect(k18.purityPct).toBe(75);
     expect(k18.partsPer24).toBe(18);
     expect(rows[0]!.partsPer24).toBe(23.98);
   });
 
   it("has no prices without a market", () => {
-    expect(karatRows(null).every((r) => r.phpPerGram === null)).toBe(true);
-    expect(finenessRows("silver", null).every((r) => r.phpPerGram === null)).toBe(true);
+    expect(karatRows(null).every((r) => r.aedPerGram === null)).toBe(true);
+    expect(finenessRows("silver", null).every((r) => r.aedPerGram === null)).toBe(true);
   });
 
   it("maps stored purities to fractions", () => {
@@ -82,14 +82,14 @@ describe("units", () => {
   it("parses typed amounts strictly", () => {
     expect(parseAmount("1,234.5")).toBe(1234.5);
     expect(parseAmount(" 2 ")).toBe(2);
-    expect(parseAmount("₱7,700")).toBe(7700);
+    expect(parseAmount("AED 7,700")).toBe(7700);
     expect(parseAmount("")).toBeNull();
     expect(parseAmount("-3")).toBeNull();
     expect(parseAmount("0")).toBeNull();
     expect(parseAmount("12abc")).toBeNull();
   });
 
-  it("rounds estimates down to ₱10", () => {
+  it("rounds estimates down to AED 10", () => {
     expect(roundEstimate(12345.67)).toBe(12340);
   });
 });
@@ -161,8 +161,8 @@ describe("chart geometry", () => {
 
 describe("market status", () => {
   const base = {
-    metals: { gold: { metal: "gold", usdPerOz: 4000, phpPerGram: 8000, observedAt: "2026-09-30T10:00:00Z", source: "x", change24hPct: null }, silver: null, platinum: null, palladium: null },
-    usdPhp: 62,
+    metals: { gold: { metal: "gold", usdPerOz: 4000, aedPerGram: 8000, observedAt: "2026-09-30T10:00:00Z", source: "x", change24hPct: null }, silver: null, platinum: null, palladium: null },
+    usdAed: 62,
     fxSource: "y",
     checkedAt: "2026-09-30T10:00:00Z",
     delayed: false,

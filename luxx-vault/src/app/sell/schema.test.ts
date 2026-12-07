@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SELL_BRANCHES, manilaToday, normalizePhMobile, parseContact, sellQuoteSchema } from "./schema";
 
-const NOW = new Date("2026-09-30T10:00:00Z"); // 18:00 in Manila
+const NOW = new Date("2026-09-30T10:00:00Z"); // 14:00 in Dubai
 
 const valid = {
   name: "Maria Santos",
@@ -69,7 +69,7 @@ describe("sell quote schema", () => {
     expect(schema.safeParse({ ...valid, weightGrams: "20000" }).success).toBe(false);
   });
 
-  it("keeps preferred dates between today and 90 days out (Manila)", () => {
+  it("keeps preferred dates between today and 90 days out (Dubai)", () => {
     expect(manilaToday(NOW)).toBe("2026-09-30");
     expect(schema.safeParse({ ...valid, preferredDate: "2026-09-30" }).success).toBe(true);
     expect(schema.safeParse({ ...valid, preferredDate: "2026-09-29" }).success).toBe(false);

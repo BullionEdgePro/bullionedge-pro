@@ -30,12 +30,12 @@ async function run(): Promise<number> {
         where: { metal },
         orderBy: { createdAt: "desc" },
         take: 2,
-        select: { phpPerGram: true, createdAt: true },
+        select: { aedPerGram: true, createdAt: true },
       });
       if (!current) return;
       pairs.set(metal, {
-        current: { price: Number(current.phpPerGram), at: current.createdAt },
-        previous: previous ? { price: Number(previous.phpPerGram), at: previous.createdAt } : null,
+        current: { price: Number(current.aedPerGram), at: current.createdAt },
+        previous: previous ? { price: Number(previous.aedPerGram), at: previous.createdAt } : null,
       });
     }),
   );
@@ -49,7 +49,7 @@ async function run(): Promise<number> {
     const pair = pairs.get(a.metal as Metal);
     if (!pair) continue;
     const direction = a.direction as AlertDirection;
-    const target = Number(a.targetPhpPerGram);
+    const target = Number(a.targetAedPerGram);
     const current = { price: priceAtPurity(pair.current.price, a.metal, a.karat), at: pair.current.at };
     const previous = pair.previous && { price: priceAtPurity(pair.previous.price, a.metal, a.karat), at: pair.previous.at };
     const verdict = evaluateAlert({ direction, target, createdAt: a.createdAt, lastTriggeredAt: a.lastTriggeredAt }, previous, current, now);

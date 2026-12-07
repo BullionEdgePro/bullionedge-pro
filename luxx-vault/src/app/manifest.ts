@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     background_color: "#17101F",
     theme_color: "#17101F",
-    lang: "en-PH",
+    lang: "en-AE",
     dir: "ltr",
     categories: ["shopping", "finance", "lifestyle"],
     icons: [

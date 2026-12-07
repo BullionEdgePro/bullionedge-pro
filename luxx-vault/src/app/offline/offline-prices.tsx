@@ -4,8 +4,9 @@ import { CloudOff, RefreshCw, Wifi } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { formatAed } from "@/lib/money";
 
-type MetalPrice = { phpPerGram: number } | null;
+type MetalPrice = { aedPerGram: number } | null;
 type MarketJson = { metals: Record<"gold" | "silver" | "platinum" | "palladium", MetalPrice>; checkedAt: string; delayed?: boolean };
 
 const GOLD_ROWS = [
@@ -21,9 +22,8 @@ const OTHERS = [
   { key: "palladium", label: "Palladium" },
 ] as const;
 
-const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  new Date(iso).toLocaleString("en-AE", { timeZone: "Asia/Dubai", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 type View = { market: MarketJson | null; offline: boolean; loaded: boolean };
 
@@ -61,7 +61,7 @@ export function OfflinePrices() {
   }, [load]);
 
   const { market, offline, loaded } = state;
-  const gold = market?.metals.gold?.phpPerGram ?? null;
+  const gold = market?.metals.gold?.aedPerGram ?? null;
 
   return (
     <div className="grid gap-6">
@@ -95,7 +95,7 @@ export function OfflinePrices() {
               {GOLD_ROWS.map((r) => (
                 <div key={r.label} className="flex items-baseline justify-between py-2.5">
                   <dt className="font-display tracking-wide text-champagne">{r.label}</dt>
-                  <dd className="font-semibold tabular">{gold ? peso.format(gold * r.purity) : "—"}</dd>
+                  <dd className="font-semibold tabular">{gold ? formatAed(gold * r.purity, true) : "—"}</dd>
                 </div>
               ))}
             </dl>
@@ -106,11 +106,11 @@ export function OfflinePrices() {
             </h2>
             <dl className="mt-3 divide-y divide-line">
               {OTHERS.map((o) => {
-                const p = market.metals[o.key]?.phpPerGram;
+                const p = market.metals[o.key]?.aedPerGram;
                 return (
                   <div key={o.key} className="flex items-baseline justify-between py-2.5">
                     <dt className="text-muted">{o.label}</dt>
-                    <dd className="font-semibold tabular">{p ? peso.format(p) : "—"}</dd>
+                    <dd className="font-semibold tabular">{p ? formatAed(p, true) : "—"}</dd>
                   </div>
                 );
               })}

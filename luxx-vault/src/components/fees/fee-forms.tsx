@@ -18,8 +18,8 @@ export function FeeReceiptForm({ balance }: { balance: number }) {
             <Field label="Reference number" error={fieldErrors.reference}>
               {(p) => <Input {...p} name="reference" autoComplete="off" placeholder="e.g. 1012 345 678901" />}
             </Field>
-            <Field label="Amount sent (₱)" error={fieldErrors.amountPhp}>
-              {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
+            <Field label="Amount sent (AED)" error={fieldErrors.amountAed}>
+              {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
             </Field>
           </div>
           <SubmitButton className="sm:w-fit" pendingLabel="Sending…">
@@ -56,8 +56,8 @@ export function ReviewFeeForm({ paymentId, amount }: { paymentId: string; amount
     <ActionForm action={reviewFeePayment} hidden={{ paymentId, decision: "confirmed" }} className="grid gap-3">
       {({ fieldErrors }) => (
         <>
-          <Field label="Amount that arrived (₱)" hint="Check the account first." error={fieldErrors.amountPhp}>
-            {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={String(amount)} className="tabular sm:w-48" />}
+          <Field label="Amount that arrived (AED)" hint="Check the account first." error={fieldErrors.amountAed}>
+            {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={String(amount)} className="tabular sm:w-48" />}
           </Field>
           <div className="flex flex-wrap gap-2">
             <SubmitButton size="sm">
@@ -80,8 +80,8 @@ export function RecordFeeForm({ sellerId, balance }: { sellerId: string; balance
       {({ fieldErrors }) => (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="Amount (₱)" error={fieldErrors.amountPhp}>
-              {(p) => <Input {...p} name="amountPhp" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
+            <Field label="Amount (AED)" error={fieldErrors.amountAed}>
+              {(p) => <Input {...p} name="amountAed" inputMode="decimal" defaultValue={String(balance)} className="tabular" />}
             </Field>
             <Field label="How">
               {(p) => (
@@ -128,7 +128,7 @@ export function WaiveFeeForm({ tradeId }: { tradeId: string }) {
   );
 }
 
-export function MarketSettingsForm({ defaults }: { defaults: { feePct: string; feeMinPhp: string; feeMaxPhp: string; feePayDays: string } }) {
+export function MarketSettingsForm({ defaults }: { defaults: { feePct: string; feeMinAed: string; feeMaxAed: string; feePayDays: string } }) {
   return (
     <ActionForm action={saveMarketSettings} className="grid gap-4">
       {({ fieldErrors }) => (
@@ -137,11 +137,11 @@ export function MarketSettingsForm({ defaults }: { defaults: { feePct: string; f
             <Field label="Commission (%)" hint="Of the sale price, paid by the seller." error={fieldErrors.feePct}>
               {(p) => <Input {...p} name="feePct" inputMode="decimal" defaultValue={defaults.feePct} className="tabular" />}
             </Field>
-            <Field label="Minimum fee (₱)" hint="Empty: no minimum." error={fieldErrors.feeMinPhp}>
-              {(p) => <Input {...p} name="feeMinPhp" inputMode="decimal" defaultValue={defaults.feeMinPhp} className="tabular" />}
+            <Field label="Minimum fee (AED)" hint="Empty: no minimum." error={fieldErrors.feeMinAed}>
+              {(p) => <Input {...p} name="feeMinAed" inputMode="decimal" defaultValue={defaults.feeMinAed} className="tabular" />}
             </Field>
-            <Field label="Maximum fee (₱)" hint="Empty: no maximum." error={fieldErrors.feeMaxPhp}>
-              {(p) => <Input {...p} name="feeMaxPhp" inputMode="decimal" defaultValue={defaults.feeMaxPhp} className="tabular" />}
+            <Field label="Maximum fee (AED)" hint="Empty: no maximum." error={fieldErrors.feeMaxAed}>
+              {(p) => <Input {...p} name="feeMaxAed" inputMode="decimal" defaultValue={defaults.feeMaxAed} className="tabular" />}
             </Field>
             <Field label="Days to pay" hint="Then new selling pauses." error={fieldErrors.feePayDays}>
               {(p) => <Input {...p} name="feePayDays" inputMode="numeric" defaultValue={defaults.feePayDays} className="tabular" />}

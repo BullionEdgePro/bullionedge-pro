@@ -8,7 +8,6 @@ import type { Metal } from "@/config/catalog";
  */
 
 export type MetalQuote = { metal: Metal; usdPerOz: number; observedAt: Date; source: string };
-export type FxQuote = { usdPhp: number; observedAt: Date; source: string };
 
 const TIMEOUT_MS = 6_000;
 
@@ -21,7 +20,6 @@ const SANE_USD_PER_OZ: Record<Metal, [number, number]> = {
   platinum: [200, 20_000],
   palladium: [100, 20_000],
 };
-const SANE_USD_PHP: [number, number] = [30, 150];
 
 async function getJson(url: string, init?: RequestInit): Promise<unknown> {
   const res = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -70,25 +68,6 @@ export async function metalsDevSpot(apiKey: string): Promise<MetalQuote[]> {
   });
 }
 
-// ------------------------------------------------------------------ USD → PHP
-
-/** open.er-api.com (ExchangeRate-API open access): updates once a day. The reference uses it too. */
-export async function openErApiFx(): Promise<FxQuote> {
-  const j = (await getJson("https://open.er-api.com/v6/latest/USD")) as {
-    result?: string;
-    rates?: Record<string, unknown>;
-    time_last_update_unix?: unknown;
-  };
-  if (j.result !== "success") throw new Error("open.er-api: result was not success");
-  return { usdPhp: sane(j.rates?.PHP, SANE_USD_PHP, "open.er-api USD/PHP"), observedAt: date(j.time_last_update_unix), source: "open.er-api.com" };
-}
-
-/** Frankfurter: European Central Bank reference rates, updated on working days. */
-export async function frankfurterFx(): Promise<FxQuote> {
-  const j = (await getJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=PHP")) as { rates?: { PHP?: unknown }; date?: unknown };
-  return { usdPhp: sane(j.rates?.PHP, SANE_USD_PHP, "frankfurter USD/PHP"), observedAt: date(j.date), source: "frankfurter.dev" };
-}
-
 // ------------------------------------------------------------------ history (backfill)
 
 /** gold-api.com daily history (needs a key). Returns [day, usdPerOz] oldest first. */
@@ -115,21 +94,4 @@ export async function goldApiHistory(metal: Metal, apiKey: string, from: Date, t
     }
   }
   return out;
-}
-
-/** Frankfurter daily USD/PHP for a date range, as a day → rate map (working days only). */
-export async function frankfurterFxHistory(from: Date, to: Date): Promise<Map<string, number>> {
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const j = (await getJson(`https://api.frankfurter.dev/v1/${iso(from)}..${iso(to)}?base=USD&symbols=PHP`)) as {
-    rates?: Record<string, { PHP?: unknown }>;
-  };
-  const map = new Map<string, number>();
-  for (const [day, r] of Object.entries(j.rates ?? {})) {
-    try {
-      map.set(day, sane(r.PHP, SANE_USD_PHP, "frankfurter history"));
-    } catch {
-      // skip
-    }
-  }
-  return map;
 }

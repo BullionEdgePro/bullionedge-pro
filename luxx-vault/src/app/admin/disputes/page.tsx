@@ -5,7 +5,7 @@ import { MediaImage } from "@/components/marketplace/media-image";
 import { TestModeNote } from "@/components/marketplace/test-mode-note";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { payments } from "@/lib/server/payments";
@@ -79,7 +79,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">Amount held</dt>
-                    <dd className="font-semibold tabular">{formatPeso(Number(t.amountPhp))}</dd>
+                    <dd className="font-semibold tabular">{formatAed(Number(t.amountAed))}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">Buyer</dt>
@@ -116,7 +116,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
                     <ol className="mt-3 grid gap-2">
                       {[...t.conversation.messages].reverse().map((m) => (
                         <li key={m.id} className="text-xs">
-                          <span className="font-semibold">{m.kind === "system" ? "Luxx4less" : m.senderId === t.buyerId ? "Buyer" : "Seller"}</span> · {m.createdAt.toLocaleString("en-PH", { timeZone: "Asia/Manila" })}
+                          <span className="font-semibold">{m.kind === "system" ? "Luxx4less" : m.senderId === t.buyerId ? "Buyer" : "Seller"}</span> · {m.createdAt.toLocaleString("en-AE", { timeZone: "Asia/Dubai" })}
                           {m.flags.length > 0 && <span className="ml-1 text-warning">[{m.flags.join(", ")}]</span>}
                           <p className="text-fg/85">{m.body}</p>
                         </li>
@@ -125,7 +125,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
                   </details>
                 )}
                 {d.status === "open" ? (
-                  <ResolveDisputeForm disputeId={d.id} amount={formatPeso(Number(t.amountPhp))} />
+                  <ResolveDisputeForm disputeId={d.id} amount={formatAed(Number(t.amountAed))} />
                 ) : (
                   <p className="text-sm text-muted">
                     Decided {d.resolvedAt ? timeAgo(d.resolvedAt) : ""}: {d.resolution}

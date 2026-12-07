@@ -14,7 +14,7 @@ export function CountUp({ value, format }: { value: number; format: "plain" | "t
   const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   const reduce = useReducedMotion();
   const armed = useRef(false);
-  const text = (n: number) => (format === "thousands" ? `${Math.round(n / 1000).toLocaleString("en-PH")}K` : String(Math.round(n)));
+  const text = (n: number) => (format === "thousands" ? `${Math.round(n / 1000).toLocaleString("en-AE")}K` : String(Math.round(n)));
 
   // Arm only if the figure is off-screen at mount, so nothing visible ever jumps back to zero.
   useEffect(() => {

@@ -81,7 +81,7 @@ export default async function ToolsPage() {
               <Calculator className="size-7 text-champagne" aria-hidden />
               <h2 className="mt-5 text-2xl text-fg sm:text-4xl">Gold value calculator</h2>
               <p className="measure mt-3 text-muted">
-                Karat or fineness, weight in any unit, or a specific-gravity reading. See the melt value in pesos at today&rsquo;s price.
+                Karat or fineness, weight in any unit, or a specific-gravity reading. See the melt value in dirhams at today&rsquo;s price.
               </p>
               <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                 Open the calculator <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
@@ -91,7 +91,7 @@ export default async function ToolsPage() {
               {[24, 21, 18].map((k) => (
                 <div key={k}>
                   <dt className="font-display text-sm text-champagne">{k}K</dt>
-                  <dd className="mt-1 text-lg font-semibold text-fg sm:text-xl">{formatPerGram(gold ? gold.phpPerGram * purityFromKarat(k) : null)}</dd>
+                  <dd className="mt-1 text-lg font-semibold text-fg sm:text-xl">{formatPerGram(gold ? gold.aedPerGram * purityFromKarat(k) : null)}</dd>
                   <dd className="text-xs text-muted">per gram</dd>
                 </div>
               ))}

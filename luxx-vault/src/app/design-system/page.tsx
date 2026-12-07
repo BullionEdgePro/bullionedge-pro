@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { palette, themes } from "@/config/tokens";
 import { contrastRatio } from "@/lib/contrast";
-import { KARATS, KARAT_PURITY, formatPeso, phpPerGram } from "@/lib/pricing";
+import { KARATS, KARAT_PURITY, aedPerGram } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { SAMPLE_START } from "@/lib/sample-price-data";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ const STATUS: { key: "success" | "warning" | "danger"; name: string }[] = [
 ];
 
 const TYPE_SCALE = [
-  { cls: "text-7xl", px: 95.4, sample: "₱8,288", display: true },
+  { cls: "text-7xl", px: 95.4, sample: "AED 453.00", display: true },
   { cls: "text-6xl", px: 76.3, sample: "Legit gold", display: true },
   { cls: "text-5xl", px: 61.0, sample: "since 2019", display: true },
   { cls: "text-4xl", px: 48.8, sample: "Real gold", display: true },
@@ -74,9 +75,9 @@ function Ratio({ fg, bg }: { fg: string; bg: string }) {
 }
 
 export default function DesignSystemPage() {
-  // ₱/g of pure (24K, 0.999) gold at the sample price
-  const pure = phpPerGram(SAMPLE_START.usdPerOz, SAMPLE_START.usdPhp) * KARAT_PURITY[24];
-  const atKarat = (k: keyof typeof KARAT_PURITY) => phpPerGram(SAMPLE_START.usdPerOz, SAMPLE_START.usdPhp) * KARAT_PURITY[k];
+  // AED/g of pure (24K, 0.999) gold at the sample price
+  const pure = aedPerGram(SAMPLE_START.usdPerOz) * KARAT_PURITY[24];
+  const atKarat = (k: keyof typeof KARAT_PURITY) => aedPerGram(SAMPLE_START.usdPerOz) * KARAT_PURITY[k];
 
   return (
     <div className="min-h-svh">
@@ -164,7 +165,7 @@ export default function DesignSystemPage() {
                 <p className="tabular text-xs text-muted">
                   {t.cls} · {t.px}px · {t.display ? "Cinzel" : "Jakarta"}
                 </p>
-                <p className={`${t.cls} ${t.display ? "font-display font-semibold leading-[1.05]" : "font-sans"} ${t.sample.startsWith("₱") ? "tabular text-gold" : ""} truncate`}>
+                <p className={`${t.cls} ${t.display ? "font-display font-semibold leading-[1.05]" : "font-sans"} ${t.sample.startsWith("AED") ? "tabular text-gold" : ""} truncate`}>
                   {t.sample}
                 </p>
               </div>
@@ -180,7 +181,7 @@ export default function DesignSystemPage() {
                     <tr className="text-left text-muted">
                       <th className="py-1 font-medium">Karat</th>
                       <th className="py-1 text-right font-medium">Purity</th>
-                      <th className="py-1 text-right font-medium">₱ / g</th>
+                      <th className="py-1 text-right font-medium">AED / g</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -188,7 +189,7 @@ export default function DesignSystemPage() {
                       <tr key={k} className="border-t border-line">
                         <td className="py-1.5">{k}K</td>
                         <td className="py-1.5 text-right">{(KARAT_PURITY[k] * 100).toFixed(1)}%</td>
-                        <td className="py-1.5 text-right">{formatPeso(atKarat(k), true)}</td>
+                        <td className="py-1.5 text-right">{formatAed(atKarat(k), true)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -293,15 +294,15 @@ export default function DesignSystemPage() {
               <CardBody>
                 <p className="text-sm text-muted">Price card</p>
                 <p className="mt-2 text-sm">22K · per gram</p>
-                <p className="tabular font-display text-5xl text-gold">{formatPeso(atKarat(22))}</p>
+                <p className="tabular font-display text-5xl text-gold">{formatAed(atKarat(22))}</p>
                 <p className="tabular mt-2 text-sm text-success">▲ 0.42% today</p>
               </CardBody>
               <CardBody className="border-t border-line pt-4 sm:pt-4">
                 <dl className="tabular grid grid-cols-2 gap-y-1 text-sm">
                   <dt className="text-muted">We buy at</dt>
-                  <dd className="text-right">{formatPeso(atKarat(22) * 0.9)}</dd>
+                  <dd className="text-right">{formatAed(atKarat(22) * 0.9)}</dd>
                   <dt className="text-muted">We sell at</dt>
-                  <dd className="text-right">{formatPeso(atKarat(22) * 1.1)}</dd>
+                  <dd className="text-right">{formatAed(atKarat(22) * 1.1)}</dd>
                 </dl>
                 <p className="mt-3 text-xs text-muted">Sample spreads · set by the owner in Phase 3</p>
               </CardBody>

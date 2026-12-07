@@ -9,7 +9,7 @@ import { Badge, TierBadge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { cityName, provinceName, regionShort } from "@/lib/locations";
 import { formatPhMobile } from "@/lib/phone";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { OPEN_STATUSES, ORDER_STATUSES, PAYMENT_METHODS, balanceOf, staffSteps, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
@@ -35,7 +35,7 @@ const DONE: Record<string, string> = {
   cancelled_refund: "Order cancelled and the pieces went back on sale. Remember to refund what the buyer paid.",
 };
 
-const dateTime = (d: Date) => d.toLocaleString("en-PH", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+const dateTime = (d: Date) => d.toLocaleString("en-AE", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dubai" });
 
 export default async function AdminOrderPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const code = normaliseCode(decodeURIComponent((await params).code), "OR");
@@ -51,7 +51,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
     tierFor(order.buyer.id, order.buyer.emailVerified),
     db.shopOrder.groupBy({ by: ["status"], where: { buyerId: order.buyer.id }, _count: true }),
   ]);
-  const balance = balanceOf({ totalPhp: Number(order.totalPhp), paidPhp: Number(order.paidPhp) });
+  const balance = balanceOf({ totalAed: Number(order.totalAed), paidAed: Number(order.paidAed) });
   const open = (OPEN_STATUSES as readonly string[]).includes(order.status);
   const toCheck = order.payments.filter((p) => p.status === "submitted");
   const steps = staffSteps(order);
@@ -92,10 +92,10 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
               <div className="grid content-start gap-3">
                 <h2 className="text-xl">Receipt to check</h2>
                 <p className="text-sm text-muted tabular">
-                  {formatPeso(Number(p.amountPhp), true)} · ref <strong className="text-fg">{p.reference}</strong> · sent {dateTime(p.createdAt)}
+                  {formatAed(Number(p.amountAed), true)} · ref <strong className="text-fg">{p.reference}</strong> · sent {dateTime(p.createdAt)}
                 </p>
                 <p className="text-sm text-muted">Look for this amount and reference in the GCash or bank account before confirming. A screenshot alone proves nothing.</p>
-                <ReviewPaymentForm paymentId={p.id} amount={Number(p.amountPhp)} />
+                <ReviewPaymentForm paymentId={p.id} amount={Number(p.amountAed)} />
               </div>
             </section>
           ))}
@@ -106,14 +106,14 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
               {steps.map((s) => (
                 <div key={s} className="grid gap-2">
                   {s === "complete" && order.paymentMethod === "cod" && balance > 0 && (
-                    <p className="text-sm text-muted">Completing records {formatPeso(balance, true)} cash collected.</p>
+                    <p className="text-sm text-muted">Completing records {formatAed(balance, true)} cash collected.</p>
                   )}
                   <AdvanceForm orderId={order.id} step={s} couriers={COURIERS} />
                 </div>
               ))}
               {balance > 0 && (
                 <details className="rounded-xl border border-line p-4" open={order.paymentMethod === "in_store" && steps.length === 0}>
-                  <summary className="cursor-pointer text-sm font-semibold">Record a payment received ({formatPeso(balance, true)} owed)</summary>
+                  <summary className="cursor-pointer text-sm font-semibold">Record a payment received ({formatAed(balance, true)} owed)</summary>
                   <div className="mt-4">
                     <RecordPaymentForm orderId={order.id} balance={balance} pickup={order.fulfilment === "pickup"} defaultMethod={order.paymentMethod} />
                   </div>

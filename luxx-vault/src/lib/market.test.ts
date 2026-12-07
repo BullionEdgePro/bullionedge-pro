@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isMetalsMarketClosed,
-  meltValuePhp,
+  meltValueAed,
   premiumOverMeltPct,
   purityFromKarat,
   purityFromPermille,
@@ -28,12 +28,12 @@ describe("purity", () => {
 
 describe("melt value", () => {
   it("is price × grams × purity", () => {
-    expect(meltValuePhp(8000, 10, 0.75)).toBe(60_000);
+    expect(meltValueAed(8000, 10, 0.75)).toBe(60_000);
   });
   it("is zero for missing or invalid inputs", () => {
-    expect(meltValuePhp(0, 10, 0.75)).toBe(0);
-    expect(meltValuePhp(8000, -1, 0.75)).toBe(0);
-    expect(meltValuePhp(Number.NaN, 10, 0.75)).toBe(0);
+    expect(meltValueAed(0, 10, 0.75)).toBe(0);
+    expect(meltValueAed(8000, -1, 0.75)).toBe(0);
+    expect(meltValueAed(Number.NaN, 10, 0.75)).toBe(0);
   });
   it("reports premium over melt in percent", () => {
     expect(premiumOverMeltPct(110, 100)).toBeCloseTo(10);

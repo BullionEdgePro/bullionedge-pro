@@ -79,21 +79,21 @@ describe("purity", () => {
 
 describe("distanceToTarget", () => {
   it("is signed: positive when the target is above the price", () => {
-    expect(distanceToTarget(8000, 8400)).toEqual({ php: 400, pct: 5 });
-    expect(distanceToTarget(8000, 7600)).toEqual({ php: -400, pct: -5 });
+    expect(distanceToTarget(8000, 8400)).toEqual({ aed: 400, pct: 5 });
+    expect(distanceToTarget(8000, 7600)).toEqual({ aed: -400, pct: -5 });
   });
 });
 
 describe("alertMessage", () => {
   it("names the karat, the direction and both prices", () => {
     const m = alertMessage({ metal: "gold", karat: 18, direction: "below", target: 5000, price: 4990.5 });
-    expect(m.title).toBe("18K gold fell below ₱5,000.00/g");
-    expect(m.body).toContain("₱4,990.50 per gram");
+    expect(m.title).toBe("18K gold fell below AED 5,000.00/g");
+    expect(m.body).toContain("AED 4,990.50 per gram");
   });
 });
 
 describe("createAlertSchema", () => {
-  const base = { metal: "gold", karat: "18", direction: "above", target: "₱5,250.50", channels: ["email"] };
+  const base = { metal: "gold", karat: "18", direction: "above", target: "AED 5,250.50", channels: ["email"] };
 
   it("parses a gold karat alert and always includes the in-app channel", () => {
     expect(createAlertSchema.parse(base)).toEqual({ metal: "gold", karat: 18, direction: "above", target: 5250.5, channels: ["in_app", "email"] });

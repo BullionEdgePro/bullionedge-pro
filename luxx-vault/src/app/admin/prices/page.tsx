@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
-import { formatManilaDate, formatManilaDateTime, marketStatus } from "@/lib/prices-format";
+import { formatAed } from "@/lib/money";
+import { formatDubaiDate, formatDubaiDateTime, marketStatus } from "@/lib/prices-format";
 import { getMarket } from "@/lib/server/prices/engine";
 import { getSpreads } from "@/lib/server/prices/spreads";
 import { listSellQuotes } from "@/lib/server/sell-quotes";
@@ -40,7 +40,7 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
   const filter = QUOTE_STATUSES.includes(asked as QuoteStatus) ? (asked as QuoteStatus) : undefined;
 
   const [market, spreads, quotes] = await Promise.all([getMarket(), getSpreads(), listSellQuotes(filter)]);
-  const pure = Object.fromEntries(Object.entries(market.metals).map(([k, v]) => [k, v?.phpPerGram ?? null])) as Record<Metal, number | null>;
+  const pure = Object.fromEntries(Object.entries(market.metals).map(([k, v]) => [k, v?.aedPerGram ?? null])) as Record<Metal, number | null>;
   const initial: Record<string, string> = {};
   for (const s of spreads) {
     const key = spreadKey(s.metal as Metal, s.purity, s.productType as ProductType);
@@ -66,7 +66,7 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
           <p className="measure mt-2 text-sm text-muted">
             Set what Luxx4less pays and charges as a percentage of melt value. These appear on the prices page, the calculator and the
             &ldquo;Sell to us&rdquo; estimate as &ldquo;We buy at&rdquo; and &ldquo;We sell at&rdquo;. Every change is recorded in the audit log.
-            {lastEdit ? ` Last changed ${formatManilaDateTime(lastEdit)}.` : " Nothing is set yet, so the site says prices are confirmed in store."}
+            {lastEdit ? ` Last changed ${formatDubaiDateTime(lastEdit)}.` : " Nothing is set yet, so the site says prices are confirmed in store."}
           </p>
         </div>
         <SpreadsEditor initial={initial} pure={pure} />
@@ -130,22 +130,22 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
                       </div>
                       <div>
                         <dt className="text-xs text-muted">Melt when asked</dt>
-                        <dd>{q.estimatePhp > 0 ? formatPeso(q.estimatePhp) : "No price then"}</dd>
+                        <dd>{q.estimateAed > 0 ? formatAed(q.estimateAed) : "No price then"}</dd>
                       </div>
                       <div>
                         <dt className="text-xs text-muted">Melt now</dt>
-                        <dd>{meltNow ? formatPeso(meltNow) : "—"}</dd>
+                        <dd>{meltNow ? formatAed(meltNow) : "—"}</dd>
                       </div>
                       <div>
                         <dt className="text-xs text-muted">Branch · date</dt>
                         <dd>
                           {q.branch}
-                          {q.preferredDate ? ` · ${formatManilaDate(q.preferredDate)}` : ""}
+                          {q.preferredDate ? ` · ${formatDubaiDate(q.preferredDate)}` : ""}
                         </dd>
                       </div>
                     </dl>
                     {q.notes ? <p className="mt-3 rounded-lg bg-surface-sunk px-3 py-2 text-sm whitespace-pre-line text-fg/85">{q.notes}</p> : null}
-                    <p className="mt-2 text-xs text-muted">Received {formatManilaDateTime(q.createdAt)}</p>
+                    <p className="mt-2 text-xs text-muted">Received {formatDubaiDateTime(q.createdAt)}</p>
                   </div>
                   <form key={q.status} action={setQuoteStatusAction} className="flex items-end gap-2 self-start">
                     <input type="hidden" name="id" value={q.id} />

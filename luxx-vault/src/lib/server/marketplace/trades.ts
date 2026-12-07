@@ -56,7 +56,7 @@ export async function releaseTrade(tradeId: string, actorId: string | null, reas
   });
   if (claimed.count !== 1) return;
   try {
-    await paymentsFor(trade.paymentProvider).release(trade.paymentRef, Number(trade.amountPhp));
+    await paymentsFor(trade.paymentProvider).release(trade.paymentRef, Number(trade.amountAed));
   } catch (err) {
     // The provider refused: put the trade back exactly as it was so it can be retried.
     await db.trade.update({ where: { id: tradeId }, data: { status: trade.status, releasedAt: null, autoReleaseAt: trade.autoReleaseAt } });
@@ -65,7 +65,7 @@ export async function releaseTrade(tradeId: string, actorId: string | null, reas
   if (trade.listingId) await db.listing.update({ where: { id: trade.listingId }, data: { status: "sold" } });
   // The Luxx4less fee is charged now, at the one point every successful trade passes through.
   await chargeTradeFee(trade.id).catch((err) => console.error("[fees] could not charge", trade.code, err));
-  await audit({ actorId, action: "trade.released", targetType: "trade", targetId: trade.id, meta: { code: trade.code, reason, amountPhp: Number(trade.amountPhp), provider: trade.paymentProvider } });
+  await audit({ actorId, action: "trade.released", targetType: "trade", targetId: trade.id, meta: { code: trade.code, reason, amountAed: Number(trade.amountAed), provider: trade.paymentProvider } });
   const line =
     reason === "auto_release"
       ? "Payment released to the seller automatically, seven days after shipping with no dispute opened."

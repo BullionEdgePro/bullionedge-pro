@@ -4,7 +4,7 @@ import { Spotlight } from "@/components/product/spotlight";
 import { Badge, ProductBadge, TierBadge } from "@/components/ui/badge";
 import { GOLD_TYPES, labelOf } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { gramsLabel, purityLabel } from "@/lib/server/marketplace/describe";
 import type { ListingCard as Card } from "@/lib/server/marketplace/listings";
 import { premiumLabel } from "@/lib/server/marketplace/valuation";
@@ -47,15 +47,15 @@ export function ListingCard({ card, saved, signedIn, priority = false }: { card:
           <h3 className="line-clamp-2 font-sans text-[0.95rem] leading-snug font-semibold text-fg">{card.title}</h3>
 
           <div className="mt-auto pt-2">
-            {v.pricePhp !== null ? (
-              <p className="font-display text-2xl leading-none text-gold tabular">{formatPeso(v.pricePhp)}</p>
+            {v.priceAed !== null ? (
+              <p className="font-display text-2xl leading-none text-gold tabular">{formatAed(v.priceAed)}</p>
             ) : (
               <p className="text-sm text-muted">Price updates when live prices return</p>
             )}
             {v.premiumPct !== null && (
               <p className={cn("mt-1.5 text-xs font-semibold tabular", v.belowMelt ? "text-danger" : v.premiumPct < 0 ? "text-warning" : "text-muted")}>
                 {premiumLabel(v.premiumPct)}
-                {v.meltPhp !== null && <span className="font-normal text-muted"> · melt {formatPeso(v.meltPhp)}</span>}
+                {v.meltAed !== null && <span className="font-normal text-muted"> · melt {formatAed(v.meltAed)}</span>}
               </p>
             )}
             {v.belowMelt && (

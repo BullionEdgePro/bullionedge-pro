@@ -14,7 +14,7 @@ export const createAlertSchema = z
     target: z
       .string()
       .trim()
-      .transform((s) => Number(s.replace(/[₱,\s]/g, "") || "NaN"))
+      .transform((s) => Number(s.replace(/AED|[,\s]/gi, "") || "NaN"))
       .pipe(
         z
           .number({ error: "Enter a price per gram." })

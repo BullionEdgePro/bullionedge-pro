@@ -72,7 +72,7 @@ function oneOf<T extends string>(value: string | undefined, allowed: readonly T[
 
 function positive(value: string | undefined, max: number): number | null {
   if (!value) return null;
-  const n = Number(value.replace(/[,₱\s]/g, ""));
+  const n = Number(value.replace(/AED|[,\s]/gi, ""));
   return Number.isFinite(n) && n > 0 ? Math.min(n, max) : null;
 }
 

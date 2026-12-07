@@ -15,11 +15,11 @@ import {
   DASH,
   findPublicSpread,
   finenessRows,
-  formatManilaDate,
-  formatManilaDateTime,
+  formatDubaiDate,
+  formatDubaiDateTime,
   formatPct,
   formatPerGram,
-  formatPesoChange,
+  formatAedChange,
   formatUsd,
   karatRows,
   marketStatus,
@@ -29,17 +29,18 @@ import { getMarket } from "@/lib/server/prices/engine";
 import { getPerformance, historyCoverage } from "@/lib/server/prices/history";
 import { getSpreads } from "@/lib/server/prices/spreads";
 import { getSession } from "@/lib/server/session";
+import { CURRENCY } from "@/config/currency";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Gold price per gram in the Philippines today",
+  title: "Gold price per gram in Dubai today",
   description:
-    "Today's gold price per gram in pesos for 24K, 22K, 21K, 18K, 14K and 10K, plus silver, platinum and palladium: live spot in USD/oz, USD/PHP, 24-hour change, charts and a karat table.",
+    "Today's gold price per gram in dirhams for 24K, 22K, 21K, 18K, 14K and 10K, plus silver, platinum and palladium: live spot in USD/oz, 24-hour change, charts and a karat table.",
   alternates: { canonical: "/prices" },
   openGraph: {
-    title: "Gold price per gram in the Philippines today",
-    description: "Live ₱ per gram for every karat, with charts, performance and the formula behind each number.",
+    title: "Gold price per gram in Dubai today",
+    description: "Live AED per gram for every karat, with charts, performance and the formula behind each number.",
   },
 };
 
@@ -52,12 +53,12 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
 
   const [session, market, spreads, coverage] = await Promise.all([getSession(), getMarket(), getSpreads(), historyCoverage()]);
   const current = market.metals[metal];
-  const performance = current ? await getPerformance(metal, current.phpPerGram) : null;
+  const performance = current ? await getPerformance(metal, current.aedPerGram) : null;
   const status = marketStatus(market);
 
   const gold = market.metals.gold;
   const goldSpreads = spreads.filter((s) => s.metal === "gold" && s.productType === "jewelry");
-  const karats = karatRows(gold?.phpPerGram ?? null);
+  const karats = karatRows(gold?.aedPerGram ?? null);
 
   const sources = [...new Set(Object.values(market.metals).flatMap((m) => (m ? [m.source] : [])))];
   const base = env().BETTER_AUTH_URL.replace(/\/$/, "");
@@ -68,10 +69,10 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         "@type": "WebPage",
         "@id": `${base}/prices`,
         url: `${base}/prices`,
-        name: "Gold price per gram in the Philippines today",
-        description: "Live per-gram prices of gold, silver, platinum and palladium in Philippine pesos.",
+        name: "Gold price per gram in Dubai today",
+        description: "Live per-gram prices of gold, silver, platinum and palladium in UAE dirhams.",
         dateModified: market.checkedAt,
-        inLanguage: "en-PH",
+        inLanguage: "en-AE",
         publisher: { "@type": "Organization", name: brand.publicName, url: base },
       },
       {
@@ -94,9 +95,9 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-16">
           <Reveal>
             <p className="font-display text-xs tracking-[0.32em] text-champagne uppercase">Market data</p>
-            <h1 className="mt-4 max-w-3xl text-3xl text-pearl sm:text-5xl">Gold price per gram in the Philippines today</h1>
+            <h1 className="mt-4 max-w-3xl text-3xl text-pearl sm:text-5xl">Gold price per gram in Dubai today</h1>
             <p className="measure mt-5 text-muted">
-              Live melt value in pesos for every karat, worked out from the world spot price and today&rsquo;s exchange rate. It is the
+              Live melt value in dirhams for every karat, worked out from the world spot price and the fixed dirham rate. It is the
               value of the metal alone: what a dealer pays or charges will differ.
             </p>
             <MarketStatusLine status={status} className="mt-5" />
@@ -127,7 +128,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     <span className="text-xs text-muted">{m.symbol}</span>
                   </span>
                   <span className="tabular mt-3 block text-lg font-semibold whitespace-nowrap text-fg sm:text-2xl">
-                    {formatPerGram(p?.phpPerGram)}
+                    {formatPerGram(p?.aedPerGram)}
                     <span className="text-sm font-normal text-muted">/g</span>
                   </span>
                   <span className="tabular mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted">
@@ -139,8 +140,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
             })}
           </nav>
           <p className="tabular mt-3 text-xs text-muted">
-            Pure metal per gram · USD/PHP {market.usdPhp ? market.usdPhp.toFixed(4) : DASH}
-            {market.fxSource ? ` (${market.fxSource})` : ""} · 24h change needs a day of our own readings, so it may show {DASH} at first.
+            Pure metal per gram · USD/AED {market.usdAed ? market.usdAed.toFixed(4) : DASH} (fixed peg) · 24h change needs a day of our own readings, so it may show {DASH} at first.
           </p>
         </section>
 
@@ -158,7 +158,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
 
             <div className="lg:col-span-4">
               <h2 className="text-2xl text-fg sm:text-3xl">Performance</h2>
-              <p className="mt-2 text-sm text-muted">{metalInfo.label}, ₱ per gram of pure metal, against the close on each date.</p>
+              <p className="mt-2 text-sm text-muted">{metalInfo.label}, AED per gram of pure metal, against the close on each date.</p>
               <table className="tabular mt-6 w-full text-sm">
                 <caption className="sr-only">{metalInfo.label} price change over time</caption>
                 <thead>
@@ -167,7 +167,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                       Period
                     </th>
                     <th scope="col" className="py-2 text-right font-medium">
-                      ₱ / g
+                      AED / g
                     </th>
                     <th scope="col" className="py-2 text-right font-medium">
                       %
@@ -180,8 +180,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                       <th scope="row" className="py-3 text-left font-medium text-fg">
                         {row.label}
                       </th>
-                      <td className={cn("py-3 text-right", row.changePhp == null ? "text-muted" : row.changePhp >= 0 ? "text-success" : "text-danger")}>
-                        {formatPesoChange(row.changePhp)}
+                      <td className={cn("py-3 text-right", row.changeAed == null ? "text-muted" : row.changeAed >= 0 ? "text-success" : "text-danger")}>
+                        {formatAedChange(row.changeAed)}
                       </td>
                       <td className={cn("py-3 text-right", row.changePct == null ? "text-muted" : row.changePct >= 0 ? "text-success" : "text-danger")}>
                         {formatPct(row.changePct)}
@@ -193,7 +193,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
               {!performance ? <p className="mt-4 text-sm text-warning">No current {metalInfo.label.toLowerCase()} price to compare against.</p> : null}
               <p className="mt-4 text-xs text-muted">
                 {DASH} means our history doesn&rsquo;t reach back that far yet
-                {coverage[metal] ? ` (it starts ${formatManilaDate(coverage[metal]!)})` : ""}.
+                {coverage[metal] ? ` (it starts ${formatDubaiDate(coverage[metal]!)})` : ""}.
               </p>
             </div>
           </div>
@@ -224,7 +224,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     Parts per 24
                   </th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Melt value ₱/g
+                    Melt value AED/g
                   </th>
                   {goldSpreads.length ? (
                     <>
@@ -248,11 +248,11 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                       </th>
                       <td className="px-4 py-3 text-right text-muted">{row.purityPct.toFixed(1)}%</td>
                       <td className="px-4 py-3 text-right text-muted">{row.partsPer24}</td>
-                      <td className="px-4 py-3 text-right font-semibold text-fg">{formatPerGram(row.phpPerGram)}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-fg">{formatPerGram(row.aedPerGram)}</td>
                       {goldSpreads.length ? (
                         <>
-                          <td className="px-4 py-3 text-right text-fg">{s && row.phpPerGram ? formatPerGram(row.phpPerGram * s.buyRatio) : DASH}</td>
-                          <td className="px-4 py-3 text-right text-fg">{s && row.phpPerGram ? formatPerGram(row.phpPerGram * s.sellRatio) : DASH}</td>
+                          <td className="px-4 py-3 text-right text-fg">{s && row.aedPerGram ? formatPerGram(row.aedPerGram * s.buyRatio) : DASH}</td>
+                          <td className="px-4 py-3 text-right text-fg">{s && row.aedPerGram ? formatPerGram(row.aedPerGram * s.sellRatio) : DASH}</td>
                         </>
                       ) : null}
                     </tr>
@@ -271,7 +271,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
           <div className="mt-16 grid gap-8 md:grid-cols-3">
             {OTHER.map((m) => {
               const p = market.metals[m];
-              const rows = finenessRows(m, p?.phpPerGram ?? null);
+              const rows = finenessRows(m, p?.aedPerGram ?? null);
               const own = spreads.filter((s) => s.metal === m && s.productType === "jewelry");
               const label = METALS.find((x) => x.value === m)!.label;
               return (
@@ -285,7 +285,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                           Fineness
                         </th>
                         <th scope="col" className="py-2 text-right font-medium">
-                          ₱/g
+                          AED/g
                         </th>
                         {own.length ? (
                           <th scope="col" className="py-2 text-right font-medium">
@@ -302,8 +302,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                             <th scope="row" className="py-2.5 text-left font-medium text-fg">
                               {r.permille} <span className="font-normal text-muted">({r.purityPct.toFixed(1)}%)</span>
                             </th>
-                            <td className="py-2.5 text-right text-fg">{formatPerGram(r.phpPerGram)}</td>
-                            {own.length ? <td className="py-2.5 text-right text-fg">{s && r.phpPerGram ? formatPerGram(r.phpPerGram * s.buyRatio) : DASH}</td> : null}
+                            <td className="py-2.5 text-right text-fg">{formatPerGram(r.aedPerGram)}</td>
+                            {own.length ? <td className="py-2.5 text-right text-fg">{s && r.aedPerGram ? formatPerGram(r.aedPerGram * s.buyRatio) : DASH}</td> : null}
                           </tr>
                         );
                       })}
@@ -341,17 +341,17 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
             </summary>
             <div className="mt-4 grid gap-3 text-sm text-muted">
               <p className="tabular rounded-lg bg-surface-sunk px-4 py-3 text-fg">
-                ₱ per gram = (USD per troy ounce × USD/PHP) ÷ {GRAMS_PER_TROY_OUNCE} × purity
+                AED per gram = (USD per troy ounce × USD/AED) ÷ {GRAMS_PER_TROY_OUNCE} × purity
               </p>
               <p>
-                Spot prices are quoted in US dollars per troy ounce ({GRAMS_PER_TROY_OUNCE} g). We convert to pesos with the day&rsquo;s
-                USD/PHP rate, divide by the grams in a troy ounce, then multiply by the purity: 0.999 for 24K, 0.916 for 22K, 0.875 for 21K,
+                Spot prices are quoted in US dollars per troy ounce ({GRAMS_PER_TROY_OUNCE} g). We convert to dirhams at the fixed
+                rate of {CURRENCY.usdPeg} per dollar, divide by the grams in a troy ounce, then multiply by the purity: 0.999 for 24K, 0.916 for 22K, 0.875 for 21K,
                 0.75 for 18K and so on.
               </p>
-              {gold && market.usdPhp ? (
+              {gold && market.usdAed ? (
                 <p className="tabular">
-                  Today, 18K: ({formatUsd(gold.usdPerOz)} × {market.usdPhp.toFixed(4)}) ÷ {GRAMS_PER_TROY_OUNCE} × 0.75 ={" "}
-                  <span className="text-fg">{formatPerGram(gold.phpPerGram * 0.75)}</span> per gram.
+                  Today, 18K: ({formatUsd(gold.usdPerOz)} × {market.usdAed.toFixed(4)}) ÷ {GRAMS_PER_TROY_OUNCE} × 0.75 ={" "}
+                  <span className="text-fg">{formatPerGram(gold.aedPerGram * 0.75)}</span> per gram.
                 </p>
               ) : null}
               <p>
@@ -365,8 +365,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
             <h2 className="font-display text-lg text-fg">Sources</h2>
             <ul className="mt-3 grid gap-1.5">
               <li>Metals: {sources.length ? sources.join(", ") : "unavailable right now"}</li>
-              <li>USD/PHP: {market.fxSource ?? "unavailable right now"}</li>
-              <li className="tabular">Last checked: {formatManilaDateTime(market.checkedAt)} (Manila)</li>
+              <li>USD/AED: fixed at {CURRENCY.usdPeg} (UAE Central Bank peg)</li>
+              <li className="tabular">Last checked: {formatDubaiDateTime(market.checkedAt)} (Dubai time)</li>
             </ul>
             {market.notes.length ? (
               <ul className="mt-3 grid gap-1 text-xs">

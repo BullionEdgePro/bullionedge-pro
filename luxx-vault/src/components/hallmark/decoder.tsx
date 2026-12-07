@@ -7,11 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { COMMON_STAMPS, decodeHallmarks, type Colour, type HallmarkMetal } from "@/lib/hallmarks";
+import { formatAed } from "@/lib/money";
 
-type Prices = Partial<Record<HallmarkMetal, { phpPerGram: number } | null>>;
+type Prices = Partial<Record<HallmarkMetal, { aedPerGram: number } | null>>;
 type MarketJson = { metals?: Prices; checkedAt?: string; delayed?: boolean };
 
-const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const COLOURS: { value: Colour; label: string; swatch: string }[] = [
   { value: "yellow", label: "Yellow or rose", swatch: "linear-gradient(135deg,#f0dba6,#c9a45e 55%,#b87a5b)" },
@@ -42,7 +42,7 @@ export function HallmarkDecoder() {
   }, []);
 
   const d = useMemo(() => decodeHallmarks(text, colour), [text, colour]);
-  const pure = d.reading ? market?.metals?.[d.reading.metal]?.phpPerGram ?? null : null;
+  const pure = d.reading ? market?.metals?.[d.reading.metal]?.aedPerGram ?? null : null;
   const perGram = d.reading && pure ? pure * d.reading.purity : null;
 
   function tap(stamp: string) {
@@ -144,7 +144,7 @@ export function HallmarkDecoder() {
               )}
               <div>
                 <p className="text-xs text-muted">Metal value per gram, if genuine</p>
-                <p className="font-display text-4xl text-fg tabular">{perGram ? peso.format(perGram) : market ? "—" : "…"}</p>
+                <p className="font-display text-4xl text-fg tabular">{perGram ? formatAed(perGram, true) : market ? "—" : "…"}</p>
               </div>
             </div>
           )}

@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useMotionTier } from "@/hooks/use-motion-tier";
 import { cn } from "@/lib/cn";
 import { purityFromKarat, type Market } from "@/lib/market";
-import { KARATS, phpPerGram, type Karat } from "@/lib/pricing";
-import { formatManilaDateTime, formatManilaTime } from "@/lib/prices-format";
+import { KARATS, aedPerGram, type Karat } from "@/lib/pricing";
+import { formatDubaiDateTime, formatDubaiTime } from "@/lib/prices-format";
 import { useSamplePrice } from "@/lib/sample-price";
 import { CENTERED, type BarLayout } from "./bar-layout";
 import { RollingNumber } from "./rolling-number";
@@ -19,7 +19,7 @@ import { RollingNumber } from "./rolling-number";
 // three.js only loads for devices that get the full experience.
 const GoldBarCanvas = dynamic(() => import("./gold-bar"), { ssr: false });
 
-const whole = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
+const whole = new Intl.NumberFormat("en-AE", { maximumFractionDigits: 0 });
 
 /** Cinzel SemiBold digit advance widths (em), measured from the font file. Cinzel has no tabular figures. */
 const CINZEL_DIGITS = { "0": 0.634, "1": 0.376, "2": 0.596, "3": 0.543, "4": 0.607, "5": 0.536, "6": 0.607, "7": 0.53, "8": 0.586, "9": 0.607 } as const;
@@ -29,7 +29,7 @@ const HERO_KARATS = KARATS.filter((k) => k >= 14);
 type CaptionFor = (karat: Karat) => { tone: "info" | "warning"; text: ReactNode };
 
 /**
- * "The Living Gram": today's ₱ per gram in huge molten numerals over a 3D
+ * "The Living Gram": today's AED per gram in huge molten numerals over a 3D
  * gold bar that turns with scroll and sinks into the section below.
  *
  * The stage is shared by the prototype (sample price, /design-system/hero)
@@ -42,7 +42,7 @@ function LivingGramStage({
   children,
   headingId = "living-gram-title",
 }: {
-  /** ₱ per gram of pure gold; null when there is no price to show. */
+  /** AED per gram of pure gold; null when there is no price to show. */
   purePerGram: number | null;
   caption: CaptionFor;
   actions: ReactNode;
@@ -163,7 +163,7 @@ function LivingGramStage({
               Today&rsquo;s gold, per gram <span className="sr-only">({karat}K)</span>
             </h1>
             <p className="mt-2 flex items-start font-display font-semibold tracking-tight" aria-live="polite">
-              <span className="mt-[0.2em] mr-1 text-[clamp(1.5rem,5vw,4rem)] text-gold-metal">₱</span>
+              <span className="mt-[0.35em] mr-2 text-[clamp(1.1rem,3.5vw,2.75rem)] tracking-wide text-gold-metal">AED</span>
               <RollingNumber
                 value={perGram ? whole.format(perGram) : "—"}
                 digitWidths={CINZEL_DIGITS}
@@ -246,10 +246,10 @@ export function LivingGram({ children }: { children?: ReactNode }) {
   const price = useSamplePrice();
   return (
     <LivingGramStage
-      purePerGram={phpPerGram(price.usdPerOz, price.usdPhp)}
+      purePerGram={aedPerGram(price.usdPerOz)}
       caption={() => ({
         tone: "info",
-        text: `Sample price for design review · spot $${whole.format(price.usdPerOz)}/oz · ₱${price.usdPhp.toFixed(2)} per $`,
+        text: `Sample price for design review · spot $${whole.format(price.usdPerOz)}/oz`,
       })}
       actions={
         <>
@@ -277,22 +277,22 @@ export function LiveLivingGram({ initial, actions, children }: { initial: Market
   const gold = market?.metals.gold ?? null;
 
   const caption: CaptionFor = (karat) => {
-    if (!gold || !market?.usdPhp) {
+    if (!market || !gold) {
       return { tone: "warning", text: "Gold prices are unavailable right now. Please check again in a few minutes." };
     }
     const purity = `${karat}K at ${(purityFromKarat(karat) * 100).toFixed(1)}% gold`;
-    const basis = `spot $${whole.format(gold.usdPerOz)}/oz · ₱${market.usdPhp.toFixed(2)} per $`;
+    const basis = `spot $${whole.format(gold.usdPerOz)}/oz`;
     if (market.delayed || stale) {
-      return { tone: "warning", text: `Prices delayed · last update ${formatManilaDateTime(market.checkedAt)} · ${purity}` };
+      return { tone: "warning", text: `Prices delayed · last update ${formatDubaiDateTime(market.checkedAt)} · ${purity}` };
     }
     if (market.marketClosed) {
       return { tone: "info", text: `Markets closed · last close · ${purity} · ${basis}` };
     }
-    return { tone: "info", text: `Live melt value · ${purity} · ${basis} · ${formatManilaTime(market.checkedAt)}` };
+    return { tone: "info", text: `Live melt value · ${purity} · ${basis} · ${formatDubaiTime(market.checkedAt)}` };
   };
 
   return (
-    <LivingGramStage purePerGram={gold?.phpPerGram ?? null} caption={caption} actions={actions}>
+    <LivingGramStage purePerGram={gold?.aedPerGram ?? null} caption={caption} actions={actions}>
       {children}
     </LivingGramStage>
   );

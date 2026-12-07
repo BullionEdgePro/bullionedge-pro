@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Market } from "@/lib/market";
 import { purityFromKarat } from "@/lib/market";
-import { DASH, formatManilaTime, formatPerGram } from "@/lib/prices-format";
+import { DASH, formatDubaiTime, formatPerGram } from "@/lib/prices-format";
 import { Change } from "./change";
 import { useLiveMarket } from "./use-live-market";
 
@@ -14,12 +14,11 @@ function items(market: Market | null): Item[] {
   const g = market?.metals.gold ?? null;
   const per = (metal: "silver" | "platinum" | "palladium") => market?.metals[metal] ?? null;
   return [
-    { label: "Gold 24K", value: formatPerGram(g ? g.phpPerGram * purityFromKarat(24) : null), change: g?.change24hPct },
-    { label: "Gold 18K", value: formatPerGram(g ? g.phpPerGram * purityFromKarat(18) : null), change: g?.change24hPct },
-    { label: "Silver", value: formatPerGram(per("silver")?.phpPerGram), change: per("silver")?.change24hPct },
-    { label: "Platinum", value: formatPerGram(per("platinum")?.phpPerGram), change: per("platinum")?.change24hPct },
-    { label: "Palladium", value: formatPerGram(per("palladium")?.phpPerGram), change: per("palladium")?.change24hPct },
-    { label: "USD/PHP", value: market?.usdPhp ? `₱${market.usdPhp.toFixed(2)}` : DASH, change: null },
+    { label: "Gold 24K", value: formatPerGram(g ? g.aedPerGram * purityFromKarat(24) : null), change: g?.change24hPct },
+    { label: "Gold 18K", value: formatPerGram(g ? g.aedPerGram * purityFromKarat(18) : null), change: g?.change24hPct },
+    { label: "Silver", value: formatPerGram(per("silver")?.aedPerGram), change: per("silver")?.change24hPct },
+    { label: "Platinum", value: formatPerGram(per("platinum")?.aedPerGram), change: per("platinum")?.change24hPct },
+    { label: "Palladium", value: formatPerGram(per("palladium")?.aedPerGram), change: per("palladium")?.change24hPct },
   ];
 }
 
@@ -31,7 +30,7 @@ function Row({ list, hidden }: { list: Item[]; hidden?: boolean }) {
           <span className="font-display tracking-[0.16em] text-pearl/60 uppercase">{it.label}</span>
           <span className="tabular font-semibold text-pearl">
             {it.value}
-            {it.label !== "USD/PHP" && it.value !== DASH ? <span className="font-normal text-pearl/50">/g</span> : null}
+            {it.value !== DASH ? <span className="font-normal text-pearl/50">/g</span> : null}
           </span>
           <Change pct={it.change} className="text-[0.7rem]" />
           <span aria-hidden className="ml-4 text-champagne/40 sm:ml-5">
@@ -59,7 +58,7 @@ export function PriceTicker({ initial, className }: { initial?: Market; classNam
       ? { tone: "warning", text: "Prices delayed" }
       : market.marketClosed
         ? { tone: "muted", text: `Markets closed · last close` }
-        : { tone: "live", text: `Live · ${formatManilaTime(market.checkedAt)}` };
+        : { tone: "live", text: `Live · ${formatDubaiTime(market.checkedAt)}` };
 
   return (
     <div

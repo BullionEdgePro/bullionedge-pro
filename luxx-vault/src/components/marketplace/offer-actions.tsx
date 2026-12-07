@@ -37,7 +37,7 @@ export function OfferActions({ offerId, side, amountLabel }: { offerId: string; 
           {({ fieldErrors, state }) =>
             state?.ok ? null : (
               <>
-                <Field label="Your counter-offer (₱)" error={fieldErrors.amount}>
+                <Field label="Your counter-offer (AED)" error={fieldErrors.amount}>
                   {(p) => <Input {...p} name="amount" inputMode="numeric" className="tabular" autoFocus required />}
                 </Field>
                 <Field label="Note (optional)">{(p) => <Input {...p} name="message" maxLength={500} />}</Field>

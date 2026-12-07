@@ -16,8 +16,8 @@ import { requireRole } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Review verification" };
 
-const fmt = (d: Date | null | undefined) => (d ? d.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" }) : "—");
-const day = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-PH", { dateStyle: "medium", timeZone: "UTC" }) : "—");
+const fmt = (d: Date | null | undefined) => (d ? d.toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }) : "—");
+const day = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-AE", { dateStyle: "medium", timeZone: "UTC" }) : "—");
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (

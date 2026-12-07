@@ -4,6 +4,7 @@ import { audit } from "@/lib/server/audit";
 import { db } from "@/lib/server/db";
 import { notify, type NotifyInput } from "@/lib/server/notify";
 import { OPEN_STATUSES, coveredInstallments, money, statusAfterPayment, statusLabel } from "@/lib/shop";
+import { formatAed } from "@/lib/money";
 
 /** Staff who look after shop orders: told about new orders and receipts to check. */
 export const ORDER_STAFF: readonly Role[] = ["support", "admin", "super_admin"];
@@ -39,9 +40,9 @@ export async function cancelShopOrder(orderId: string, reason: string, actorId: 
   await releaseStock(orderId);
   // Receipts still waiting for a check no longer apply.
   await db.shopPayment.updateMany({ where: { orderId, status: "submitted" }, data: { status: "rejected", reviewNote: "Order cancelled", reviewedAt: new Date() } });
-  const o = await db.shopOrder.findUniqueOrThrow({ where: { id: orderId }, select: { code: true, buyerId: true, paidPhp: true } });
-  await audit({ actorId, action: "shop.order.cancelled", targetType: "shop_order", targetId: orderId, meta: { code: o.code, reason, paidPhp: Number(o.paidPhp) } });
-  const refund = Number(o.paidPhp) > 0 ? ` We'll return the ₱${Number(o.paidPhp).toLocaleString("en-PH")} you paid; staff will contact you about it.` : "";
+  const o = await db.shopOrder.findUniqueOrThrow({ where: { id: orderId }, select: { code: true, buyerId: true, paidAed: true } });
+  await audit({ actorId, action: "shop.order.cancelled", targetType: "shop_order", targetId: orderId, meta: { code: o.code, reason, paidAed: Number(o.paidAed) } });
+  const refund = Number(o.paidAed) > 0 ? ` We'll return the ${formatAed(Number(o.paidAed))} you paid; staff will contact you about it.` : "";
   await notify(o.buyerId, { kind: "order_update", title: `Order cancelled · ${o.code}`, body: `${reason}${refund}`, href: `/account/orders/${o.code}`, channels: ["email"] });
   return true;
 }
@@ -53,7 +54,7 @@ export async function cancelShopOrder(orderId: string, reason: string, actorId: 
  */
 export async function sweepUnpaidOrders(): Promise<number> {
   const stale = await db.shopOrder.findMany({
-    where: { status: "pending_payment", paidPhp: 0, payBy: { lt: new Date() }, payments: { none: { status: "submitted" } } },
+    where: { status: "pending_payment", paidAed: 0, payBy: { lt: new Date() }, payments: { none: { status: "submitted" } } },
     select: { id: true },
     take: 50,
   });
@@ -72,23 +73,23 @@ export async function sweepUnpaidOrders(): Promise<number> {
 export async function recomputeShopOrder(orderId: string): Promise<{ from: string; to: string }> {
   const order = await db.shopOrder.findUniqueOrThrow({
     where: { id: orderId },
-    include: { payments: { select: { status: true, amountPhp: true } }, installments: { select: { seq: true, amountPhp: true, paidAt: true } } },
+    include: { payments: { select: { status: true, amountAed: true } }, installments: { select: { seq: true, amountAed: true, paidAt: true } } },
   });
-  const paid = money(order.payments.filter((p) => p.status === "confirmed").reduce((s, p) => s + Number(p.amountPhp), 0));
+  const paid = money(order.payments.filter((p) => p.status === "confirmed").reduce((s, p) => s + Number(p.amountAed), 0));
   const hasSubmitted = order.payments.some((p) => p.status === "submitted");
   const to = statusAfterPayment(
-    { status: order.status, plan: order.plan, paymentMethod: order.paymentMethod, totalPhp: Number(order.totalPhp), downPaymentPhp: order.downPaymentPhp === null ? null : Number(order.downPaymentPhp) },
+    { status: order.status, plan: order.plan, paymentMethod: order.paymentMethod, totalAed: Number(order.totalAed), downPaymentAed: order.downPaymentAed === null ? null : Number(order.downPaymentAed) },
     paid,
     hasSubmitted,
   );
-  const fullyPaid = paid + 0.004 >= Number(order.totalPhp);
+  const fullyPaid = paid + 0.004 >= Number(order.totalAed);
   await db.shopOrder.update({
     where: { id: orderId },
-    data: { paidPhp: paid, status: to, paidAt: fullyPaid ? (order.paidAt ?? new Date()) : null, ...(paid > 0 ? { payBy: null } : {}) },
+    data: { paidAed: paid, status: to, paidAt: fullyPaid ? (order.paidAt ?? new Date()) : null, ...(paid > 0 ? { payBy: null } : {}) },
   });
   if (order.installments.length) {
     const covered = coveredInstallments(
-      order.installments.map((i) => ({ seq: i.seq, amountPhp: Number(i.amountPhp) })),
+      order.installments.map((i) => ({ seq: i.seq, amountAed: Number(i.amountAed) })),
       paid,
     );
     const now = new Date();
@@ -130,7 +131,7 @@ export async function remindDueInstallments(): Promise<number> {
     await notify(i.order.buyerId, {
       kind: "order_update",
       title: `Layaway payment due · ${i.order.code}`,
-      body: `Payment ${i.seq} of ₱${Number(i.amountPhp).toLocaleString("en-PH")} is due on ${i.dueAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila", day: "numeric", month: "long" })}.`,
+      body: `Payment ${i.seq} of ${formatAed(Number(i.amountAed))} is due on ${i.dueAt.toLocaleDateString("en-AE", { timeZone: "Asia/Dubai", day: "numeric", month: "long" })}.`,
       href: `/account/orders/${i.order.code}`,
       channels: ["email"],
     });

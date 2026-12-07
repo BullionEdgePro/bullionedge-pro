@@ -2,7 +2,7 @@ import { TradeTimeline } from "@/components/marketplace/trade-timeline";
 import { MediaImage } from "@/components/marketplace/media-image";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { PAYMENT_METHODS, coveredInstallments, type PaymentMethod } from "@/lib/shop";
 import { mediaUrl } from "@/lib/server/media";
 import type { Prisma } from "@/generated/prisma/client";
@@ -15,7 +15,7 @@ export const orderInclude = {
 } satisfies Prisma.ShopOrderInclude;
 export type FullOrder = Prisma.ShopOrderGetPayload<{ include: typeof orderInclude }>;
 
-const when = (d: Date) => d.toLocaleDateString("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" });
+const when = (d: Date) => d.toLocaleDateString("en-AE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
 
 /** The order's path as a gold thread: placed, paid (or confirmed), handed over, done. */
 export function OrderTimeline({ order }: { order: FullOrder }) {
@@ -30,7 +30,7 @@ export function OrderTimeline({ order }: { order: FullOrder }) {
       ]
     : [
         { key: "placed", label: "Order placed", at: order.createdAt },
-        ...(order.plan === "layaway" ? [{ key: "down", label: "Down payment in", detail: order.downPaymentPhp ? formatPeso(Number(order.downPaymentPhp)) : null }] : []),
+        ...(order.plan === "layaway" ? [{ key: "down", label: "Down payment in", detail: order.downPaymentAed ? formatAed(Number(order.downPaymentAed)) : null }] : []),
         { key: "paid", label: "Paid in full", at: order.paidAt },
         { key: "handover", label: handover, detail: order.trackingNumber ? `${order.courier} · ${order.trackingNumber}` : null },
         { key: "done", label: "Completed", at: order.completedAt },
@@ -38,7 +38,7 @@ export function OrderTimeline({ order }: { order: FullOrder }) {
   const rank: Record<string, number> = cod
     ? { awaiting_confirmation: 1, preparing: 2, ready: 3, shipped: 3, completed: 4 }
     : order.plan === "layaway"
-      ? { pending_payment: 1, payment_review: Number(order.paidPhp) > 0 ? 2 : 1, layaway: 2, preparing: 3, ready: 4, shipped: 4, completed: 5 }
+      ? { pending_payment: 1, payment_review: Number(order.paidAed) > 0 ? 2 : 1, layaway: 2, preparing: 3, ready: 4, shipped: 4, completed: 5 }
       : { pending_payment: 1, payment_review: 1, preparing: 2, ready: 3, shipped: 3, completed: 4 };
   return (
     <TradeTimeline
@@ -64,35 +64,35 @@ export function OrderItems({ order }: { order: FullOrder }) {
               <span className="line-clamp-2 font-semibold">{i.title}</span>
               <span className="text-xs text-muted tabular">
                 {i.code} · {Number(i.weightGrams)} g{i.karat ? ` · ${i.karat}K` : ""}
-                {i.quantity > 1 ? ` · ${i.quantity} × ${formatPeso(Number(i.unitPricePhp))}` : ""}
+                {i.quantity > 1 ? ` · ${i.quantity} × ${formatAed(Number(i.unitPriceAed))}` : ""}
               </span>
             </span>
-            <span className="font-semibold tabular">{formatPeso(Number(i.unitPricePhp) * i.quantity)}</span>
+            <span className="font-semibold tabular">{formatAed(Number(i.unitPriceAed) * i.quantity)}</span>
           </li>
         ))}
       </ul>
       <dl className="grid gap-1.5 border-t border-line pt-3 text-sm tabular">
         <div className="flex justify-between">
           <dt className="text-muted">Subtotal</dt>
-          <dd>{formatPeso(Number(order.subtotalPhp), true)}</dd>
+          <dd>{formatAed(Number(order.subtotalAed), true)}</dd>
         </div>
         {order.fulfilment === "delivery" && (
           <div className="flex justify-between">
             <dt className="text-muted">Delivery</dt>
-            <dd>{Number(order.deliveryFeePhp) > 0 ? formatPeso(Number(order.deliveryFeePhp), true) : "—"}</dd>
+            <dd>{Number(order.deliveryFeeAed) > 0 ? formatAed(Number(order.deliveryFeeAed), true) : "—"}</dd>
           </div>
         )}
         <div className="flex justify-between font-semibold">
           <dt>Total</dt>
-          <dd className="text-gold">{formatPeso(Number(order.totalPhp), true)}</dd>
+          <dd className="text-gold">{formatAed(Number(order.totalAed), true)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted">Paid</dt>
-          <dd>{formatPeso(Number(order.paidPhp), true)}</dd>
+          <dd>{formatAed(Number(order.paidAed), true)}</dd>
         </div>
         <div className="flex justify-between font-semibold">
           <dt>Still to pay</dt>
-          <dd>{formatPeso(Math.max(0, Number(order.totalPhp) - Number(order.paidPhp)), true)}</dd>
+          <dd>{formatAed(Math.max(0, Number(order.totalAed) - Number(order.paidAed)), true)}</dd>
         </div>
       </dl>
       <p className="text-xs text-muted">Prices were locked when the order was placed on {when(order.createdAt)}.</p>
@@ -103,8 +103,8 @@ export function OrderItems({ order }: { order: FullOrder }) {
 export function LayawaySchedule({ order }: { order: FullOrder }) {
   if (!order.installments.length) return null;
   const covered = coveredInstallments(
-    order.installments.map((i) => ({ seq: i.seq, amountPhp: Number(i.amountPhp) })),
-    Number(order.paidPhp),
+    order.installments.map((i) => ({ seq: i.seq, amountAed: Number(i.amountAed) })),
+    Number(order.paidAed),
   );
   const now = new Date();
   return (
@@ -123,7 +123,7 @@ export function LayawaySchedule({ order }: { order: FullOrder }) {
               </span>
               <span className="flex items-center gap-2">
                 {paid ? <Badge tone="success">Paid</Badge> : late ? <Badge tone="danger">Overdue</Badge> : null}
-                <span className="font-semibold">{formatPeso(Number(i.amountPhp))}</span>
+                <span className="font-semibold">{formatAed(Number(i.amountAed))}</span>
               </span>
             </li>
           );
@@ -145,7 +145,7 @@ export function PaymentHistory({ order, staff = false }: { order: FullOrder; sta
         {order.payments.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 last:border-0 last:pb-0">
             <span className="min-w-0">
-              <span className="font-semibold tabular">{formatPeso(Number(p.amountPhp), true)}</span>
+              <span className="font-semibold tabular">{formatAed(Number(p.amountAed), true)}</span>
               <span className="text-muted">
                 {" "}
                 · {label(p.method)} · {when(p.createdAt)}

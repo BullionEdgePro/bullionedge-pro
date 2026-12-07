@@ -49,7 +49,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ co
           form: str(p.form),
           weightGrams: String(Number(p.weightGrams)),
           pricingMode: p.pricingMode === "spot_premium" ? "spot_premium" : "fixed",
-          pricePhp: p.pricePhp === null ? "" : String(Number(p.pricePhp)),
+          priceAed: p.priceAed === null ? "" : String(Number(p.priceAed)),
           premiumPct: p.premiumPct === null ? "" : String(Number(p.premiumPct)),
           description: p.description,
           hasCertificate: p.hasCertificate,

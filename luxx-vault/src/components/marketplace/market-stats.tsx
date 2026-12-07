@@ -14,11 +14,11 @@ export function MarketStatsPanel({ stats }: { stats: MarketStats }) {
       <dl className="mt-4 grid grid-cols-2 gap-4">
         <div>
           <dt className="text-xs text-muted">For sale</dt>
-          <dd className="font-display text-3xl text-fg tabular">{stats.activeListings.toLocaleString("en-PH")}</dd>
+          <dd className="font-display text-3xl text-fg tabular">{stats.activeListings.toLocaleString("en-AE")}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted">Wanted</dt>
-          <dd className="font-display text-3xl text-fg tabular">{stats.openWanted.toLocaleString("en-PH")}</dd>
+          <dd className="font-display text-3xl text-fg tabular">{stats.openWanted.toLocaleString("en-AE")}</dd>
         </div>
       </dl>
       <div className="mt-5 border-t border-line pt-4">

@@ -20,7 +20,7 @@ import { gramsLabel, itemLabel } from "@/lib/server/marketplace/describe";
 import { statsFor } from "@/lib/server/marketplace/stats";
 import { AUTO_RELEASE_DAYS, COURIERS, DISPUTE_REASONS, settleDueTrades, TRADE_STATUS_LABEL } from "@/lib/server/marketplace/trades";
 import { placeLabel } from "@/lib/locations";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { feeFor, feeRateLabel, sellerNet } from "@/lib/fees";
 import { feeRulesOf, getMarketSettings } from "@/lib/server/fees";
 import { requireTier } from "@/lib/server/viewer";
@@ -52,7 +52,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
   const other = role === "buyer" ? t.seller : t.buyer;
   const otherName = other.profile?.displayName ?? other.name;
   const stats = await statsFor([other.id]);
-  const amount = formatPeso(Number(t.amountPhp));
+  const amount = formatAed(Number(t.amountAed));
   const feeRules = feeRulesOf(await getMarketSettings());
   const myReview = t.reviews.find((r) => r.authorId === viewer.userId);
   const openDispute = t.disputes.find((d) => d.status === "open");
@@ -105,16 +105,16 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
           <p className="font-display text-3xl text-gold tabular">{amount}</p>
           {role === "seller" && t.status !== "refunded" && t.status !== "cancelled" && (
             <p className="text-sm text-muted tabular">
-              {t.feePhp !== null ? (
+              {t.feeAed !== null ? (
                 <>
-                  Luxx4less fee {Number(t.feePct)}%: {formatPeso(Number(t.feePhp), true)} · you keep {formatPeso(Number(t.amountPhp) - Number(t.feePhp), true)} ·{" "}
+                  Luxx4less fee {Number(t.feePct)}%: {formatAed(Number(t.feeAed), true)} · you keep {formatAed(Number(t.amountAed) - Number(t.feeAed), true)} ·{" "}
                   <Link href="/account/fees" className="font-semibold text-champagne underline-offset-4 hover:underline">
-                    {t.feeWaivedAt ? "waived" : t.feePaidAt ? "paid" : `due ${t.feeDueAt?.toLocaleDateString("en-PH", { day: "numeric", month: "short", timeZone: "Asia/Manila" }) ?? ""}`}
+                    {t.feeWaivedAt ? "waived" : t.feePaidAt ? "paid" : `due ${t.feeDueAt?.toLocaleDateString("en-AE", { day: "numeric", month: "short", timeZone: "Asia/Dubai" }) ?? ""}`}
                   </Link>
                 </>
               ) : (
                 <>
-                  When it completes: Luxx4less fee {feeRateLabel(feeRules)} ({formatPeso(feeFor(Number(t.amountPhp), feeRules), true)}), you keep {formatPeso(sellerNet(Number(t.amountPhp), feeRules), true)}
+                  When it completes: Luxx4less fee {feeRateLabel(feeRules)} ({formatAed(feeFor(Number(t.amountAed), feeRules), true)}), you keep {formatAed(sellerNet(Number(t.amountAed), feeRules), true)}
                 </>
               )}
             </p>
@@ -193,7 +193,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
                 {FULFILMENT[t.fulfilment]}
                 {t.courier ? `: ${t.courier}, tracking ${t.trackingNumber}` : ""}.
                 {t.fulfilment === "luxx_meetup" && branch ? ` ${branch.address}.` : ""}
-                {t.autoReleaseAt ? ` If nothing is reported, the payment is released on ${t.autoReleaseAt.toLocaleDateString("en-PH", { day: "numeric", month: "long", timeZone: "Asia/Manila" })}.` : ""}
+                {t.autoReleaseAt ? ` If nothing is reported, the payment is released on ${t.autoReleaseAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", timeZone: "Asia/Dubai" })}.` : ""}
               </p>
               {role === "buyer" && <ReceiveForm code={t.code} />}
             </div>
@@ -224,7 +224,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
           {t.status === "released" && (
             <div className="grid gap-5">
               <p className="flex items-center gap-2 text-sm text-success">
-                <ShieldCheck className="size-4" aria-hidden /> Completed {t.releasedAt?.toLocaleDateString("en-PH", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Manila" })}.
+                <ShieldCheck className="size-4" aria-hidden /> Completed {t.releasedAt?.toLocaleDateString("en-AE", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" })}.
               </p>
               {myReview ? (
                 <div className="text-sm">

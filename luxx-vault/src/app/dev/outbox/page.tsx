@@ -75,7 +75,7 @@ export default async function OutboxPage({ searchParams }: { searchParams: Promi
                     {m.channel === "viber" ? <Phone className="size-4 text-champagne" aria-hidden /> : <MessageCircle className="size-4 text-champagne" aria-hidden />}
                     {m.channel === "viber" ? "Viber" : "Messenger"} <span className="font-normal text-muted">to {m.to}</span>
                   </p>
-                  <p className="text-xs text-muted">{m.createdAt.toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</p>
+                  <p className="text-xs text-muted">{m.createdAt.toLocaleString("en-AE", { timeZone: "Asia/Dubai" })}</p>
                 </div>
                 <p className="whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-surface-sunk px-4 py-3 text-sm leading-6" data-testid="outbox-text">
                   {m.text}

@@ -25,7 +25,7 @@ import { REPORT_HIDE_THRESHOLD, valuationOf } from "@/lib/server/marketplace/lis
 import { statsForOne } from "@/lib/server/marketplace/stats";
 import { itemPurity, premiumLabel } from "@/lib/server/marketplace/valuation";
 import { placeLabel } from "@/lib/locations";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { getViewer } from "@/lib/server/viewer";
 import { cn } from "@/lib/cn";
 
@@ -82,7 +82,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
     statsForOne(listing.sellerId),
     viewer ? db.savedListing.findUnique({ where: { userId_listingId: { userId: viewer.userId, listingId: listing.id } } }) : null,
     viewer && !isOwner
-      ? db.offer.findFirst({ where: { listingId: listing.id, fromUserId: viewer.userId, status: "pending", expiresAt: { gt: new Date() } }, select: { amountPhp: true } })
+      ? db.offer.findFirst({ where: { listingId: listing.id, fromUserId: viewer.userId, status: "pending", expiresAt: { gt: new Date() } }, select: { amountAed: true } })
       : null,
   ]);
   const v = valuationOf(listing, spot);
@@ -156,8 +156,8 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
               <div className="rounded-2xl border border-champagne/25 bg-[linear-gradient(135deg,rgb(214_178_110/0.08),transparent_55%)] p-5 sm:p-6">
                 <p className="text-xs font-semibold tracking-wide text-muted uppercase">{v.live ? "Price today" : "Asking price"}</p>
-                {v.pricePhp !== null ? (
-                  <p className="mt-1 font-display text-5xl leading-none text-gold-metal tabular animate-molten">{formatPeso(v.pricePhp)}</p>
+                {v.priceAed !== null ? (
+                  <p className="mt-1 font-display text-5xl leading-none text-gold-metal tabular animate-molten">{formatAed(v.priceAed)}</p>
                 ) : (
                   <p className="mt-2 text-muted">Live prices are unavailable, so this spot-pegged price can&rsquo;t be shown right now.</p>
                 )}
@@ -185,7 +185,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 )}
                 {myOffer && (
                   <p className="mt-4 text-sm text-muted">
-                    You have an offer of <strong className="text-fg tabular">{formatPeso(Number(myOffer.amountPhp))}</strong> waiting.{" "}
+                    You have an offer of <strong className="text-fg tabular">{formatAed(Number(myOffer.amountAed))}</strong> waiting.{" "}
                     <Link href="/account/offers?tab=sent" className="font-semibold text-champagne underline-offset-4 hover:underline">
                       See it
                     </Link>
@@ -196,7 +196,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               <OfferPanel
                 listingId={listing.id}
                 code={listing.code}
-                askingPrice={v.pricePhp}
+                askingPrice={v.priceAed}
                 openToOffers={listing.openToOffers}
                 live={v.live}
                 available={available}
@@ -216,7 +216,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 <h2 id="breakdown-title" className="font-display text-sm tracking-[0.2em] text-champagne uppercase">
                   Live price breakdown
                 </h2>
-                {purity !== null && pureSpot && v.meltPhp !== null ? (
+                {purity !== null && pureSpot && v.meltAed !== null ? (
                   <dl className="mt-4 grid gap-2 text-sm tabular">
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">Weight</dt>
@@ -228,24 +228,24 @@ export default async function ListingPage({ params, searchParams }: Props) {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted">× Pure {listing.metal} spot, per gram</dt>
-                      <dd>{formatPeso(pureSpot, true)}</dd>
+                      <dd>{formatAed(pureSpot, true)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
                       <dt>= Melt value today</dt>
-                      <dd>{formatPeso(v.meltPhp)}</dd>
+                      <dd>{formatAed(v.meltAed)}</dd>
                     </div>
-                    {v.pricePhp !== null && v.premiumPct !== null && (
+                    {v.priceAed !== null && v.premiumPct !== null && (
                       <>
                         <div className="flex justify-between gap-4">
                           <dt className="text-muted">{v.premiumPct >= 0 ? "+ Seller's premium (workmanship, brand, margin)" : "− Below melt"}</dt>
                           <dd>
-                            {formatPeso(Math.abs(v.pricePhp - v.meltPhp))} ({v.premiumPct >= 0 ? "+" : "−"}
+                            {formatAed(Math.abs(v.priceAed - v.meltAed))} ({v.premiumPct >= 0 ? "+" : "−"}
                             {Math.abs(v.premiumPct).toFixed(1)}%)
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-semibold text-gold">
                           <dt>= Price</dt>
-                          <dd>{formatPeso(v.pricePhp)}</dd>
+                          <dd>{formatAed(v.priceAed)}</dd>
                         </div>
                       </>
                     )}
@@ -266,7 +266,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                   <div>
                     <p className="font-semibold text-fg">Luxx-Tested</p>
                     <p className="text-sm text-muted">
-                      {listing.luxxTestResult} · tested at Luxx4less on {listing.luxxTestedAt.toLocaleDateString("en-PH", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Manila" })}
+                      {listing.luxxTestResult} · tested at Luxx4less on {listing.luxxTestedAt.toLocaleDateString("en-AE", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" })}
                     </p>
                   </div>
                 </section>
@@ -314,12 +314,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
           ...(photos[0] ? { image: photos.map((p) => p.url) } : {}),
           ...(listing.metal ? { material: labelOf(METALS, listing.metal) } : {}),
           weight: { "@type": "QuantitativeValue", value: Number(listing.weightGrams), unitCode: "GRM" },
-          ...(v.pricePhp !== null
+          ...(v.priceAed !== null
             ? {
                 offers: {
                   "@type": "Offer",
-                  price: v.pricePhp,
-                  priceCurrency: "PHP",
+                  price: v.priceAed,
+                  priceCurrency: "AED",
                   availability: available ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
                   itemCondition: "https://schema.org/UsedCondition",
                   url: `/marketplace/${listing.code}`,

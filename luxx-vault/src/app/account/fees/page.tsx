@@ -5,7 +5,7 @@ import { FeeReceiptForm } from "@/components/fees/fee-forms";
 import { Badge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { feeRateLabel } from "@/lib/fees";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { feeRulesOf, getMarketSettings, sellerFees } from "@/lib/server/fees";
 import { itemLabel } from "@/lib/server/marketplace/describe";
 import { getShopSettings } from "@/lib/server/shop/settings";
@@ -13,7 +13,7 @@ import { requireViewer } from "@/lib/server/viewer";
 
 export const metadata: Metadata = { title: "Luxx4less fees" };
 
-const day = (d: Date) => d.toLocaleDateString("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" });
+const day = (d: Date) => d.toLocaleDateString("en-AE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
 
 export default async function FeesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const viewer = await requireViewer("/account/fees");
@@ -37,7 +37,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         <p className="flex gap-3 rounded-2xl border border-danger/35 bg-danger-tint p-4 text-sm">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
           <span>
-            <strong className="text-danger">{formatPeso(f.overduePhp, true)} is past due.</strong> New listings, renewals and offers are paused until it&rsquo;s paid. Trades
+            <strong className="text-danger">{formatAed(f.overdueAed, true)} is past due.</strong> New listings, renewals and offers are paused until it&rsquo;s paid. Trades
             already under way carry on as normal.
           </span>
         </p>
@@ -45,7 +45,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
       <section className="grid gap-2 rounded-2xl border border-champagne/35 bg-[linear-gradient(150deg,rgb(214_178_110/0.10),transparent_60%)] p-5 sm:p-6">
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">{f.balance < 0 ? "Credit" : "To pay"}</p>
-        <p className="font-display text-5xl text-gold-metal tabular">{formatPeso(Math.abs(f.balance), true)}</p>
+        <p className="font-display text-5xl text-gold-metal tabular">{formatAed(Math.abs(f.balance), true)}</p>
         <p className="text-sm text-muted">
           {f.balance <= 0
             ? f.balance < 0
@@ -99,12 +99,12 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                       {t.code}
                     </Link>{" "}
                     <span className="text-muted">
-                      · {itemLabel(t)} · sold for {formatPeso(Number(t.amountPhp))} · {t.releasedAt ? day(t.releasedAt) : ""}
+                      · {itemLabel(t)} · sold for {formatAed(Number(t.amountAed))} · {t.releasedAt ? day(t.releasedAt) : ""}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="font-semibold tabular">
-                      {formatPeso(Number(t.feePhp), true)} <span className="text-xs font-normal text-muted">({Number(t.feePct)}%)</span>
+                      {formatAed(Number(t.feeAed), true)} <span className="text-xs font-normal text-muted">({Number(t.feePct)}%)</span>
                     </span>
                     {t.feeWaivedAt ? <Badge tone="neutral">Waived</Badge> : paid ? <Badge tone="success">Paid</Badge> : late ? <Badge tone="danger">Past due</Badge> : <Badge tone="gold">Due {t.feeDueAt ? day(t.feeDueAt) : ""}</Badge>}
                   </span>
@@ -124,7 +124,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             {f.payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0 last:pb-0">
                 <span>
-                  <span className="font-semibold tabular">{formatPeso(Number(p.amountPhp), true)}</span>
+                  <span className="font-semibold tabular">{formatAed(Number(p.amountAed), true)}</span>
                   <span className="text-muted">
                     {" "}
                     · {day(p.createdAt)}

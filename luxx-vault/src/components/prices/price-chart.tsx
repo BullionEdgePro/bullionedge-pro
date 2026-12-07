@@ -7,15 +7,15 @@ import type { Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
 import {
   chartGeometry,
-  formatManilaDate,
+  formatDubaiDate,
   formatPct,
   formatPerGram,
-  formatPesoChange,
+  formatAedChange,
   formatPointTime,
   nearestIndex,
   type ChartPoint,
 } from "@/lib/prices-format";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 
 export const CHART_RANGES = ["1D", "1W", "1M", "6M", "1Y", "5Y", "20Y"] as const;
 export type ChartRange = (typeof CHART_RANGES)[number];
@@ -32,7 +32,7 @@ const RANGE_LABEL: Record<ChartRange, string> = {
 
 const HEIGHT = 280;
 
-type ApiPoint = { t: string; phpPerGram: number; usdPerOz: number };
+type ApiPoint = { t: string; aedPerGram: number; usdPerOz: number };
 type Loaded = { key: string; points: ChartPoint[] | null };
 
 /** Series already fetched in this tab, by "metal:range". History doesn't change within a visit. */
@@ -43,7 +43,7 @@ const NO_POINTS: ChartPoint[] = [];
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Hand-built SVG area chart of ₱ per gram (brief §7, PARITY P9). Champagne
+ * Hand-built SVG area chart of AED per gram (brief §7, PARITY P9). Champagne
  * line over a soft gradient, a crosshair and tooltip that follow the pointer
  * or the arrow keys, and an honest short-history state instead of invented
  * data while our own history is still young.
@@ -75,7 +75,7 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
     fetch(`/api/prices/history?metal=${metal}&range=${range}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: { points: ApiPoint[] }) => {
-        const points = data.points.map((p) => ({ t: p.t, v: p.phpPerGram }));
+        const points = data.points.map((p) => ({ t: p.t, v: p.aedPerGram }));
         seriesCache.set(key, points);
         if (!cancelled) setLoaded({ key, points });
       })
@@ -103,14 +103,14 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
   // Does our history reach back as far as the range asks?
   const shortHistory =
     state.status === "ready" && (points.length < 2 || spanDays < RANGE_DAYS[range] * 0.75) && range !== "1D";
-  const startLabel = coverageStart ? formatManilaDate(coverageStart) : points[0] ? formatManilaDate(points[0].t) : null;
+  const startLabel = coverageStart ? formatDubaiDate(coverageStart) : points[0] ? formatDubaiDate(points[0].t) : null;
 
   const first = points[0];
   const last = points[points.length - 1];
   const periodChange = first && last && points.length > 1 ? last.v - first.v : null;
   const periodPct = first && last && points.length > 1 ? ((last.v - first.v) / first.v) * 100 : null;
 
-  // Whole pesos unless the ticks are closer than ₱1 apart or fall between pesos.
+  // Whole dirhams unless the ticks are closer than AED 1 apart or fall between whole dirhams.
   const tickCents = geo ? geo.ticks.some((t) => !Number.isInteger(Math.round(t.value * 100) / 100)) : false;
 
   const shown = active != null ? points[active] : last;
@@ -138,12 +138,12 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div aria-live="polite">
           <p className="text-sm text-muted">
-            {metalLabel} · ₱ per gram, pure · {active != null && shown ? formatPointTime(shown.t, spanDays) : RANGE_LABEL[range]}
+            {metalLabel} · AED per gram, pure · {active != null && shown ? formatPointTime(shown.t, spanDays) : RANGE_LABEL[range]}
           </p>
           <p className="tabular mt-1 font-display text-3xl text-fg sm:text-4xl">{shown ? formatPerGram(shown.v) : "—"}</p>
           {active == null && periodChange != null ? (
             <p className={cn("tabular mt-1 text-sm", periodChange >= 0 ? "text-success" : "text-danger")}>
-              {formatPesoChange(periodChange)} ({formatPct(periodPct)}) over the period shown
+              {formatAedChange(periodChange)} ({formatPct(periodPct)}) over the period shown
             </p>
           ) : (
             <p className="mt-1 text-sm text-transparent select-none" aria-hidden>
@@ -196,7 +196,7 @@ export function PriceChart({ metal, metalLabel, coverageStart }: { metal: Metal;
             {geo.ticks.map((t) => (
               <div key={t.value} aria-hidden className="pointer-events-none absolute inset-x-0" style={{ top: t.y }}>
                 <div className="border-t border-dashed border-line/70" />
-                <span className="tabular absolute right-0 -translate-y-full pb-0.5 text-[0.7rem] text-muted/80">{formatPeso(t.value, tickCents)}</span>
+                <span className="tabular absolute right-0 -translate-y-full pb-0.5 text-[0.7rem] text-muted/80">{formatAed(t.value, tickCents)}</span>
               </div>
             ))}
 

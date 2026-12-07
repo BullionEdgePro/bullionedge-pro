@@ -6,7 +6,7 @@ import { useLiveMarket } from "@/components/prices/use-live-market";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { purityFromKarat, type Market } from "@/lib/market";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { parseAmount } from "@/lib/prices-format";
 
 const KARATS = [24, 22, 21, 18, 14] as const;
@@ -18,7 +18,7 @@ export function QuickValue({ initial }: { initial: Market }) {
   const [raw, setRaw] = useState("10");
   const id = useId();
   const grams = parseAmount(raw);
-  const pure = market?.metals.gold?.phpPerGram ?? null;
+  const pure = market?.metals.gold?.aedPerGram ?? null;
   const value = pure && grams ? pure * purityFromKarat(karat) * grams : null;
 
   return (
@@ -56,7 +56,7 @@ export function QuickValue({ initial }: { initial: Market }) {
       </div>
       <div aria-live="polite">
         <p className="text-sm text-muted">Melt value today</p>
-        <p className="tabular mt-1 font-display text-4xl text-gold-metal sm:text-5xl">{value ? formatPeso(value) : "—"}</p>
+        <p className="tabular mt-1 font-display text-4xl text-gold-metal sm:text-5xl">{value ? formatAed(value) : "—"}</p>
         <p className="mt-2 text-xs text-muted">For reference only — not an offer. The metal alone, before workmanship or a dealer&rsquo;s margin.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Button asChild size="sm" variant="secondary">

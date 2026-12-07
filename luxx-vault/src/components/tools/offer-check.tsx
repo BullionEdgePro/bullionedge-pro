@@ -6,8 +6,8 @@ import { useLiveMarket } from "@/components/prices/use-live-market";
 import { Field, Input, Select } from "@/components/ui/field";
 import { METALS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { UNITS, meltValuePhp, toGrams, type Market, type Unit } from "@/lib/market";
-import { formatPeso } from "@/lib/pricing";
+import { UNITS, meltValueAed, toGrams, type Market, type Unit } from "@/lib/market";
+import { formatAed } from "@/lib/money";
 import { formatPerGram, marketStatus, offerVerdict, parseAmount, purityOptions, type OfferVerdict } from "@/lib/prices-format";
 
 const COPY: Record<OfferVerdict, { tone: "danger" | "warning" | "success" | "info"; title: string; body: string }> = {
@@ -64,11 +64,11 @@ export function OfferCheck({ initial }: { initial: Market }) {
 
   const options = purityOptions(metal);
   const fraction = options.find((o) => o.value === purity)?.fraction ?? null;
-  const pure = market?.metals[metal]?.phpPerGram ?? null;
+  const pure = market?.metals[metal]?.aedPerGram ?? null;
   const price = parseAmount(priceRaw);
   const weight = parseAmount(weightRaw);
   const grams = weight ? toGrams(weight, unit) : null;
-  const melt = pure && grams && fraction ? meltValuePhp(pure, grams, fraction) : null;
+  const melt = pure && grams && fraction ? meltValueAed(pure, grams, fraction) : null;
   const total = price && grams ? (priceKind === "total" ? price : price * grams) : null;
   const result = total && melt ? offerVerdict(total, melt) : null;
   const copy = result ? COPY[result.verdict] : null;
@@ -130,7 +130,7 @@ export function OfferCheck({ initial }: { initial: Market }) {
         </div>
 
         <div className="grid grid-cols-[1fr_9.5rem] items-start gap-3">
-          <Field label="Asking price (₱)" error={priceRaw && !price ? "Enter a price greater than zero." : null}>
+          <Field label="Asking price (AED)" error={priceRaw && !price ? "Enter a price greater than zero." : null}>
             {(p) => (
               <Input {...p} inputMode="decimal" autoComplete="off" placeholder="e.g. 45,000" value={priceRaw} onChange={(e) => setPriceRaw(e.target.value)} className="tabular" />
             )}
@@ -144,7 +144,7 @@ export function OfferCheck({ initial }: { initial: Market }) {
             )}
           </Field>
         </div>
-        <p className="text-xs text-muted">Live sellers often quote per gram (for example ₱7,700/g). Choose &ldquo;Per gram&rdquo; for those.</p>
+        <p className="text-xs text-muted">Live sellers often quote per gram (for example AED 420/g). Choose &ldquo;Per gram&rdquo; for those.</p>
       </form>
 
       <div aria-live="polite" className="grid content-start gap-4">
@@ -152,11 +152,11 @@ export function OfferCheck({ initial }: { initial: Market }) {
           <dl className="tabular grid gap-2 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Melt value today</dt>
-              <dd className="font-semibold text-fg">{melt ? formatPeso(melt) : "—"}</dd>
+              <dd className="font-semibold text-fg">{melt ? formatAed(melt) : "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Asking price</dt>
-              <dd className="font-semibold text-fg">{total ? formatPeso(total) : "—"}</dd>
+              <dd className="font-semibold text-fg">{total ? formatAed(total) : "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Asking per gram</dt>

@@ -1,14 +1,15 @@
 import "server-only";
 import { METALS, type Metal } from "@/config/catalog";
-import { phpPerGram } from "@/lib/pricing";
+import { CURRENCY } from "@/config/currency";
+import { aedPerGram } from "@/lib/pricing";
 import { db } from "../db";
 import { env } from "../env";
-import { frankfurterFxHistory, goldApiHistory } from "./sources";
+import { goldApiHistory } from "./sources";
 
 export type SeriesRange = "1D" | "1W" | "1M" | "6M" | "1Y" | "5Y" | "20Y";
 export const SERIES_RANGES: readonly SeriesRange[] = ["1D", "1W", "1M", "6M", "1Y", "5Y", "20Y"];
 
-export type SeriesPoint = { t: string; phpPerGram: number; usdPerOz: number };
+export type SeriesPoint = { t: string; aedPerGram: number; usdPerOz: number };
 
 const DAY_MS = 24 * 3600_000;
 const RANGE_DAYS: Record<SeriesRange, number> = { "1D": 1, "1W": 7, "1M": 30, "6M": 182, "1Y": 365, "5Y": 1826, "20Y": 7305 };
@@ -34,19 +35,19 @@ export async function getSeries(metal: Metal, range: SeriesRange): Promise<Serie
     const rows = await db.priceSnapshot.findMany({
       where: { metal, createdAt: { gte: since } },
       orderBy: { createdAt: "asc" },
-      select: { createdAt: true, phpPerGram: true, usdPerOz: true },
+      select: { createdAt: true, aedPerGram: true, usdPerOz: true },
     });
-    return downsample(rows).map((r) => ({ t: r.createdAt.toISOString(), phpPerGram: Number(r.phpPerGram), usdPerOz: Number(r.usdPerOz) }));
+    return downsample(rows).map((r) => ({ t: r.createdAt.toISOString(), aedPerGram: Number(r.aedPerGram), usdPerOz: Number(r.usdPerOz) }));
   }
   const rows = await db.priceDaily.findMany({
-    where: { metal, day: { gte: since }, phpPerGram: { not: null } },
+    where: { metal, day: { gte: since }, aedPerGram: { not: null } },
     orderBy: { day: "asc" },
-    select: { day: true, phpPerGram: true, usdPerOz: true },
+    select: { day: true, aedPerGram: true, usdPerOz: true },
   });
-  return downsample(rows).map((r) => ({ t: r.day.toISOString().slice(0, 10), phpPerGram: Number(r.phpPerGram), usdPerOz: Number(r.usdPerOz) }));
+  return downsample(rows).map((r) => ({ t: r.day.toISOString().slice(0, 10), aedPerGram: Number(r.aedPerGram), usdPerOz: Number(r.usdPerOz) }));
 }
 
-export type PerformanceRow = { label: string; days: number; changePhp: number | null; changePct: number | null };
+export type PerformanceRow = { label: string; days: number; changeAed: number | null; changePct: number | null };
 
 const PERIODS: { label: string; days: number }[] = [
   { label: "Today", days: 1 },
@@ -57,22 +58,22 @@ const PERIODS: { label: string; days: number }[] = [
   { label: "20 years", days: 7305 },
 ];
 
-/** Change in ₱ per gram (pure metal) over standard periods; null where history doesn't reach back that far. */
-export async function getPerformance(metal: Metal, currentPhpPerGram: number): Promise<PerformanceRow[]> {
+/** Change in AED per gram (pure metal) over standard periods; null where history doesn't reach back that far. */
+export async function getPerformance(metal: Metal, currentAedPerGram: number): Promise<PerformanceRow[]> {
   return Promise.all(
     PERIODS.map(async (p) => {
       const target = new Date(Date.now() - p.days * DAY_MS);
       const past = await db.priceDaily.findFirst({
-        where: { metal, day: { lte: target }, phpPerGram: { not: null } },
+        where: { metal, day: { lte: target }, aedPerGram: { not: null } },
         orderBy: { day: "desc" },
-        select: { day: true, phpPerGram: true },
+        select: { day: true, aedPerGram: true },
       });
       // Only accept a reading close to the target date (a week of slack for holidays and weekends).
-      if (!past?.phpPerGram || target.getTime() - past.day.getTime() > 7 * DAY_MS) {
-        return { ...p, changePhp: null, changePct: null };
+      if (!past?.aedPerGram || target.getTime() - past.day.getTime() > 7 * DAY_MS) {
+        return { ...p, changeAed: null, changePct: null };
       }
-      const then = Number(past.phpPerGram);
-      return { ...p, changePhp: currentPhpPerGram - then, changePct: ((currentPhpPerGram - then) / then) * 100 };
+      const then = Number(past.aedPerGram);
+      return { ...p, changeAed: currentAedPerGram - then, changePct: ((currentAedPerGram - then) / then) * 100 };
     }),
   );
 }
@@ -82,7 +83,7 @@ export async function historyCoverage(): Promise<Record<Metal, string | null>> {
   const out = {} as Record<Metal, string | null>;
   await Promise.all(
     METALS.map(async ({ value }) => {
-      const first = await db.priceDaily.findFirst({ where: { metal: value, phpPerGram: { not: null } }, orderBy: { day: "asc" }, select: { day: true } });
+      const first = await db.priceDaily.findFirst({ where: { metal: value, aedPerGram: { not: null } }, orderBy: { day: "asc" }, select: { day: true } });
       out[value] = first ? first.day.toISOString().slice(0, 10) : null;
     }),
   );
@@ -92,7 +93,7 @@ export async function historyCoverage(): Promise<Record<Metal, string | null>> {
 /**
  * Fill 20 years of daily closes from gold-api.com (needs GOLD_API_KEY; the free
  * tier allows 10 history calls an hour, this uses one per metal) and convert to
- * pesos with the ECB USD/PHP rate for each day. Days we already have from our
+ * dirhams at the fixed 3.6725 USD peg. Days we already have from our
  * own snapshots are left alone. Safe to run repeatedly.
  */
 export async function backfillHistory(years = 20): Promise<{ metal: Metal; added: number }[]> {
@@ -101,41 +102,17 @@ export async function backfillHistory(years = 20): Promise<{ metal: Metal; added
   const to = new Date();
   const from = new Date(Date.now() - years * 365.25 * DAY_MS);
 
-  // Frankfurter answers long ranges fine, but split by year to keep each response small.
-  const fx = new Map<string, number>();
-  for (let y = from.getUTCFullYear(); y <= to.getUTCFullYear(); y++) {
-    const a = new Date(Math.max(from.getTime(), Date.UTC(y, 0, 1)));
-    const b = new Date(Math.min(to.getTime(), Date.UTC(y, 11, 31)));
-    for (const [d, r] of await frankfurterFxHistory(a, b)) fx.set(d, r);
-  }
-  const fxDays = [...fx.keys()].sort();
-  const fxOn = (day: string): number | null => {
-    // Last working-day rate on or before this day.
-    let lo = 0;
-    let hi = fxDays.length - 1;
-    let found: string | null = null;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (fxDays[mid]! <= day) {
-        found = fxDays[mid]!;
-        lo = mid + 1;
-      } else hi = mid - 1;
-    }
-    return found ? fx.get(found)! : null;
-  };
-
   const results: { metal: Metal; added: number }[] = [];
   for (const { value: metal } of METALS) {
     const rows = await goldApiHistory(metal, key, from, to);
     const data = rows.flatMap(([day, usdPerOz]) => {
-      const rate = fxOn(day);
       return [
         {
           metal,
           day: new Date(day),
           usdPerOz,
-          usdPhp: rate,
-          phpPerGram: rate ? phpPerGram(usdPerOz, rate) : null,
+          usdAed: CURRENCY.usdPeg,
+          aedPerGram: aedPerGram(usdPerOz),
           source: "gold-api.com history",
         },
       ];

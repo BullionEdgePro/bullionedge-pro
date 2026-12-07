@@ -21,7 +21,7 @@ import { timeAgo } from "@/lib/server/marketplace/describe";
 import { REPORT_HIDE_THRESHOLD } from "@/lib/server/marketplace/listings";
 import { statsForOne } from "@/lib/server/marketplace/stats";
 import { placeLabel } from "@/lib/locations";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { getViewer } from "@/lib/server/viewer";
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -59,7 +59,7 @@ export default async function WantedPage({ params, searchParams }: Props) {
 
   const open = r.status === "open" && r.expiresAt > new Date() && r.reportCount < REPORT_HIDE_THRESHOLD;
   const stats = await statsForOne(r.buyerId);
-  const myOffer = viewer && !isOwner ? await db.offer.findFirst({ where: { buyRequestId: r.id, fromUserId: viewer.userId, status: "pending" }, select: { amountPhp: true } }) : null;
+  const myOffer = viewer && !isOwner ? await db.offer.findFirst({ where: { buyRequestId: r.id, fromUserId: viewer.userId, status: "pending" }, select: { amountAed: true } }) : null;
   const buyerName = r.buyer.profile?.displayName ?? r.buyer.name;
   const weight =
     r.minGrams && r.maxGrams ? `${Number(r.minGrams)}–${Number(r.maxGrams)} g` : r.minGrams ? `from ${Number(r.minGrams)} g` : r.maxGrams ? `up to ${Number(r.maxGrams)} g` : "Any weight";
@@ -69,7 +69,7 @@ export default async function WantedPage({ params, searchParams }: Props) {
     ...(r.goldType ? [{ label: "Gold type", value: labelOf(GOLD_TYPES, r.goldType) }] : []),
     ...(r.form ? [{ label: "Form", value: labelOf(FORMS, r.form) }] : []),
     { label: "Weight", value: weight },
-    { label: "Budget", value: r.budgetMaxPhp ? `up to ${formatPeso(Number(r.budgetMaxPhp))}` : "Open to offers" },
+    { label: "Budget", value: r.budgetMaxAed ? `up to ${formatAed(Number(r.budgetMaxAed))}` : "Open to offers" },
     { label: "Location", value: placeLabel(r.cityCode, r.regionCode) },
     { label: "Posted", value: timeAgo(r.createdAt) },
   ];
@@ -157,7 +157,7 @@ export default async function WantedPage({ params, searchParams }: Props) {
                     </div>
                   ) : myOffer ? (
                     <p className="text-sm text-muted">
-                      Your offer of <strong className="text-fg tabular">{formatPeso(Number(myOffer.amountPhp))}</strong> is waiting for the buyer.
+                      Your offer of <strong className="text-fg tabular">{formatAed(Number(myOffer.amountAed))}</strong> is waiting for the buyer.
                     </p>
                   ) : (
                     <WantedOfferForm buyRequestId={r.id} />

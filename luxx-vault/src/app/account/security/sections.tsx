@@ -25,7 +25,7 @@ function SectionCard({ title, description, children }: { title: string; descript
   );
 }
 
-const when = (d: Date | string) => new Date(d).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
+const when = (d: Date | string) => new Date(d).toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" });
 
 // ------------------------------------------------------------ two-step sign-in
 

@@ -6,7 +6,7 @@ import { InlineAction } from "@/components/marketplace/inline-action";
 import { MediaImage } from "@/components/marketplace/media-image";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { moderateListing } from "@/lib/server/marketplace/actions/admin";
@@ -99,7 +99,7 @@ export default async function AdminListingsPage({ searchParams }: { searchParams
                   </div>
                   <p className="truncate font-semibold">{l.title}</p>
                   <p className="text-sm text-muted tabular">
-                    {gramsLabel(Number(l.weightGrams))} · {v.pricePhp !== null ? formatPeso(v.pricePhp) : "no live price"} {v.premiumPct !== null ? `· ${premiumLabel(v.premiumPct)}` : ""} · seller{" "}
+                    {gramsLabel(Number(l.weightGrams))} · {v.priceAed !== null ? formatAed(v.priceAed) : "no live price"} {v.premiumPct !== null ? `· ${premiumLabel(v.premiumPct)}` : ""} · seller{" "}
                     {l.seller.profile?.handle ? (
                       <Link href={`/sellers/${l.seller.profile.handle}`} className="text-fg hover:text-champagne">
                         {l.seller.name}
@@ -139,7 +139,7 @@ export default async function AdminListingsPage({ searchParams }: { searchParams
                   )}
                   {l.luxxTestedAt && (
                     <p className="text-sm text-muted">
-                      Luxx-Tested {l.luxxTestedAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}: {l.luxxTestResult}
+                      Luxx-Tested {l.luxxTestedAt.toLocaleDateString("en-AE", { timeZone: "Asia/Dubai" })}: {l.luxxTestResult}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-1">

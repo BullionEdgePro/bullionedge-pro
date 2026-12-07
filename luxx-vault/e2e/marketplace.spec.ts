@@ -54,7 +54,7 @@ const people: Person[] = [];
 
 async function person(browser: Browser, name: string): Promise<Person> {
   // Filipino users, a Philippine clock: the server may run in any time zone.
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-PH", timezoneId: "Asia/Manila", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-AE", timezoneId: "Asia/Dubai", reducedMotion: "reduce" });
   const page = await ctx.newPage();
   const p: Person = { name, ctx, page, errors: [] };
   page.on("pageerror", (err) => p.errors.push(`[${name}] pageerror on ${page.url()}: ${err.message}`));
@@ -138,8 +138,8 @@ async function visit(page: Page, url: string) {
   await at390(page);
 }
 
-const pesoNumber = (text: string | null) => Number((text ?? "").replace(/[^\d.]/g, ""));
-const formatPeso = (n: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(n);
+const aedNumber = (text: string | null) => Number((text ?? "").replace(/[^\d.]/g, ""));
+const formatAed = (n: number) => new Intl.NumberFormat("en-AE", { style: "currency", currency: "AED", maximumFractionDigits: 0 }).format(n).replace(/ /g, " ");
 
 // ------------------------------------------------------------------ database
 
@@ -156,7 +156,7 @@ async function cleanUp() {
   await db.query(`UPDATE offer SET status = 'withdrawn' WHERE status = 'pending'
                   AND ("listingId" IN (SELECT id FROM listing WHERE title LIKE 'E2E %') OR "buyRequestId" IN (SELECT id FROM buy_request WHERE title LIKE 'E2E %'))`);
   // Fees on test sales are settled, so the test seller never ends up with selling paused.
-  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feePhp" IS NOT NULL AND "feePaidAt" IS NULL AND "listingId" IN (SELECT id FROM listing WHERE title LIKE 'E2E %')`);
+  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feeAed" IS NOT NULL AND "feePaidAt" IS NULL AND "listingId" IN (SELECT id FROM listing WHERE title LIKE 'E2E %')`);
   await db.query(`UPDATE listing SET status = 'removed' WHERE title LIKE 'E2E %' AND status IN ('active','reserved','expired','draft')`);
   await db.query(`UPDATE buy_request SET status = 'closed' WHERE title LIKE 'E2E %' AND status IN ('open','fulfilled','expired')`);
   await db.query(`UPDATE report SET status = 'dismissed', "handledAt" = now() WHERE status = 'open' AND details LIKE 'E2E %'`);
@@ -290,12 +290,12 @@ test("the seller lists an 18K Saudi necklace through the wizard", async () => {
 
   // 3 · price: above melt, open to offers
   const meltText = await page.locator("p", { hasText: /^Melt value today$/ }).locator("xpath=following-sibling::p[1]").textContent();
-  const melt = pesoNumber(meltText);
+  const melt = aedNumber(meltText);
   expect(melt, "live melt value shown in the wizard").toBeGreaterThan(1000);
   priceA = Math.round((melt * 1.3) / 100) * 100;
   expect(priceA).toBeLessThanOrEqual(150_000); // new-seller cap
-  await page.getByLabel("Your price (₱)").fill(String(priceA));
-  await expect(page.locator("p", { hasText: /^Buyers see ₱/ })).toHaveText(new RegExp(`^Buyers see ${formatPeso(priceA)}\\+\\d+\\.\\d% over melt$`));
+  await page.getByLabel("Your price (AED)").fill(String(priceA));
+  await expect(page.locator("p", { hasText: /^Buyers see AED/ })).toHaveText(new RegExp(`^Buyers see ${formatAed(priceA)}\\+\\d+\\.\\d% over melt$`));
   await expect(page.getByLabel(/^Open to offers/)).toBeChecked();
   await at390(page);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -315,15 +315,15 @@ test("the seller lists an 18K Saudi necklace through the wizard", async () => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE_A);
   await expect(page.getByText("= Melt value today")).toBeVisible();
   await expect(page.getByText(/Seller's premium/)).toBeVisible();
-  await expect(page.getByText(formatPeso(priceA)).first()).toBeVisible();
+  await expect(page.getByText(formatAed(priceA)).first()).toBeVisible();
   await at390(page);
 
-  const row = await one<{ status: string; images: string; openToOffers: boolean; pricePhp: string }>(
-    `SELECT l.status, l."openToOffers", l."pricePhp", (SELECT count(*) FROM listing_image i WHERE i."listingId" = l.id) AS images FROM listing l WHERE code = $1`,
+  const row = await one<{ status: string; images: string; openToOffers: boolean; priceAed: string }>(
+    `SELECT l.status, l."openToOffers", l."priceAed", (SELECT count(*) FROM listing_image i WHERE i."listingId" = l.id) AS images FROM listing l WHERE code = $1`,
     [codeA],
   );
   expect(row).toMatchObject({ status: "active", openToOffers: true, images: "2" });
-  expect(Number(row.pricePhp)).toBe(priceA);
+  expect(Number(row.priceAed)).toBe(priceA);
 
   // The published photo is public, WebP, and was re-stamped with the watermark on attach.
   const img = page.getByRole("group", { name: /2 photos/ }).getByRole("img", { name: `${TITLE_A}, photo 1 of 2` });
@@ -367,20 +367,20 @@ test("the buyer finds the listing with search and filters and makes an offer", a
   await expect(page).toHaveURL(new RegExp(`/marketplace/${codeA}$`));
 
   await page.getByRole("button", { name: "Make an offer" }).click();
-  await page.getByLabel("Your offer (₱)").fill(String(Math.round(priceA * 0.8)));
+  await page.getByLabel("Your offer (AED)").fill(String(Math.round(priceA * 0.8)));
   await page.getByLabel(/Note to the seller/).fill("Would you take a little less? Happy to pay into the hold today.");
   await at390(page);
   await page.getByRole("button", { name: "Send offer" }).click();
   await expect(page).toHaveURL(/\/account\/offers\?tab=sent/);
   const sent = page.locator("li", { hasText: codeA });
   await expect(sent.getByText("Waiting")).toBeVisible();
-  await expect(sent).toContainText(formatPeso(Math.round(priceA * 0.8)));
+  await expect(sent).toContainText(formatAed(Math.round(priceA * 0.8)));
   await at390(page);
 
   // A second buyer (the admin account is Tier 3) also offers, lower. It must be declined when a deal is struck.
   await go(admin.page, `/marketplace/${codeA}`);
   await admin.page.getByRole("button", { name: "Make an offer" }).click();
-  await admin.page.getByLabel("Your offer (₱)").fill(String(Math.round(priceA * 0.7)));
+  await admin.page.getByLabel("Your offer (AED)").fill(String(Math.round(priceA * 0.7)));
   await admin.page.getByRole("button", { name: "Send offer" }).click();
   await expect(admin.page).toHaveURL(/\/account\/offers\?tab=sent/);
 });
@@ -393,7 +393,7 @@ test("the seller counters and the buyer accepts: a trade opens and the item is r
   await expect(received).toHaveCount(1);
   await expect(received.getByText("Waiting")).toBeVisible();
   await received.getByRole("button", { name: "Counter" }).click();
-  await received.getByLabel("Your counter-offer (₱)").fill(String(counter));
+  await received.getByLabel("Your counter-offer (AED)").fill(String(counter));
   await received.getByRole("button", { name: "Send counter" }).click();
   // The list refreshes: the buyer's offer now reads "Countered", with no buttons left on it.
   await expect(received.getByText("Countered", { exact: true })).toBeVisible();
@@ -402,7 +402,7 @@ test("the seller counters and the buyer accepts: a trade opens and the item is r
   const b = buyer.page;
   await visit(b, "/account/offers");
   const theCounter = b.locator("li", { hasText: codeA }).filter({ hasText: "Counter-offer" }).filter({ hasText: "Waiting" });
-  await expect(theCounter).toContainText(formatPeso(counter));
+  await expect(theCounter).toContainText(formatAed(counter));
   await theCounter.getByRole("button", { name: "Accept" }).click();
   await expect(b).toHaveURL(/\/account\/trades\/TR-[A-Z0-9]{5}$/);
   tradeA = /TR-[A-Z0-9]{5}/.exec(b.url())![0];
@@ -410,9 +410,9 @@ test("the seller counters and the buyer accepts: a trade opens and the item is r
 
   const listing = await one<{ id: string; status: string }>(`SELECT id, status FROM listing WHERE code = $1`, [codeA]);
   expect(listing.status).toBe("reserved");
-  const trade = await one<{ status: string; amountPhp: string; buyerId: string; sellerId: string }>(`SELECT status, "amountPhp", "buyerId", "sellerId" FROM trade WHERE code = $1`, [tradeA]);
+  const trade = await one<{ status: string; amountAed: string; buyerId: string; sellerId: string }>(`SELECT status, "amountAed", "buyerId", "sellerId" FROM trade WHERE code = $1`, [tradeA]);
   expect(trade.status).toBe("awaiting_payment");
-  expect(Number(trade.amountPhp)).toBe(counter);
+  expect(Number(trade.amountAed)).toBe(counter);
   expect(trade.buyerId).toBe(await userId("tier3@luxx.test"));
   expect(trade.sellerId).toBe(await userId("seller@luxx.test"));
   const offers = (await db.query<{ status: string; email: string }>(`SELECT o.status, u.email FROM offer o JOIN "user" u ON u.id = o."fromUserId" WHERE o."listingId" = $1 ORDER BY o."createdAt"`, [listing.id])).rows;
@@ -495,8 +495,8 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
   expect((await one<{ status: string }>(`SELECT status FROM listing WHERE code = $1`, [codeA])).status).toBe("sold");
 
   // The Luxx4less fee: charged to the seller as the trade completes, at the rate in the fee settings.
-  const fee = await one<{ amountPhp: string; feePct: string; feePhp: string; feeDueAt: Date | null }>(`SELECT "amountPhp", "feePct", "feePhp", "feeDueAt" FROM trade WHERE code = $1`, [tradeA]);
-  expect(Number(fee.feePhp)).toBeCloseTo(Math.round(Number(fee.amountPhp) * Number(fee.feePct)) / 100, 2);
+  const fee = await one<{ amountAed: string; feePct: string; feeAed: string; feeDueAt: Date | null }>(`SELECT "amountAed", "feePct", "feeAed", "feeDueAt" FROM trade WHERE code = $1`, [tradeA]);
+  expect(Number(fee.feeAed)).toBeCloseTo(Math.round(Number(fee.amountAed) * Number(fee.feePct)) / 100, 2);
   expect(fee.feeDueAt).not.toBeNull();
   await visit(s, "/account/fees");
   await expect(s.getByRole("link", { name: tradeA })).toBeVisible();
@@ -524,14 +524,14 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
   await expect(guest.page.getByText(`E2E ${RUN}: exactly as described, shipped the same day.`)).toBeVisible();
 
   // The home page trade tape shows the trade, anonymised: item, weight, place, a rounded price per gram.
-  const trade = await one<{ amountPhp: string }>(`SELECT "amountPhp" FROM trade WHERE code = $1`, [tradeA]);
+  const trade = await one<{ amountAed: string }>(`SELECT "amountAed" FROM trade WHERE code = $1`, [tradeA]);
   await visit(guest.page, "/");
   const tape = guest.page.locator("section[aria-labelledby='trade-tape-title']");
   const first = tape.locator("ul.sr-only > li").first();
   await expect(first).toContainText("18K Saudi necklace, 3.0 g");
-  await expect(first).toContainText(/about ₱[\d,]+\/g/);
+  await expect(first).toContainText(/about AED [\d,]+\/g/);
   const tapeText = (await tape.textContent()) ?? "";
-  for (const secret of ["Bea", "Tier-Three", "Migs", "migs-gold", tradeA, codeA, formatPeso(Number(trade.amountPhp))]) {
+  for (const secret of ["Bea", "Tier-Three", "Migs", "migs-gold", tradeA, codeA, formatAed(Number(trade.amountAed))]) {
     expect(tapeText, `trade tape must not show ${secret}`).not.toContain(secret);
   }
 });
@@ -551,9 +551,9 @@ test("a listing far below melt warns buyers to verify; a report reaches the admi
   await page.getByLabel("Exact weight (grams)").fill("4");
   await page.getByLabel("Title", { exact: true }).fill(TITLE_B);
   await page.getByRole("button", { name: "Continue" }).click();
-  const melt = pesoNumber(await page.locator("p", { hasText: /^Melt value today$/ }).locator("xpath=following-sibling::p[1]").textContent());
+  const melt = aedNumber(await page.locator("p", { hasText: /^Melt value today$/ }).locator("xpath=following-sibling::p[1]").textContent());
   priceB = Math.round((melt * 0.5) / 100) * 100;
-  await page.getByLabel("Your price (₱)").fill(String(priceB));
+  await page.getByLabel("Your price (AED)").fill(String(priceB));
   await expect(page.getByText(/This is more than 10% under melt value/)).toBeVisible();
   await page.getByLabel(/^Open to offers/).uncheck();
   await at390(page);
@@ -636,7 +636,7 @@ test("wanted post: matching sellers are told, a seller answers, the buyer declin
   expect(n).toEqual({ kind: "request_match", href: `/marketplace/wanted/${wantedCode}` });
 
   await visit(s, `/marketplace/wanted/${wantedCode}`);
-  await s.getByLabel("Your price (₱)").fill("90000");
+  await s.getByLabel("Your price (AED)").fill("90000");
   await s.getByLabel("Exact weight (g)").fill("12.5");
   await s.getByLabel(/^Note/).fill("18K Saudi curb bracelet, 12.5 g, clear hallmark. Photos in the chat.");
   await s.getByRole("button", { name: "Send offer" }).click();
@@ -668,7 +668,7 @@ test("dispute: the buyer disputes a held payment and the admin refunds it", asyn
   await s.locator("li", { hasText: codeB }).filter({ hasText: "Waiting" }).getByRole("button", { name: "Accept" }).click();
   await expect(s).toHaveURL(/\/account\/trades\/TR-[A-Z0-9]{5}$/);
   tradeB = /TR-[A-Z0-9]{5}/.exec(s.url())![0];
-  expect(Number((await one<{ amountPhp: string }>(`SELECT "amountPhp" FROM trade WHERE code = $1`, [tradeB])).amountPhp)).toBe(priceB);
+  expect(Number((await one<{ amountAed: string }>(`SELECT "amountAed" FROM trade WHERE code = $1`, [tradeB])).amountAed)).toBe(priceB);
 
   await go(b, `/account/trades/${tradeB}`);
   await b.getByRole("button", { name: /into protected hold/ }).click();

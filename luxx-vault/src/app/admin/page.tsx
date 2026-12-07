@@ -4,7 +4,7 @@ import { ArrowUpRight, BadgeCheck, Flag, Gavel, Handshake, PackageSearch, ScanFa
 import { Card, CardBody } from "@/components/ui/card";
 import { STAFF_ROLES } from "@/config/roles";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { platformStats, recentSignups } from "@/lib/server/admin/customers";
 import { requireRole } from "@/lib/server/session";
 
@@ -16,14 +16,14 @@ export default async function AdminOverview() {
   const first = session.user.name.split(" ")[0];
 
   const tiles = [
-    { label: "Customers", value: s.customers.toLocaleString("en-PH"), note: `${s.newThisWeek} new this week`, icon: Users, href: "/admin/customers" },
-    { label: "Verified buyers", value: s.verifiedBuyers.toLocaleString("en-PH"), note: "ID checked", icon: BadgeCheck, href: "/admin/customers?show=buyers" },
-    { label: "Verified sellers", value: s.verifiedSellers.toLocaleString("en-PH"), note: "Can list items", icon: Store, href: "/admin/customers?show=sellers" },
-    { label: "Active listings", value: s.activeListings.toLocaleString("en-PH"), note: `${s.openWanted} wanted posts`, icon: PackageSearch, href: "/admin/listings" },
-    { label: "Trades in progress", value: s.tradesInProgress.toLocaleString("en-PH"), note: "Paid, shipping or disputed", icon: Handshake, href: "/admin/disputes" },
+    { label: "Customers", value: s.customers.toLocaleString("en-AE"), note: `${s.newThisWeek} new this week`, icon: Users, href: "/admin/customers" },
+    { label: "Verified buyers", value: s.verifiedBuyers.toLocaleString("en-AE"), note: "ID checked", icon: BadgeCheck, href: "/admin/customers?show=buyers" },
+    { label: "Verified sellers", value: s.verifiedSellers.toLocaleString("en-AE"), note: "Can list items", icon: Store, href: "/admin/customers?show=sellers" },
+    { label: "Active listings", value: s.activeListings.toLocaleString("en-AE"), note: `${s.openWanted} wanted posts`, icon: PackageSearch, href: "/admin/listings" },
+    { label: "Trades in progress", value: s.tradesInProgress.toLocaleString("en-AE"), note: "Paid, shipping or disputed", icon: Handshake, href: "/admin/disputes" },
     {
       label: "Sales this month",
-      value: formatPeso(s.salesThisMonth.amountPhp),
+      value: formatAed(s.salesThisMonth.amountAed),
       note: `${s.salesThisMonth.count} completed ${s.salesThisMonth.count === 1 ? "trade" : "trades"}`,
       icon: Wallet,
       href: "/admin/customers",
@@ -105,7 +105,7 @@ export default async function AdminOverview() {
                         <span className="block truncate text-xs text-muted">{u.email}</span>
                       </span>
                       <span className="shrink-0 text-xs text-muted">
-                        {u.createdAt.toLocaleDateString("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" })}
+                        {u.createdAt.toLocaleDateString("en-AE", { month: "short", day: "numeric", timeZone: "Asia/Dubai" })}
                         {u.emailVerified ? "" : " · unconfirmed"}
                       </span>
                     </Link>

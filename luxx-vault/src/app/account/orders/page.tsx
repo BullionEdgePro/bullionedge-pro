@@ -6,7 +6,7 @@ import { MediaImage } from "@/components/marketplace/media-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { ORDER_STATUSES, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
@@ -74,7 +74,7 @@ export default async function OrdersPage() {
                       {pieces > 1 ? ` and ${pieces - 1} more` : ""}
                     </p>
                     <p className="text-sm text-muted tabular">
-                      {formatPeso(Number(o.totalPhp))} · {timeAgo(o.createdAt)}
+                      {formatAed(Number(o.totalAed))} · {timeAgo(o.createdAt)}
                       {todo && <span className="ml-2 font-semibold text-champagne">{todo}</span>}
                     </p>
                   </div>

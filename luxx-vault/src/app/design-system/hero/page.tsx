@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Lockup } from "@/components/brand/logo";
 import { LivingGram } from "@/components/hero/living-gram";
 import { EditorialProductCard } from "@/components/product/cards";
-import { phpPerGramAtKarat } from "@/lib/pricing";
+import { aedPerGramAtKarat } from "@/lib/pricing";
 import { SAMPLE_START } from "@/lib/sample-price-data";
 
 export const metadata: Metadata = {
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const perGram18 = phpPerGramAtKarat(SAMPLE_START.usdPerOz, SAMPLE_START.usdPhp, 18) * 1.12;
-const perGram21 = phpPerGramAtKarat(SAMPLE_START.usdPerOz, SAMPLE_START.usdPhp, 21) * 1.12;
+const perGram18 = aedPerGramAtKarat(SAMPLE_START.usdPerOz, 18) * 1.12;
+const perGram21 = aedPerGramAtKarat(SAMPLE_START.usdPerOz, 21) * 1.12;
 
 export default function HeroPrototypePage() {
   return (

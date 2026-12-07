@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import type { Metal } from "@/config/catalog";
 import type { Market } from "@/lib/market";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { ALERT_COOLDOWN_MS, ALERT_KARATS, MAX_ALERTS_PER_USER, alertLabel, distanceToTarget, isOnTargetSide, priceAtPurity, type AlertDirection } from "@/lib/server/alerts/logic";
 // Safety net: make sure the checker is hooked onto the price engine in this server's module graph too.
 import "@/lib/server/alerts/register";
@@ -22,7 +22,7 @@ import { ChannelsPanel, type ChannelView } from "./channels-panel";
 export const metadata: Metadata = { title: "Price alerts", robots: { index: false, follow: false } };
 
 const CHANNEL_NAMES: Record<string, string> = { in_app: "Bell", email: "Email", viber: "Viber", messenger: "Messenger" };
-const fmtTime = (d: Date) => d.toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+const fmtTime = (d: Date) => d.toLocaleString("en-AE", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" });
 
 export default async function AlertsPage() {
   const viewer = await requireViewer("/account/alerts");
@@ -32,7 +32,7 @@ export default async function AlertsPage() {
     channelStatuses(viewer.userId),
   ]);
 
-  const pure = (m: Metal) => market?.metals[m]?.phpPerGram ?? null;
+  const pure = (m: Metal) => market?.metals[m]?.aedPerGram ?? null;
   const prices = { gold: pure("gold"), silver: pure("silver"), platinum: pure("platinum"), palladium: pure("palladium") };
   const channels: ChannelView[] = statuses.map((s) => ({
     kind: s.kind,
@@ -92,7 +92,7 @@ export default async function AlertsPage() {
           <ul className="grid gap-3">
             {alerts.map((a) => {
               const direction = a.direction as AlertDirection;
-              const target = Number(a.targetPhpPerGram);
+              const target = Number(a.targetAedPerGram);
               const base = prices[a.metal as Metal];
               const now = base != null ? priceAtPurity(base, a.metal, a.karat) : null;
               const met = now != null && isOnTargetSide(direction, now, target);
@@ -106,7 +106,7 @@ export default async function AlertsPage() {
                           <p className="font-display text-lg tracking-wide">
                             {alertLabel(a.metal, a.karat)}
                             <span className="text-muted"> · {direction === "above" ? "rises above" : "falls below"} </span>
-                            <span className="font-sans font-semibold tracking-normal text-champagne tabular">{formatPeso(target, true)}</span>
+                            <span className="font-sans font-semibold tracking-normal text-champagne tabular">{formatAed(target, true)}</span>
                             <span className="font-sans text-sm tracking-normal text-muted">/g</span>
                           </p>
                           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
@@ -130,7 +130,7 @@ export default async function AlertsPage() {
                         </form>
                         <form action={deleteAlert}>
                           <input type="hidden" name="id" value={a.id} />
-                          <Button type="submit" variant="ghost" size="sm" aria-label={`Delete alert: ${alertLabel(a.metal, a.karat)} ${direction} ${formatPeso(target, true)}`}>
+                          <Button type="submit" variant="ghost" size="sm" aria-label={`Delete alert: ${alertLabel(a.metal, a.karat)} ${direction} ${formatAed(target, true)}`}>
                             <Trash2 aria-hidden /> Delete
                           </Button>
                         </form>
@@ -188,13 +188,13 @@ function DistanceScale({ now, target, direction }: { now: number; target: number
   const pos = (v: number) => `${(((v - min) / span) * 100).toFixed(2)}%`;
   const d = distanceToTarget(now, target);
   const met = isOnTargetSide(direction, now, target);
-  const toGo = met ? "Past your target" : `${formatPeso(Math.abs(d.php), true)} (${Math.abs(d.pct).toFixed(2)}%) to go`;
+  const toGo = met ? "Past your target" : `${formatAed(Math.abs(d.aed), true)} (${Math.abs(d.pct).toFixed(2)}%) to go`;
 
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="text-muted">
-          Now <span className="font-semibold text-fg tabular">{formatPeso(now, true)}</span>/g
+          Now <span className="font-semibold text-fg tabular">{formatAed(now, true)}</span>/g
         </span>
         <span className={met ? "text-ice" : "text-champagne"}>{toGo}</span>
       </div>
@@ -214,7 +214,7 @@ function DistanceScale({ now, target, direction }: { now: number; target: number
         <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-velvet bg-pearl shadow-[0_0_0_3px_rgb(238_240_243/0.15)]" style={{ left: pos(now) }} />
       </div>
       <p className="sr-only">
-        Current price {formatPeso(now, true)} per gram; target {formatPeso(target, true)}. {toGo}.
+        Current price {formatAed(now, true)} per gram; target {formatAed(target, true)}. {toGo}.
       </p>
     </div>
   );

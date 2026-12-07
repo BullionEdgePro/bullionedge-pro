@@ -12,7 +12,7 @@ import { assertNoOverdueFees } from "@/lib/server/fees";
 import { assertRateLimit } from "@/lib/server/rate-limit";
 import { getViewer } from "@/lib/server/viewer";
 import { isValidLocation } from "@/lib/locations";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { uniqueCode } from "../codes";
 import { assertSeller, getSpot, runAction, UserError, type ActionState } from "../context";
 import { parseListingForm } from "../listing-input";
@@ -21,7 +21,7 @@ import { valueItem } from "../valuation";
 
 const DAY = 86_400_000;
 
-async function checkNewSellerLimits(sellerId: string, pricePhp: number | null, excludeListingId?: string) {
+async function checkNewSellerLimits(sellerId: string, priceAed: number | null, excludeListingId?: string) {
   const sales = await releasedSalesCount(sellerId);
   if (sales >= NEW_SELLER_LIMITS.tradesToGraduate) return;
   const active = await db.listing.count({
@@ -32,9 +32,9 @@ async function checkNewSellerLimits(sellerId: string, pricePhp: number | null, e
       `New sellers can have ${NEW_SELLER_LIMITS.maxActiveListings} listings up at a time until they complete ${NEW_SELLER_LIMITS.tradesToGraduate} trades. You have completed ${sales}.`,
     );
   }
-  if (pricePhp !== null && pricePhp > NEW_SELLER_LIMITS.maxListingValuePhp) {
+  if (priceAed !== null && priceAed > NEW_SELLER_LIMITS.maxListingValueAed) {
     throw new UserError(
-      `Until your first ${NEW_SELLER_LIMITS.tradesToGraduate} completed trades, each listing can be up to ${formatPeso(NEW_SELLER_LIMITS.maxListingValuePhp)}.`,
+      `Until your first ${NEW_SELLER_LIMITS.tradesToGraduate} completed trades, each listing can be up to ${formatAed(NEW_SELLER_LIMITS.maxListingValueAed)}.`,
     );
   }
 }
@@ -62,10 +62,10 @@ export async function saveListing(_prev: ActionState, form: FormData): Promise<A
     // Price the item on the server from today's spot: never trust a price computed in the browser.
     const { spot } = await getSpot();
     const v = valueItem(
-      { metal: d.metal, karat: d.karat, finenessPermille: d.finenessPermille, weightGrams: d.weightGrams, pricingMode: d.pricingMode, pricePhp: d.pricePhp, premiumPct: d.premiumPct },
+      { metal: d.metal, karat: d.karat, finenessPermille: d.finenessPermille, weightGrams: d.weightGrams, pricingMode: d.pricingMode, priceAed: d.priceAed, premiumPct: d.premiumPct },
       spot,
     );
-    if (d.pricingMode === "spot_premium" && v.pricePhp === null) {
+    if (d.pricingMode === "spot_premium" && v.priceAed === null) {
       throw new UserError("Live prices are unavailable right now, so a spot-pegged price can't be set. Use a fixed price or try again shortly.");
     }
     if (v.belowMelt && !d.acknowledgeBelowMelt) {
@@ -75,7 +75,7 @@ export async function saveListing(_prev: ActionState, form: FormData): Promise<A
         fieldErrors: { acknowledgeBelowMelt: "Buyers will see a “Verify before buying” warning. Tick the box to confirm the price is right." },
       };
     }
-    await checkNewSellerLimits(viewer.userId, v.pricePhp, existing?.id);
+    await checkNewSellerLimits(viewer.userId, v.priceAed, existing?.id);
 
     const data = {
       title: d.title,
@@ -87,7 +87,7 @@ export async function saveListing(_prev: ActionState, form: FormData): Promise<A
       form: d.form ?? null,
       weightGrams: d.weightGrams,
       pricingMode: d.pricingMode,
-      pricePhp: d.pricingMode === "fixed" ? d.pricePhp! : null,
+      priceAed: d.pricingMode === "fixed" ? d.priceAed! : null,
       premiumPct: d.pricingMode === "spot_premium" ? d.premiumPct! : null,
       openToOffers: d.openToOffers,
       description: d.description,
@@ -123,7 +123,7 @@ export async function saveListing(_prev: ActionState, form: FormData): Promise<A
       if (!existing) await db.listing.delete({ where: { id: listing.id } });
       throw err;
     }
-    await audit({ actorId: viewer.userId, action: existing ? "listing.updated" : "listing.created", targetType: "listing", targetId: listing.id, meta: { code: listing.code, pricePhp: v.pricePhp } });
+    await audit({ actorId: viewer.userId, action: existing ? "listing.updated" : "listing.created", targetType: "listing", targetId: listing.id, meta: { code: listing.code, priceAed: v.priceAed } });
     revalidatePath("/marketplace");
     redirect(`/marketplace/${listing.code}?${existing ? "updated" : "published"}=1`);
   });
@@ -135,7 +135,7 @@ async function ownListing(form: FormData) {
   const viewer = await getViewer();
   if (!viewer) throw new UserError("Please sign in first.");
   const { code } = CodeSchema.parse({ code: form.get("code") });
-  const listing = await db.listing.findUnique({ where: { code }, select: { id: true, code: true, status: true, sellerId: true, pricingMode: true, pricePhp: true } });
+  const listing = await db.listing.findUnique({ where: { code }, select: { id: true, code: true, status: true, sellerId: true, pricingMode: true, priceAed: true } });
   if (!listing || listing.sellerId !== viewer.userId) throw new UserError("That listing isn't yours.");
   return { viewer, listing };
 }

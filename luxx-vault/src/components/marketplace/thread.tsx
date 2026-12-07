@@ -14,16 +14,16 @@ const MAX = 2000;
 
 // Philippine time on the server and in the browser alike: formatting in each side's own zone made the
 // server-rendered times differ from the browser's and broke hydration wherever the server isn't in Manila.
-const PH = "Asia/Manila";
-const phDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: PH });
+const TZ = "Asia/Dubai";
+const tzDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ });
 
 function dayLabel(iso: string): string {
   const d = new Date(iso);
-  if (phDay(d) === phDay(new Date())) return "Today";
-  if (phDay(d) === phDay(new Date(Date.now() - 86_400_000))) return "Yesterday";
-  return d.toLocaleDateString("en-PH", { weekday: "short", day: "numeric", month: "short", timeZone: PH });
+  if (tzDay(d) === tzDay(new Date())) return "Today";
+  if (tzDay(d) === tzDay(new Date(Date.now() - 86_400_000))) return "Yesterday";
+  return d.toLocaleDateString("en-AE", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
 }
-const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: PH });
+const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString("en-AE", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 
 /**
  * One conversation. New messages arrive by polling every five seconds while

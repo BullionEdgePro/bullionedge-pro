@@ -12,7 +12,7 @@ export function WantedOfferForm({ buyRequestId }: { buyRequestId: string }) {
         state?.ok ? null : (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Your price (₱)" error={fieldErrors.amount}>
+              <Field label="Your price (AED)" error={fieldErrors.amount}>
                 {(p) => <Input {...p} name="amount" inputMode="numeric" className="tabular" required />}
               </Field>
               <Field label="Exact weight (g)" error={fieldErrors.weightGrams}>

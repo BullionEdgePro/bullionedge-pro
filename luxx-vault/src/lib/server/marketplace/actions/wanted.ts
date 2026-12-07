@@ -18,7 +18,7 @@ import { itemLabel } from "../describe";
 
 const DAY = 86_400_000;
 const blankToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
-const num = z.preprocess((v) => (blankToUndef(v) === undefined ? undefined : Number(String(v).replace(/[,₱\s]/g, ""))), z.number().positive().optional());
+const num = z.preprocess((v) => (blankToUndef(v) === undefined ? undefined : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().positive().optional());
 
 const WantedSchema = z.object({
   title: z.string().trim().min(6, "Give it a title of at least 6 characters.").max(90),
@@ -28,7 +28,7 @@ const WantedSchema = z.object({
   form: z.preprocess(blankToUndef, z.enum(FORMS.map((f) => f.value) as [string, ...string[]]).optional()),
   minGrams: num,
   maxGrams: num,
-  budgetMaxPhp: num,
+  budgetMaxAed: num,
   description: z.string().trim().min(10, "Tell sellers a little more (at least 10 characters).").max(1500),
   regionCode: z.string().regex(/^\d{9,10}$/, "Choose your region."),
   provinceCode: z.preprocess(blankToUndef, z.string().regex(/^\d{9,10}$/).optional()),
@@ -71,7 +71,7 @@ export async function createWanted(_prev: ActionState, form: FormData): Promise<
         form: d.form ?? null,
         minGrams: d.minGrams ?? null,
         maxGrams: d.maxGrams ?? null,
-        budgetMaxPhp: d.budgetMaxPhp ?? null,
+        budgetMaxAed: d.budgetMaxAed ?? null,
         description: d.description,
         regionCode: d.regionCode,
         provinceCode: d.provinceCode ?? null,

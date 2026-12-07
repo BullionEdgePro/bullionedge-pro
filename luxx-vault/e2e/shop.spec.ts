@@ -38,7 +38,7 @@ type Person = { name: string; ctx: BrowserContext; page: Page; errors: string[] 
 const people: Person[] = [];
 
 async function person(browser: Browser, name: string): Promise<Person> {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-PH", timezoneId: "Asia/Manila", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-AE", timezoneId: "Asia/Dubai", reducedMotion: "reduce" });
   const page = await ctx.newPage();
   const p: Person = { name, ctx, page, errors: [] };
   page.on("pageerror", (err) => p.errors.push(`[${name}] pageerror on ${page.url()}: ${err.message}`));
@@ -148,7 +148,7 @@ test("the admin adds a piece with a photo and publishes it", async () => {
   await page.getByLabel("Title").fill(TITLE);
   await page.getByLabel("What it is").selectOption("necklace");
   await page.getByLabel("Exact weight (g)").fill("10");
-  await page.getByLabel("Price (₱)").fill("60000");
+  await page.getByLabel("Price (AED)").fill("60000");
   await page.getByLabel("Description").fill("Solid 18K Italian Figaro chain, 50 cm, lobster clasp, hallmarked 750. E2E test piece.");
   await page.getByLabel("Pieces in stock").fill("2");
   await page.getByLabel("Status").selectOption("active");
@@ -164,7 +164,7 @@ test("a guest finds it in the shop and is asked to sign in to buy", async () => 
   await expect(page.getByRole("link", { name: new RegExp(TITLE) })).toBeVisible();
   await visit(page, `/shop/${productCode}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-  await expect(page.getByText("₱60,000").first()).toBeVisible();
+  await expect(page.getByText("AED 60,000").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in to buy" })).toBeVisible();
   // Payment details never appear on public pages.
   await expect(page.getByText(PAY_TEXT)).toHaveCount(0);
@@ -218,9 +218,9 @@ test("the admin checks the receipt, then readies and completes the order", async
   await expect(page.getByText("Order completed. The buyer was told.")).toBeVisible();
   await at390(page);
 
-  const o = (await db.query(`SELECT status, "paidPhp" FROM shop_order WHERE code = $1`, [orderA])).rows[0];
+  const o = (await db.query(`SELECT status, "paidAed" FROM shop_order WHERE code = $1`, [orderA])).rows[0];
   expect(o.status).toBe("completed");
-  expect(Number(o.paidPhp)).toBe(60000);
+  expect(Number(o.paidAed)).toBe(60000);
 });
 
 test("the buyer sees it completed", async () => {
@@ -244,8 +244,8 @@ test("the buyer puts the last piece on layaway, then cancels and it goes back on
   await expect(page).toHaveURL(/\/account\/orders\/OR-[A-Z0-9]{5}\?placed=1/);
   orderB = page.url().match(/OR-[A-Z0-9]{5}/)![0];
   await expect(page.getByRole("heading", { name: "Layaway schedule" })).toBeVisible();
-  // 30% of ₱60,000 by default; the owner can change the terms in settings.
-  await expect(page.getByText("₱18,000").first()).toBeVisible();
+  // 30% of AED 60,000 by default; the owner can change the terms in settings.
+  await expect(page.getByText("AED 18,000").first()).toBeVisible();
   expect(await stockOf(productCode)).toBe(0);
 
   await go(page, `/shop/${productCode}`);

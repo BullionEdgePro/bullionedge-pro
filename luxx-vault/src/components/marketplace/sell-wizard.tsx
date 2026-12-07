@@ -9,7 +9,7 @@ import { Checkbox, Field, FormAlert, Input, Select, Textarea } from "@/component
 import { LocationPicker } from "@/components/ui/location-picker";
 import { BELOW_MELT_WARNING, CATEGORIES, FORMS, GOLD_KARATS, GOLD_TYPES, OTHER_FINENESS, type Metal } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { saveListing } from "@/lib/server/marketplace/actions/listings";
 import { itemLabel } from "@/lib/server/marketplace/describe";
 import { DESCRIPTION_MAX, MAX_PHOTOS, TITLE_MAX } from "@/lib/server/marketplace/listing-input";
@@ -28,7 +28,7 @@ export type WizardDefaults = {
   form: string;
   weightGrams: string;
   pricingMode: "fixed" | "spot_premium";
-  pricePhp: string;
+  priceAed: string;
   premiumPct: string;
   openToOffers: boolean;
   description: string;
@@ -43,13 +43,13 @@ export type WizardDefaults = {
 const STEPS = [
   { key: "photos", title: "Photos", fields: ["photos"] },
   { key: "item", title: "The piece", fields: ["title", "category", "metal", "karat", "finenessPermille", "goldType", "form", "weightGrams"] },
-  { key: "price", title: "Price", fields: ["pricingMode", "pricePhp", "premiumPct", "acknowledgeBelowMelt"] },
+  { key: "price", title: "Price", fields: ["pricingMode", "priceAed", "premiumPct", "acknowledgeBelowMelt"] },
   { key: "details", title: "Details", fields: ["description", "regionCode", "cityCode", "hasCertificate"] },
   { key: "publish", title: "Publish", fields: ["declaration"] },
 ] as const;
 
 const num = (s: string) => {
-  const n = Number(s.replace(/[,₱\s]/g, ""));
+  const n = Number(s.replace(/AED|[,\s]/gi, ""));
   return Number.isFinite(n) ? n : NaN;
 };
 
@@ -68,7 +68,7 @@ export function SellWizard({
   defaults: WizardDefaults;
   spot: SpotTable;
   pricesDelayed: boolean;
-  limits: { newSeller: boolean; maxListingValuePhp: number; activeCount: number; maxActive: number; tradesToGraduate: number; sales: number };
+  limits: { newSeller: boolean; maxListingValueAed: number; activeCount: number; maxActive: number; tradesToGraduate: number; sales: number };
 }) {
   const editing = Boolean(defaults.code);
   const [state, formAction, publishing] = useActionState(saveListing, null);
@@ -84,7 +84,7 @@ export function SellWizard({
   const [title, setTitle] = useState(defaults.title);
   const [titleTouched, setTitleTouched] = useState(Boolean(defaults.title));
   const [mode, setMode] = useState<"fixed" | "spot_premium">(defaults.pricingMode);
-  const [price, setPrice] = useState(defaults.pricePhp);
+  const [price, setPrice] = useState(defaults.priceAed);
   const [premium, setPremium] = useState(defaults.premiumPct);
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
   const topRef = useRef<HTMLDivElement>(null);
@@ -111,7 +111,7 @@ export function SellWizard({
           finenessPermille: permille ?? null,
           weightGrams: grams > 0 ? grams : 0,
           pricingMode: mode,
-          pricePhp: mode === "fixed" ? num(price) || null : null,
+          priceAed: mode === "fixed" ? num(price) || null : null,
           premiumPct: mode === "spot_premium" && premium !== "" ? num(premium) : null,
         },
         spot,
@@ -119,7 +119,7 @@ export function SellWizard({
     [metal, karat, permille, grams, mode, price, premium, spot],
   );
   const range = suggestedPremiumRange(category, form);
-  const overLimit = limits.newSeller && valuation.pricePhp !== null && valuation.pricePhp > limits.maxListingValuePhp;
+  const overLimit = limits.newSeller && valuation.priceAed !== null && valuation.priceAed > limits.maxListingValueAed;
 
   // Server errors: jump to the first step that holds one.
   const serverErrors = useMemo(() => state?.fieldErrors ?? {}, [state]);
@@ -143,7 +143,7 @@ export function SellWizard({
       if (shownTitle.trim().length < 6) e.title = "Give it a title of at least 6 characters.";
     }
     if (i === 2) {
-      if (mode === "fixed" && !(num(price) >= 100)) e.pricePhp = "Enter your price in pesos.";
+      if (mode === "fixed" && !(num(price) >= 100)) e.priceAed = "Enter your price in dirhams.";
       if (mode === "spot_premium" && (premium === "" || Number.isNaN(num(premium)))) e.premiumPct = "Enter the premium over melt, e.g. 8.";
     }
     return e;
@@ -336,7 +336,7 @@ export function SellWizard({
               <span className="flex items-center gap-2 font-semibold">
                 <Tag className="size-4" aria-hidden /> Fixed price
               </span>
-              <span className="mt-1 block text-xs text-muted">One price in pesos. Best for designer pieces and stones.</span>
+              <span className="mt-1 block text-xs text-muted">One price in dirhams. Best for designer pieces and stones.</span>
             </button>
             <button type="button" aria-pressed={mode === "spot_premium"} onClick={() => setMode("spot_premium")} disabled={!metal || !permille} className={cn(choice(mode === "spot_premium"), "disabled:opacity-50")}>
               <span className="flex items-center gap-2 font-semibold">
@@ -350,19 +350,19 @@ export function SellWizard({
           <div className="grid gap-5 rounded-2xl border border-line bg-surface-sunk/60 p-5 sm:grid-cols-2">
             <div>
               <p className="text-xs font-semibold tracking-wide text-muted uppercase">Melt value today</p>
-              <p className="mt-1 font-display text-3xl text-fg tabular">{valuation.meltPhp !== null ? formatPeso(valuation.meltPhp) : "—"}</p>
+              <p className="mt-1 font-display text-3xl text-fg tabular">{valuation.meltAed !== null ? formatAed(valuation.meltAed) : "—"}</p>
               <p className="mt-1 text-xs text-muted">
-                {valuation.meltPhp !== null
-                  ? `${grams} g × ${((permille ?? 0) / 1000).toFixed(3)} × ${formatPeso(spot[metal as Metal] ?? 0, true)}/g pure${pricesDelayed ? " · prices delayed" : ""}`
+                {valuation.meltAed !== null
+                  ? `${grams} g × ${((permille ?? 0) / 1000).toFixed(3)} × ${formatAed(spot[metal as Metal] ?? 0, true)}/g pure${pricesDelayed ? " · prices delayed" : ""}`
                   : !metal
                     ? "No metal content to value."
                     : "Add the weight and purity to see it."}
               </p>
-              {valuation.meltPhp !== null && (
+              {valuation.meltAed !== null && (
                 <p className="mt-3 text-xs text-muted">
                   A common range for {itemLabel({ category, form }).toLowerCase()}:{" "}
                   <span className="font-semibold text-fg tabular">
-                    {formatPeso(valuation.meltPhp * (1 + range.low / 100))} – {formatPeso(valuation.meltPhp * (1 + range.high / 100))}
+                    {formatAed(valuation.meltAed * (1 + range.low / 100))} – {formatAed(valuation.meltAed * (1 + range.high / 100))}
                   </span>{" "}
                   ({range.low >= 0 ? "+" : ""}
                   {range.low}% to +{range.high}%). A starting point, not a valuation.
@@ -371,17 +371,17 @@ export function SellWizard({
             </div>
             <div className="grid content-start gap-3">
               {mode === "fixed" ? (
-                <Field label="Your price (₱)" error={errors.pricePhp}>
-                  {(p) => <Input {...p} name="pricePhp" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="75000" className="tabular" required />}
+                <Field label="Your price (AED)" error={errors.priceAed}>
+                  {(p) => <Input {...p} name="priceAed" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="75000" className="tabular" required />}
                 </Field>
               ) : (
                 <Field label="Premium over melt (%)" hint="e.g. 8 for melt + 8%. Negative is allowed for scrap." error={errors.premiumPct}>
                   {(p) => <Input {...p} name="premiumPct" inputMode="decimal" value={premium} onChange={(e) => setPremium(e.target.value)} placeholder="8" className="tabular" required />}
                 </Field>
               )}
-              {valuation.pricePhp !== null && (
+              {valuation.priceAed !== null && (
                 <p className="text-sm">
-                  Buyers see <strong className="font-display text-xl text-gold tabular">{formatPeso(valuation.pricePhp)}</strong>
+                  Buyers see <strong className="font-display text-xl text-gold tabular">{formatAed(valuation.priceAed)}</strong>
                   {valuation.premiumPct !== null && <span className="ml-2 text-muted tabular">{premiumLabel(valuation.premiumPct)}</span>}
                 </p>
               )}
@@ -403,7 +403,7 @@ export function SellWizard({
           )}
           {overLimit && (
             <FormAlert tone="info">
-              New sellers can list items up to {formatPeso(limits.maxListingValuePhp)} until {limits.tradesToGraduate} trades are complete (you have {limits.sales}). Lower the price, or list this after your first trades.
+              New sellers can list items up to {formatAed(limits.maxListingValueAed)} until {limits.tradesToGraduate} trades are complete (you have {limits.sales}). Lower the price, or list this after your first trades.
             </FormAlert>
           )}
           <Checkbox name="openToOffers" defaultChecked={defaults.openToOffers} label="Open to offers: buyers can propose a price and you can accept, counter or decline." />
@@ -446,14 +446,14 @@ export function SellWizard({
               <p className="text-sm text-muted tabular">
                 {[category && CATEGORIES.find((c) => c.value === category)?.label, grams > 0 ? `${grams} g` : ""].filter(Boolean).join(" · ")}
               </p>
-              <p className="mt-2 font-display text-2xl text-gold tabular">{valuation.pricePhp !== null ? formatPeso(valuation.pricePhp) : "—"}</p>
+              <p className="mt-2 font-display text-2xl text-gold tabular">{valuation.priceAed !== null ? formatAed(valuation.priceAed) : "—"}</p>
               {valuation.premiumPct !== null && <p className="text-xs text-muted tabular">{premiumLabel(valuation.premiumPct)}</p>}
               <p className="mt-1 text-xs text-muted">{photos.length} {photos.length === 1 ? "photo" : "photos"}</p>
             </div>
           </div>
           {limits.newSeller && !editing && (
             <p className="text-xs text-muted">
-              As a new seller you can have {limits.maxActive} listings up at once ({limits.activeCount} now), each up to {formatPeso(limits.maxListingValuePhp)}, until you complete {limits.tradesToGraduate} trades.
+              As a new seller you can have {limits.maxActive} listings up at once ({limits.activeCount} now), each up to {formatAed(limits.maxListingValueAed)}, until you complete {limits.tradesToGraduate} trades.
             </p>
           )}
           {!editing && (

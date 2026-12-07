@@ -62,8 +62,8 @@ export default async function ShopPage({ searchParams }: Props) {
             name: c.title,
             sku: c.code,
             brand: { "@type": "Brand", name: brand.siteName },
-            ...(c.valuation.pricePhp !== null
-              ? { offers: { "@type": "Offer", price: c.valuation.pricePhp, priceCurrency: "PHP", availability: c.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: `/shop/${c.code}` } }
+            ...(c.valuation.priceAed !== null
+              ? { offers: { "@type": "Offer", price: c.valuation.priceAed, priceCurrency: "AED", availability: c.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: `/shop/${c.code}` } }
               : {}),
           },
         })),

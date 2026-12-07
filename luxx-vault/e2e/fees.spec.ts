@@ -40,7 +40,7 @@ let seller: Page, admin: Page;
 let originalPayText: string | null = null;
 
 async function person(browser: Browser, name: string) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-PH", timezoneId: "Asia/Manila", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark", locale: "en-AE", timezoneId: "Asia/Dubai", reducedMotion: "reduce" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`[${name}] ${page.url()}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`[${name}] ${page.url()}: ${m.text()}`));
@@ -86,12 +86,12 @@ test.beforeAll(async ({ browser }) => {
   originalPayText = (await db.query(`SELECT "paymentInstructions" FROM shop_settings WHERE id = 'shop'`)).rows[0]?.paymentInstructions ?? null;
   await db.query(`UPDATE shop_settings SET "paymentInstructions" = $1 WHERE id = 'shop'`, [`E2E ${RUN} GCash: test account only (local database)`]);
   // Settle anything earlier test runs left, so this seller starts clear.
-  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feePhp" IS NOT NULL AND "feePaidAt" IS NULL AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@luxx.test')`);
+  await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feeAed" IS NOT NULL AND "feePaidAt" IS NULL AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@luxx.test')`);
   await db.query(`UPDATE fee_payment SET status = 'rejected', "reviewNote" = 'E2E cleanup' WHERE status = 'submitted' AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@luxx.test')`);
-  // A sale that completed ten days ago, its ₱1,500 fee three days past due.
+  // A sale that completed ten days ago, its AED 1,500 fee three days past due.
   await db.query(
-    `INSERT INTO trade (id, code, "buyerId", "sellerId", "amountPhp", category, metal, karat, "weightGrams", "regionCode", status, "paymentProvider", "releasedAt",
-                        "feePct", "feePhp", "feeDueAt", "createdAt", "updatedAt")
+    `INSERT INTO trade (id, code, "buyerId", "sellerId", "amountAed", category, metal, karat, "weightGrams", "regionCode", status, "paymentProvider", "releasedAt",
+                        "feePct", "feeAed", "feeDueAt", "createdAt", "updatedAt")
      VALUES ($1, $2, (SELECT id FROM "user" WHERE email = 'tier3@luxx.test'), (SELECT id FROM "user" WHERE email = 'seller@luxx.test'), 50000, 'gold_jewelry', 'gold', 18,
              8, '040000000', 'released', 'mock', now() - interval '10 days', 3, 1500, now() - interval '3 days', now() - interval '12 days', now())`,
     [`e2e_fee_${RUN.toLowerCase()}`, CODE],
@@ -119,7 +119,7 @@ test.afterAll(async () => {
 
 test("a past-due fee shows on the seller's Fees page and pauses new listings", async () => {
   await go(seller, "/account/fees");
-  await expect(seller.getByText("₱1,500.00 is past due.")).toBeVisible();
+  await expect(seller.getByText("AED 1,500.00 is past due.")).toBeVisible();
   await expect(seller.getByRole("link", { name: CODE })).toBeVisible();
   await expect(seller.getByText("Past due", { exact: true })).toBeVisible();
   await go(seller, "/marketplace/sell");

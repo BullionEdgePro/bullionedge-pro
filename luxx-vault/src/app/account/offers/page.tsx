@@ -7,7 +7,7 @@ import { OfferActions } from "@/components/marketplace/offer-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { timeAgo } from "@/lib/server/marketplace/describe";
@@ -101,7 +101,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
             const subject = o.listing ? { href: `/marketplace/${o.listing.code}`, code: o.listing.code, title: o.listing.title } : { href: `/marketplace/wanted/${o.buyRequest?.code}`, code: o.buyRequest?.code ?? "", title: o.buyRequest?.title ?? "" };
             const iAmBuyer = o.listing ? o.listing.sellerId !== viewer.userId : o.buyRequest?.buyerId === viewer.userId;
             const s = STATUS[o.status] ?? STATUS.expired!;
-            const amount = formatPeso(Number(o.amountPhp));
+            const amount = formatAed(Number(o.amountAed));
             return (
               <li key={o.id} className={cn("grid gap-4 rounded-2xl border bg-surface p-4 sm:grid-cols-[5rem_minmax(0,1fr)] sm:p-5", o.status === "pending" ? "border-champagne/40" : "border-line")}>
                 <Link href={subject.href} className="block overflow-hidden rounded-xl">

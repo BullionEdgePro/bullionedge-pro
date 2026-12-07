@@ -7,14 +7,14 @@ import { getMarket } from "@/lib/server/prices/engine";
 import { assertTier, requireTier, type Viewer } from "@/lib/server/viewer";
 import type { SpotTable } from "./valuation";
 
-/** Today's pure-metal ₱/g per metal, once per request. */
+/** Today's pure-metal AED/g per metal, once per request. */
 export const getSpot = cache(async (): Promise<{ spot: SpotTable; delayed: boolean; checkedAt: string | null }> => {
   try {
     const market = await getMarket();
     const spot: SpotTable = {};
     for (const m of METALS) {
       const p = market.metals[m.value];
-      if (p && p.phpPerGram > 0) spot[m.value] = p.phpPerGram;
+      if (p && p.aedPerGram > 0) spot[m.value] = p.aedPerGram;
     }
     return { spot, delayed: market.delayed, checkedAt: market.checkedAt };
   } catch {

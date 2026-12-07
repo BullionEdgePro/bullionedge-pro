@@ -19,7 +19,7 @@ export const productCardSelect = {
   form: true,
   weightGrams: true,
   pricingMode: true,
-  pricePhp: true,
+  priceAed: true,
   premiumPct: true,
   hasCertificate: true,
   pawnable: true,
@@ -32,7 +32,7 @@ export const productCardSelect = {
 } satisfies Prisma.ProductSelect;
 
 type ProductRow = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
-type Priceable = Pick<ProductRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "pricePhp" | "premiumPct">;
+type Priceable = Pick<ProductRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "priceAed" | "premiumPct">;
 
 export type ProductCard = {
   id: string;
@@ -64,7 +64,7 @@ export function productValuation(p: Priceable, spot: SpotTable): Valuation {
       finenessPermille: p.finenessPermille,
       weightGrams: Number(p.weightGrams),
       pricingMode: p.pricingMode,
-      pricePhp: p.pricePhp === null ? null : Number(p.pricePhp),
+      priceAed: p.priceAed === null ? null : Number(p.priceAed),
       premiumPct: p.premiumPct === null ? null : Number(p.premiumPct),
     },
     spot,
@@ -117,11 +117,11 @@ export async function listShopProducts(opts: { category?: string; sort?: ShopSor
   });
   const { spot } = await getSpot();
   const cards = rows.map((r) => toProductCard(r, spot));
-  const price = (c: ProductCard) => c.valuation.pricePhp ?? Number.POSITIVE_INFINITY;
+  const price = (c: ProductCard) => c.valuation.priceAed ?? Number.POSITIVE_INFINITY;
   const sort = opts.sort ?? "featured";
   if (sort === "newest") cards.sort((a, b) => +b.createdAt - +a.createdAt);
   if (sort === "price_asc") cards.sort((a, b) => price(a) - price(b));
-  if (sort === "price_desc") cards.sort((a, b) => (b.valuation.pricePhp ?? -1) - (a.valuation.pricePhp ?? -1));
+  if (sort === "price_desc") cards.sort((a, b) => (b.valuation.priceAed ?? -1) - (a.valuation.priceAed ?? -1));
   if (sort === "weight_desc") cards.sort((a, b) => b.weightGrams - a.weightGrams);
   // In stock first, keeping the chosen order within each group.
   const sorted = [...cards.filter((c) => c.stock > 0), ...cards.filter((c) => c.stock <= 0)];

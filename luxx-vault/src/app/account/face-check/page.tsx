@@ -62,7 +62,7 @@ export default async function FaceCheckPage({ searchParams }: { searchParams: Pr
                 <ScanFace className="mt-0.5 size-5 shrink-0 text-champagne" aria-hidden />
                 <p>
                   Why we ask: anyone can steal a password, but not your face. We check before trading on a new sign-in,
-                  before trades of ₱100,000 or more, and before payout changes. You agreed to biometric checks when you
+                  before trades of AED 6,000 or more, and before payout changes. You agreed to biometric checks when you
                   verified your ID; nothing is shared with other traders.
                 </p>
               </div>

@@ -17,7 +17,7 @@ export type ChannelView = {
 };
 
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+  new Date(iso).toLocaleString("en-AE", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" });
 
 const META = {
   viber: { name: "Viber", icon: Phone, blurb: "Alerts arrive as a message from the Luxx4less bot." },

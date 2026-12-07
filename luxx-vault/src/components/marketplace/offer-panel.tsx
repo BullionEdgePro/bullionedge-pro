@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { makeListingOffer } from "@/lib/server/marketplace/actions/offers";
 import { startConversation } from "@/lib/server/marketplace/actions/messages";
-import { formatPeso } from "@/lib/pricing";
+import { formatAed } from "@/lib/money";
 import { ActionForm, SubmitButton } from "./action-form";
 
 /**
@@ -80,7 +80,7 @@ export function OfferPanel({
       {mode === null && (
         <div className="grid gap-2 sm:grid-cols-2">
           <Button size="lg" onClick={() => setMode("asking")} disabled={askingPrice === null}>
-            <HandCoins aria-hidden /> Buy at {askingPrice !== null ? formatPeso(askingPrice) : "asking price"}
+            <HandCoins aria-hidden /> Buy at {askingPrice !== null ? formatAed(askingPrice) : "asking price"}
           </Button>
           {openToOffers ? (
             <Button size="lg" variant="secondary" onClick={() => setMode("offer")}>
@@ -114,7 +114,7 @@ export function OfferPanel({
                   </p>
                 </div>
                 {mode === "offer" && (
-                  <Field label="Your offer (₱)" error={fieldErrors.amount}>
+                  <Field label="Your offer (AED)" error={fieldErrors.amount}>
                     {(p) => <Input {...p} name="amount" inputMode="numeric" placeholder={askingPrice ? String(Math.round(askingPrice * 0.95)) : ""} className="tabular" required />}
                   </Field>
                 )}
@@ -122,7 +122,7 @@ export function OfferPanel({
                   {(p) => <Textarea {...p} name="message" rows={2} maxLength={500} className="min-h-0" />}
                 </Field>
                 <div className="flex flex-wrap gap-2">
-                  <SubmitButton pendingLabel="Sending…">{mode === "asking" ? `Send request · ${askingPrice !== null ? formatPeso(askingPrice) : ""}` : "Send offer"}</SubmitButton>
+                  <SubmitButton pendingLabel="Sending…">{mode === "asking" ? `Send request · ${askingPrice !== null ? formatAed(askingPrice) : ""}` : "Send offer"}</SubmitButton>
                   <Button type="button" variant="ghost" onClick={() => setMode(null)}>
                     Cancel
                   </Button>

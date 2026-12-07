@@ -29,7 +29,7 @@ test.skip(!LOCAL_DB, "face-check e2e edits local accounts: local databases only"
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 test.use({
   permissions: ["camera"],
-  timezoneId: "Asia/Manila",
+  timezoneId: "Asia/Dubai",
   launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"], executablePath: process.env.CHROMIUM_PATH || undefined },
 });
 
@@ -111,7 +111,7 @@ test("a paused account can't trade until a reviewer reopens it", async ({ browse
   test.skip(!ADMIN_TOTP, "set ADMIN_TOTP_SECRET to run the reviewer half");
   await db.query(`UPDATE profile SET "faceLockedAt" = now() WHERE "userId" = (SELECT id FROM "user" WHERE email = $1)`, [BUYER]);
 
-  const buyerCtx = await browser.newContext({ timezoneId: "Asia/Manila" });
+  const buyerCtx = await browser.newContext({ timezoneId: "Asia/Dubai" });
   const buyer = await buyerCtx.newPage();
   const buyerErrors = trackErrors(buyer);
   await signIn(buyer, BUYER);
@@ -119,7 +119,7 @@ test("a paused account can't trade until a reviewer reopens it", async ({ browse
   await expect(buyer.getByText("Trading is paused", { exact: true })).toBeVisible();
   await expect(buyer.getByRole("button", { name: "Post" })).toHaveCount(0);
 
-  const adminCtx = await browser.newContext({ timezoneId: "Asia/Manila" });
+  const adminCtx = await browser.newContext({ timezoneId: "Asia/Dubai" });
   const admin = await adminCtx.newPage();
   const adminErrors = trackErrors(admin);
   await signIn(admin, "admin@luxx.test", ADMIN_TOTP);

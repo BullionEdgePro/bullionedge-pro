@@ -61,8 +61,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             "@type": "Product",
             name: c.title,
             sku: c.code,
-            ...(c.valuation.pricePhp !== null
-              ? { offers: { "@type": "Offer", price: c.valuation.pricePhp, priceCurrency: "PHP", availability: "https://schema.org/InStock", url: `/marketplace/${c.code}` } }
+            ...(c.valuation.priceAed !== null
+              ? { offers: { "@type": "Offer", price: c.valuation.priceAed, priceCurrency: "AED", availability: "https://schema.org/InStock", url: `/marketplace/${c.code}` } }
               : {}),
           },
         })),

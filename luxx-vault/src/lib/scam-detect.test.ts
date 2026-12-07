@@ -21,7 +21,7 @@ describe("detectScam: phone numbers", () => {
   });
 
   it.each([
-    "It's 18K, 12.4 grams, asking ₱75,000",
+    "It's 18K, 12.4 grams, asking AED 75,000",
     "Weight is 12.45 g and the receipt is dated 2024-05-12",
     "LBC tracking 123456789012 sent today",
     "Price 150000 fixed",
@@ -143,7 +143,7 @@ describe("detectScam: combined and clean", () => {
 
   it("leaves an ordinary trading message alone", () => {
     expect(flags("Hi! Is the 18K Saudi chain still available? Can you share a photo of the hallmark?")).toEqual([]);
-    expect(flags("Sure, 12.4 g on my scale. Open to ₱80,000.")).toEqual([]);
+    expect(flags("Sure, 12.4 g on my scale. Open to AED 80,000.")).toEqual([]);
   });
 
   it("copes with empty input", () => {

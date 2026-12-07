@@ -5,9 +5,9 @@
  * The server always recomputes; a price from the browser is never trusted.
  */
 import { BELOW_MELT_WARNING, type Metal } from "@/config/catalog";
-import { meltValuePhp, premiumOverMeltPct, purityFromKarat, purityFromPermille } from "@/lib/market";
+import { meltValueAed, premiumOverMeltPct, purityFromKarat, purityFromPermille } from "@/lib/market";
 
-/** Pure-metal ₱ per gram by metal (from getMarket()). Missing = no live price. */
+/** Pure-metal AED per gram by metal (from getMarket()). Missing = no live price. */
 export type SpotTable = Partial<Record<Metal, number>>;
 
 export type ValuationInput = {
@@ -16,15 +16,15 @@ export type ValuationInput = {
   finenessPermille?: number | null;
   weightGrams: number;
   pricingMode: string;
-  pricePhp?: number | null;
+  priceAed?: number | null;
   premiumPct?: number | null;
 };
 
 export type Valuation = {
   /** Metal content at today's spot, or null for stones and when prices are unavailable. */
-  meltPhp: number | null;
+  meltAed: number | null;
   /** What the buyer pays today, or null when a spot-pegged price can't be computed. */
-  pricePhp: number | null;
+  priceAed: number | null;
   /** Price vs melt in percent (+8.2 = 8.2% above melt). */
   premiumPct: number | null;
   /** Priced below BELOW_MELT_WARNING × melt: show "Verify before buying". */
@@ -47,26 +47,26 @@ export function meltFor(item: ValuationInput, spot: SpotTable): number | null {
   const purity = itemPurity(item);
   const perGram = item.metal ? spot[item.metal as Metal] : undefined;
   if (purity === null || !perGram) return null;
-  const melt = meltValuePhp(perGram, item.weightGrams, purity);
+  const melt = meltValueAed(perGram, item.weightGrams, purity);
   return melt > 0 ? melt : null;
 }
 
 export function valueItem(item: ValuationInput, spot: SpotTable): Valuation {
-  const meltPhp = meltFor(item, spot);
+  const meltAed = meltFor(item, spot);
   const live = item.pricingMode === "spot_premium";
-  let pricePhp: number | null = null;
+  let priceAed: number | null = null;
   if (live) {
-    pricePhp = meltPhp !== null && item.premiumPct !== null && item.premiumPct !== undefined ? roundPeso(meltPhp * (1 + item.premiumPct / 100)) : null;
-  } else if (item.pricePhp && item.pricePhp > 0) {
-    pricePhp = item.pricePhp;
+    priceAed = meltAed !== null && item.premiumPct !== null && item.premiumPct !== undefined ? roundAed(meltAed * (1 + item.premiumPct / 100)) : null;
+  } else if (item.priceAed && item.priceAed > 0) {
+    priceAed = item.priceAed;
   }
-  const premiumPct = pricePhp !== null && meltPhp !== null ? premiumOverMeltPct(pricePhp, meltPhp) : null;
-  const belowMelt = pricePhp !== null && meltPhp !== null && pricePhp < BELOW_MELT_WARNING * meltPhp;
-  return { meltPhp, pricePhp, premiumPct, belowMelt, live };
+  const premiumPct = priceAed !== null && meltAed !== null ? premiumOverMeltPct(priceAed, meltAed) : null;
+  const belowMelt = priceAed !== null && meltAed !== null && priceAed < BELOW_MELT_WARNING * meltAed;
+  return { meltAed, priceAed, premiumPct, belowMelt, live };
 }
 
-/** Whole pesos: listings are priced to the peso, never to the centavo. */
-export function roundPeso(v: number): number {
+/** Whole dirhams: listings are priced to the dirham, never to the fils. */
+export function roundAed(v: number): number {
   return Math.round(v);
 }
 
