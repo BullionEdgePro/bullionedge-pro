@@ -1,42 +1,26 @@
 /**
- * Rebuilds the Orvane logo (from the owner's Facebook profile picture) as
- * vector geometry: the frame, the bevelled L with its diamond channel, and the
- * wordmark as outlines.
+ * Builds the Orvane logo, "The Solitaire" (chosen 8 Dec 2026): the O of
+ * Orvane drawn as a gold ring with one brilliant-cut diamond set on top.
+ * Concept sketch: docs/brand/orvane-logo-options.png (option 1).
  *
  *   npm run brand:logo
  *
- * Frame proportions were measured from the original (447px) logo:
- *   - an upright square and a 45° diamond of the same size form an eight-point star
- *   - two concentric regular octagons (flat top) sit between them
- *   - one line weight throughout, flat peach gold (#E8BA88)
- * The L is Bodoni Moda (opsz 11, Black; SIL OFL): a heavy high-contrast Didone
- * with a curved beak on the foot, like the original. Wordmark: Cinzel (SIL OFL),
- * read with fontkit — opentype.js returns NaN for a point in Cinzel's X.
+ * Geometry lives in a 200 × 200 box: the ring is centred at 58% height with a
+ * stroke of 7% of the box; the diamond is seen from the side (table, crown,
+ * girdle, pavilion to the culet), its culet set into the top of the ring.
+ * Wordmark: ORVANE in Cinzel 600, 0.32em tracking; tagline GOLD AND DIAMONDS
+ * in Cinzel 400, 0.42em tracking. Cinzel is SIL OFL 1.1, read with fontkit
+ * (opentype.js returns NaN for a point in Cinzel's X).
  *
  * Writes src/components/brand/logo-data.ts.
  */
 import * as fontkit from "fontkit";
-import opentype from "opentype.js";
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 
 const r = (n: number) => Math.round(n * 100) / 100;
 
-async function load(file: string) {
-  const b = await readFile(file);
-  return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-}
-
-function octagon(c: number, apothem: number): string {
-  const R = apothem / Math.cos(Math.PI / 8);
-  const pts = Array.from({ length: 8 }, (_, i) => {
-    const a = Math.PI / 8 + (i * Math.PI) / 4; // flat top and sides
-    return `${r(c + R * Math.cos(a))} ${r(c + R * Math.sin(a))}`;
-  });
-  return `M${pts.join("L")}Z`;
-}
-
-/** A line of text as one SVG path (y-down, baseline at 0) plus its bounding box. */
-function textPath(file: string, text: string, size: number) {
+/** A line of text as one SVG path (y-down, baseline at 0) plus its bounding box. `tracking` is in em. */
+function textPath(file: string, text: string, size: number, tracking = 0) {
   const font = fontkit.openSync(file) as fontkit.Font;
   const k = size / font.unitsPerEm;
   const run = font.layout(text);
@@ -47,84 +31,52 @@ function textPath(file: string, text: string, size: number) {
     const p = g.path.scale(k, -k).translate(x, 0);
     d += p.toSVG();
     const b = p.bbox;
-    box.x1 = Math.min(box.x1, b.minX);
-    box.y1 = Math.min(box.y1, b.minY);
-    box.x2 = Math.max(box.x2, b.maxX);
-    box.y2 = Math.max(box.y2, b.maxY);
-    x += run.positions[i]!.xAdvance * k;
+    if (Number.isFinite(b.minX)) {
+      box.x1 = Math.min(box.x1, b.minX);
+      box.y1 = Math.min(box.y1, b.minY);
+      box.x2 = Math.max(box.x2, b.maxX);
+      box.y2 = Math.max(box.y2, b.maxY);
+    }
+    x += run.positions[i]!.xAdvance * k + (i < run.glyphs.length - 1 ? tracking * size : 0);
   });
   if (d.includes("NaN")) throw new Error(`Bad outline for "${text}"`);
   return { d, box: { x1: r(box.x1), y1: r(box.y1), x2: r(box.x2), y2: r(box.y2) } };
 }
 
 async function main() {
-  const bodoni = await load("scripts/fonts/BodoniModa-11-Black.ttf");
-
-  // ---- Frame (200 × 200 box, centre 100). Measured ratios × 0.24 from a 960px zoom.
   const C = 100;
-  const frame = {
-    stroke: 2.8,
-    square: `M${C - 68.5} ${C - 68.5}H${C + 68.5}V${C + 68.5}H${C - 68.5}Z`,
-    diamond: `M${C} ${C - 96}L${C + 96} ${C}L${C} ${C + 96}L${C - 96} ${C}Z`,
-    octagonOuter: octagon(C, 86.5),
-    octagonInner: octagon(C, 77),
-  };
 
-  // ---- The L. Font units are y-up; getPath() returns y-down SVG space.
-  const glyph = bodoni.charToGlyph("L");
-  const box = glyph.getBoundingBox(); // x 29..1280, y 0..1500 at opsz 11 Black
-  const cap = box.y2 - box.y1;
-  const capPx = 94; // cap height in the 200 box, from the original's proportions
-  const s = capPx / cap;
-  const cx = (box.x1 + box.x2) / 2;
-  const x0 = C - cx * s + 1.5; // optical nudge right: the beak makes the L look left-heavy
-  const baseline = C + (cap / 2) * s;
-  const L = glyph.getPath(x0, baseline, s * bodoni.unitsPerEm).toPathData(2);
-  const X = (ux: number) => r(x0 + ux * s);
-  const Y = (uy: number) => r(baseline - uy * s);
+  // ---- The ring: the O.
+  const ring = { cx: C, cy: 116, r: 60, stroke: 14 };
 
-  // Stem runs x 210..640 (units). The diamond channel sits inside it with gold
-  // showing on both sides, as on the original.
-  const stem = { x1: 210, x2: 640 };
-  const mid = (stem.x1 + stem.x2) / 2;
-  const inset = 62;
-  const channel = { x: X(stem.x1 + inset), y: Y(1400), w: r((stem.x2 - stem.x1 - inset * 2) * s), h: r((1400 - 100) * s) };
-
-  // Stones: large brilliants with pairs of small ones, like the original's pavé.
-  const stones: { cx: number; cy: number; r: number; glint?: boolean }[] = [];
-  const big = (uy: number, d: number, glint = false) => stones.push({ cx: X(mid), cy: Y(uy), r: r((d / 2) * s), glint });
-  const pair = (uy: number, d: number) => {
-    stones.push({ cx: X(mid - d / 2 - 4), cy: Y(uy), r: r((d / 2) * s) });
-    stones.push({ cx: X(mid + d / 2 + 4), cy: Y(uy), r: r((d / 2) * s) });
-  };
-  big(1262, 244, true);
-  pair(1080, 122);
-  big(898, 244);
-  big(688, 244);
-  pair(500, 122);
-  big(292, 262, true);
-  // One stone set where the foot turns up into the beak.
-  const footStone = { cx: X(1190), cy: Y(112), r: r(56 * s) };
+  // ---- The diamond, side view. Girdle 64 wide, table 34 wide, crown 18 high, pavilion 36 deep.
+  const g = 48; // girdle line
+  const tableY = 30;
+  const culetY = 84;
+  const gw = 32;
+  const tw = 17;
+  const outline = `M${C - gw} ${g}L${C - tw} ${tableY}L${C + tw} ${tableY}L${C + gw} ${g}L${C} ${culetY}Z`;
+  const facets = [
+    // girdle
+    `M${C - gw} ${g}H${C + gw}`,
+    // crown: table corners and centre down to the girdle stars
+    `M${C - tw} ${tableY}L${C - 8} ${g}L${C} ${tableY}L${C + 8} ${g}L${C + tw} ${tableY}`,
+    // pavilion mains to the culet
+    `M${C - 8} ${g}L${C} ${culetY}L${C + 8} ${g}`,
+    `M${C - 20} ${g}L${C} ${culetY}M${C + 20} ${g}L${C} ${culetY}`,
+  ];
+  const diamond = { cx: C, girdleY: g, tableY, culetY, outline, facets, glint: { x: C + 21, y: tableY + 4, r: 7 } };
 
   // ---- Wordmark outlines (for standalone SVG files; the site renders live text).
-  const word = textPath("scripts/fonts/Cinzel-600.ttf", "ORVANE", 100);
-  const tag = textPath("scripts/fonts/Cinzel-400.ttf", "GOLDS AND DIAMONDS JEWELRIES", 100);
+  const word = textPath("scripts/fonts/Cinzel-600.ttf", "ORVANE", 100, 0.32);
+  const tag = textPath("scripts/fonts/Cinzel-400.ttf", "GOLD AND DIAMONDS", 100, 0.42);
 
-  const data = {
-    viewBox: "0 0 200 200",
-    frame,
-    L,
-    channel,
-    stones,
-    footStone,
-    wordmark: word,
-    tagline: tag,
-  };
+  const data = { viewBox: "0 0 200 200", ring, diamond, wordmark: word, tagline: tag };
 
   await writeFile(
     "src/components/brand/logo-data.ts",
     `// Generated by scripts/build-logo.ts — do not edit by hand.\n` +
-      `// Orvane logo geometry. L: Bodoni Moda; wordmark: Cinzel (both SIL OFL 1.1).\n\n` +
+      `// Orvane logo geometry ("The Solitaire"). Wordmark: Cinzel (SIL OFL 1.1).\n\n` +
       `export const LOGO = ${JSON.stringify(data, null, 2)} as const;\n`,
   );
   console.log("Wrote src/components/brand/logo-data.ts");

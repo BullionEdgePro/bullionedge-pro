@@ -1,26 +1,25 @@
 /**
- * Draws the Orvane emblem as SVG markup. Pure string building, so the same
- * artwork serves the React component, the icon/file build scripts and the 3D
- * bar's stamp texture.
+ * Draws the Orvane emblem, "The Solitaire": a gold ring (the O) with one
+ * brilliant-cut diamond set on top. Pure string building, so the same artwork
+ * serves the React component, the icon/file build scripts, the 3D bar's stamp
+ * texture and the listing-photo watermark.
  *
  * Detail levels:
- *  - "full":   faithful to the original: flat peach-gold frame, bevelled metal L,
- *              brilliant-cut stones down the stem (and one at the foot).
- *  - "simple": for 16–48px (favicon, app icon): just the eight-point star
- *              (square + diamond) in heavy lines, a larger flat L and an ice
- *              channel instead of individual stones.
- *  - "mono":   one colour (currentColor or `color`), stones cut out of the L —
- *              for photo watermarks and light backgrounds.
+ *  - "full":   metal-gold ring, ice diamond with champagne facet lines and a glint.
+ *  - "simple": for 16–48px (favicon, app icon): a heavier ring and the diamond's
+ *              outline only, no inner facet lines.
+ *  - "mono":   one colour (currentColor or `color`), facet lines cut out of the
+ *              stone — for photo watermarks and light backgrounds.
  */
 import { LOGO } from "./logo-data";
 
 export type EmblemDetail = "full" | "simple" | "mono";
 
 export interface EmblemOptions {
-  /** Unique prefix for gradient/clip ids (several emblems can share a page). */
+  /** Unique prefix for gradient/mask ids (several emblems can share a page). */
   id: string;
   detail?: EmblemDetail;
-  /** Frame finish for "full": the original flat colour, or a metallic foil gradient. */
+  /** Ring finish for "full": polished metal, or a softer foil gradient. */
   frame?: "flat" | "foil";
   /** Adds classes the CSS uses for the draw-in and twinkle animation. */
   animate?: boolean;
@@ -33,113 +32,77 @@ export interface EmblemOptions {
   inset?: number;
 }
 
-export const LOGO_GOLD = "#E8BA88"; // the original frame colour, sampled
-const RIM_LIGHT = "#FFF3C4";
-const RIM_DARK = "#7A5520";
+/** Champagne gold: the facet lines and the wordmark. */
+export const LOGO_GOLD = "#D6B26E";
+const ICE = "#BFD8E4";
 
-function gem(id: string, cx: number, cy: number, rad: number, i: number, glint: boolean, animate: boolean): string {
-  // Brilliant cut, seen face-up: gradient body, octagonal table, 8 facet lines.
-  const t = rad * 0.5;
-  const table: string[] = [];
-  const facets: string[] = [];
-  for (let k = 0; k < 8; k++) {
-    const a = (Math.PI / 4) * k + Math.PI / 8;
-    const tx = cx + t * Math.cos(a);
-    const ty = cy + t * Math.sin(a);
-    table.push(`${tx.toFixed(2)} ${ty.toFixed(2)}`);
-    facets.push(`M${tx.toFixed(2)} ${ty.toFixed(2)}L${(cx + rad * Math.cos(a)).toFixed(2)} ${(cy + rad * Math.sin(a)).toFixed(2)}`);
-  }
-  const sw = (rad * 0.07).toFixed(2);
-  let out =
-    `<g class="${animate ? "lx-stone" : ""}" style="--i:${i}">` +
-    `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="url(#${id}-gem)" stroke="${RIM_DARK}" stroke-width="${(rad * 0.12).toFixed(2)}"/>` +
-    `<path d="M${table.join("L")}Z" fill="#fff" fill-opacity=".38"/>` +
-    `<path d="${facets.join("")}" stroke="#fff" stroke-opacity=".6" stroke-width="${sw}" fill="none"/>` +
-    `</g>`;
-  if (glint) {
-    const L = rad * 2.1;
-    const w = rad * 0.16;
-    out +=
-      `<path class="${animate ? "lx-glint" : ""}" style="--i:${i}" fill="#fff" d="` +
-      `M${cx - L} ${cy}L${cx - w} ${cy - w}L${cx} ${cy - L}L${cx + w} ${cy - w}L${cx + L} ${cy}L${cx + w} ${cy + w}L${cx} ${cy + L}L${cx - w} ${cy + w}Z"/>`;
-  }
-  return out;
+function glintPath(x: number, y: number, L: number): string {
+  const w = L * 0.16;
+  return `M${x - L} ${y}L${x - w} ${y - w}L${x} ${y - L}L${x + w} ${y - w}L${x + L} ${y}L${x + w} ${y + w}L${x} ${y + L}L${x - w} ${y + w}Z`;
 }
 
 /** Inner markup for a `<svg viewBox="0 0 200 200">`. */
 export function emblemMarkup(o: EmblemOptions): string {
   const { id, detail = "full", frame = "flat", animate = false } = o;
-  const f = LOGO.frame;
+  const { ring, diamond } = LOGO;
   const inset = o.inset ?? 0;
   const scale = (200 - inset * 2) / 200;
   const wrapOpen = inset ? `<g transform="translate(${inset} ${inset}) scale(${scale})">` : "<g>";
   const bg = o.background ? `<rect width="200" height="200" rx="${o.backgroundRadius ?? 0}" fill="${o.background}"/>` : "";
   const draw = animate ? ` class="lx-frame" pathLength="1"` : "";
+  const circle = (stroke: string, width: number) =>
+    `<circle cx="${ring.cx}" cy="${ring.cy}" r="${ring.r}" fill="none" stroke="${stroke}" stroke-width="${width}"${draw}/>`;
 
   if (detail === "mono") {
     const c = o.color ?? "currentColor";
-    const holes = [...LOGO.stones, LOGO.footStone].map((s) => `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r * 0.78}" fill="#000"/>`).join("");
     return (
-      `<defs><mask id="${id}-m"><rect width="200" height="200" fill="#fff"/>${holes}</mask></defs>` +
+      `<defs><mask id="${id}-m"><rect width="200" height="200" fill="#fff"/>` +
+      `<path d="${diamond.facets.join("")}" stroke="#000" stroke-width="3" fill="none" stroke-linejoin="round"/></mask></defs>` +
       bg +
       wrapOpen +
-      `<g fill="none" stroke="${c}" stroke-width="${f.stroke}" stroke-linejoin="miter">` +
-      [f.square, f.diamond, f.octagonOuter, f.octagonInner].map((d) => `<path d="${d}"${draw}/>`).join("") +
-      `</g><path d="${LOGO.L}" fill="${c}" mask="url(#${id}-m)"/></g>`
+      circle(c, ring.stroke) +
+      `<path d="${diamond.outline}" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round" mask="url(#${id}-m)"/>` +
+      `</g>`
     );
   }
 
+  const metal =
+    `<linearGradient id="${id}-metal" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="#F7E3AE"/><stop offset=".45" stop-color="${LOGO_GOLD}"/><stop offset="1" stop-color="#9C7433"/></linearGradient>` +
+    `<linearGradient id="${id}-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="${ICE}"/></linearGradient>`;
+
   if (detail === "simple") {
-    const c = o.color ?? LOGO_GOLD;
-    const ch = LOGO.channel;
+    const c = o.color ? o.color : `url(#${id}-metal)`;
     return (
-      `<defs><linearGradient id="${id}-metal" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#FFF0BC"/><stop offset=".45" stop-color="#E2B456"/><stop offset="1" stop-color="#B07F2A"/></linearGradient></defs>` +
+      `<defs>${metal}</defs>` +
       bg +
       wrapOpen +
-      `<g fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="miter">` +
-      `<path d="${f.square}"/><path d="${f.diamond}"/></g>` +
-      `<g transform="translate(100 100) scale(1.22) translate(-100 -100)">` +
-      `<path d="${LOGO.L}" fill="url(#${id}-metal)" stroke="url(#${id}-metal)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>` +
-      `<rect x="${ch.x + 3}" y="${ch.y}" width="${ch.w - 6}" height="${ch.h}" rx="${(ch.w - 6) / 2}" fill="#EAF4F8"/>` +
-      `</g></g>`
+      circle(c, ring.stroke + 4) +
+      `<path d="${diamond.outline}" fill="url(#${id}-ice)" stroke="${o.color ?? LOGO_GOLD}" stroke-width="6" stroke-linejoin="round"/>` +
+      `</g>`
     );
   }
 
   // full
-  const frameFill = frame === "foil" ? `url(#${id}-foil)` : LOGO_GOLD;
-  const ch = LOGO.channel;
-  const stones = LOGO.stones.map((s, i) => gem(id, s.cx, s.cy, s.r, i, !!("glint" in s && s.glint), animate)).join("");
-  const foot = gem(id, LOGO.footStone.cx, LOGO.footStone.cy, LOGO.footStone.r, LOGO.stones.length, false, animate);
-  return (
-    `<defs>` +
-    `<linearGradient id="${id}-metal" x1="0" y1="0" x2=".3" y2="1">` +
-    `<stop offset="0" stop-color="#FFF4C7"/><stop offset=".18" stop-color="#F0CB6A"/><stop offset=".45" stop-color="#C8952F"/>` +
-    `<stop offset=".62" stop-color="#F7DC86"/><stop offset=".85" stop-color="#A8741F"/><stop offset="1" stop-color="#E9C06A"/></linearGradient>` +
+  const foil =
     `<linearGradient id="${id}-foil" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="#F6D7AE"/><stop offset=".3" stop-color="${LOGO_GOLD}"/><stop offset=".55" stop-color="#B98A55"/>` +
-    `<stop offset=".78" stop-color="#F3CE9D"/><stop offset="1" stop-color="#C99A62"/></linearGradient>` +
-    `<radialGradient id="${id}-gem" cx=".38" cy=".32" r=".75">` +
-    `<stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#EEF6FA"/><stop offset=".72" stop-color="#BFD8E4"/><stop offset="1" stop-color="#6F8797"/></radialGradient>` +
-    `<clipPath id="${id}-clip"><path d="${LOGO.L}"/></clipPath>` +
-    `</defs>` +
+    `<stop offset="0" stop-color="#F6D7AE"/><stop offset=".3" stop-color="#E8BA88"/><stop offset=".55" stop-color="#B98A55"/>` +
+    `<stop offset=".78" stop-color="#F3CE9D"/><stop offset="1" stop-color="#C99A62"/></linearGradient>`;
+  const ringPaint = frame === "foil" ? `url(#${id}-foil)` : `url(#${id}-metal)`;
+  const gl = diamond.glint;
+  return (
+    `<defs>${metal}${foil}</defs>` +
     bg +
     wrapOpen +
-    `<g fill="none" stroke="${frameFill}" stroke-width="${f.stroke}" stroke-linejoin="miter">` +
-    [f.square, f.diamond, f.octagonOuter, f.octagonInner].map((d) => `<path d="${d}"${draw}/>`).join("") +
+    circle(ringPaint, ring.stroke) +
+    // A fine highlight on the ring's upper edge.
+    `<circle cx="${ring.cx}" cy="${ring.cy}" r="${ring.r + ring.stroke / 2 - 1.5}" fill="none" stroke="#FFF6D8" stroke-opacity=".45" stroke-width="1.4"/>` +
+    `<g class="${animate ? "lx-stone" : ""}" style="--i:0">` +
+    `<path d="${diamond.outline}" fill="url(#${id}-ice)" stroke="${LOGO_GOLD}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="${diamond.facets.join("")}" stroke="${LOGO_GOLD}" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` +
     `</g>` +
-    // Bevelled metal L: body, then a dark and a bright rim clipped to the inside edge.
-    `<g class="${animate ? "lx-letter" : ""}">` +
-    // A metal stroke under the fill thickens Bodoni's hairline serifs to the original's weight.
-    `<path d="${LOGO.L}" fill="url(#${id}-metal)" stroke="url(#${id}-metal)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/>` +
-    `<g clip-path="url(#${id}-clip)" fill="none">` +
-    `<path d="${LOGO.L}" stroke="${RIM_DARK}" stroke-width="3.4"/>` +
-    `<path d="${LOGO.L}" stroke="${RIM_LIGHT}" stroke-width="1.5"/>` +
-    `</g>` +
-    // Channel the stones sit in
-    `<rect x="${ch.x}" y="${ch.y}" width="${ch.w}" height="${ch.h}" rx="2" fill="#5E4318"/>` +
-    stones +
-    foot +
-    `</g></g>`
+    `<path class="${animate ? "lx-glint" : ""}" style="--i:0" fill="#fff" d="${glintPath(gl.x, gl.y, gl.r)}"/>` +
+    `</g>`
   );
 }
 
@@ -150,7 +113,7 @@ export function emblemSvg(o: EmblemOptions & { title?: string }): string {
 
 /** Emblem plus wordmark as outlines, for standalone files (the site uses live text). */
 export function lockupSvg(o: EmblemOptions & { layout: "stacked" | "horizontal"; textColor?: string; taglineColor?: string }): string {
-  const text = o.textColor ?? "#D6B26E";
+  const text = o.textColor ?? LOGO_GOLD;
   const tagColor = o.taglineColor ?? text;
   const w = LOGO.wordmark.box;
   const t = LOGO.tagline.box;
@@ -175,7 +138,7 @@ export function lockupSvg(o: EmblemOptions & { layout: "stacked" | "horizontal";
       `</svg>\n`
     );
   }
-  // horizontal: emblem left, wordmark right (like the Facebook cover)
+  // horizontal: emblem left, wordmark right
   const sw = 92 / (w.y2 - w.y1);
   const textW = ww * sw;
   const st = textW / tw;

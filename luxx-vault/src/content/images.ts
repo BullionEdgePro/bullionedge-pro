@@ -12,24 +12,6 @@ export interface BrandImage {
 
 export const images: readonly BrandImage[] = [
   {
-    "id": "logo/luxx4less-logo",
-    "folder": "logo",
-    "width": 500,
-    "height": 500,
-    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQABAAA4BaJYwAApP5DQFlb4AA/vnI1Arkn9IA/cM896T6f89mtQT8Ahopde9CUrx9JVRLDN3hGEZjvhOJZDnNl1tGmkKXip9Xfe76bFAAAA==",
-    "sources": {
-      "avif": [
-        "/images/logo/luxx4less-logo-480.avif 480w",
-        "/images/logo/luxx4less-logo-500.avif 500w"
-      ],
-      "webp": [
-        "/images/logo/luxx4less-logo-480.webp 480w",
-        "/images/logo/luxx4less-logo-500.webp 500w"
-      ]
-    },
-    "src": "/images/logo/luxx4less-logo-500.webp"
-  },
-  {
     "id": "owner/owner-awards-night",
     "folder": "owner",
     "width": 1290,

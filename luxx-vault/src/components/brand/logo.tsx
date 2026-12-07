@@ -6,12 +6,12 @@ interface EmblemProps extends Omit<SVGProps<SVGSVGElement>, "dangerouslySetInner
   /** full = faithful logo, simple = favicon-size, mono = one colour (currentColor). */
   detail?: EmblemDetail;
   frame?: "flat" | "foil";
-  /** Frame draws itself in, stones catch the light in turn (off under reduced motion). */
+  /** The ring draws itself in and the stone catches the light (off under reduced motion). */
   animate?: boolean;
   title?: string;
 }
 
-/** The Orvane emblem: eight-point star frame with the diamond-set L. */
+/** The Orvane emblem, "The Solitaire": a gold ring with one diamond set on top. */
 export function Emblem({ detail = "full", frame = "flat", animate = false, title = "Orvane", className, ...props }: EmblemProps) {
   const id = `lx${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const decorative = title === "";
@@ -29,7 +29,7 @@ export function Emblem({ detail = "full", frame = "flat", animate = false, title
   );
 }
 
-/** Emblem + wordmark, as on the Facebook cover (horizontal) or profile picture (stacked). */
+/** Emblem + wordmark: ORVANE over GOLD AND DIAMONDS, side by side (horizontal) or stacked. */
 export function Lockup({
   layout = "horizontal",
   className,
@@ -48,9 +48,9 @@ export function Lockup({
     <span className={cn("inline-flex items-center", stacked ? "flex-col gap-3 text-center" : "gap-2.5", className)}>
       <Emblem animate={animate} title="" className={cn(stacked ? "size-40" : "size-10", emblemClassName)} />
       <span className="flex flex-col leading-none">
-        <span className={cn("font-display font-semibold tracking-[0.04em] text-gold-large", stacked ? "text-4xl" : "text-[1.35em]")}>Orvane</span>
+        <span className={cn("font-display font-semibold tracking-[0.32em] text-gold-large uppercase", stacked ? "mr-[-0.32em] text-4xl" : "text-[1.2em]")}>Orvane</span>
         {tagline && (
-          <span className={cn("font-display text-gold-large/85", stacked ? "mt-2 text-sm tracking-[0.06em]" : "mt-1 text-[0.5em] tracking-[0.05em]")}>
+          <span className={cn("font-display tracking-[0.42em] text-gold-large/85 uppercase", stacked ? "mt-2 mr-[-0.42em] text-[0.7rem]" : "mt-1 text-[0.42em]")}>
             Gold and Diamonds
           </span>
         )}

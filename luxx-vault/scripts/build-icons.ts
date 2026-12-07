@@ -5,7 +5,7 @@
  *
  * Writes:
  *   src/app/icon.svg, src/app/apple-icon.png, public/icons/icon-{192,512}.png
- *   public/brand/luxx4less-*.svg (and a PNG of the stacked logo for social posts)
+ *   public/brand/orvane-*.svg (and a PNG of the stacked logo for social posts)
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -28,20 +28,20 @@ async function main() {
   // Logo files for the owner, printers and social media.
   await mkdir("public/brand", { recursive: true });
   const files: Record<string, string> = {
-    "luxx4less-emblem.svg": emblemSvg({ id: "e", detail: "full" }),
-    "luxx4less-emblem-foil.svg": emblemSvg({ id: "f", detail: "full", frame: "foil" }),
-    "luxx4less-emblem-small.svg": emblemSvg({ id: "s", detail: "simple" }),
-    "luxx4less-emblem-white.svg": emblemSvg({ id: "w", detail: "mono", color: "#FFFFFF" }),
-    "luxx4less-emblem-black.svg": emblemSvg({ id: "k", detail: "mono", color: "#1C1A22" }),
-    "luxx4less-logo-stacked.svg": lockupSvg({ id: "ls", detail: "full", layout: "stacked" }),
-    "luxx4less-logo-horizontal.svg": lockupSvg({ id: "lh", detail: "full", layout: "horizontal" }),
-    "luxx4less-logo-stacked-on-black.svg": lockupSvg({ id: "lb", detail: "full", layout: "stacked", background: "#000000" }),
+    "orvane-emblem.svg": emblemSvg({ id: "e", detail: "full" }),
+    "orvane-emblem-foil.svg": emblemSvg({ id: "f", detail: "full", frame: "foil" }),
+    "orvane-emblem-small.svg": emblemSvg({ id: "s", detail: "simple" }),
+    "orvane-emblem-white.svg": emblemSvg({ id: "w", detail: "mono", color: "#FFFFFF" }),
+    "orvane-emblem-black.svg": emblemSvg({ id: "k", detail: "mono", color: "#1C1A22" }),
+    "orvane-logo-stacked.svg": lockupSvg({ id: "ls", detail: "full", layout: "stacked" }),
+    "orvane-logo-horizontal.svg": lockupSvg({ id: "lh", detail: "full", layout: "horizontal" }),
+    "orvane-logo-stacked-on-black.svg": lockupSvg({ id: "lb", detail: "full", layout: "stacked", background: "#000000" }),
   };
   for (const [name, svg] of Object.entries(files)) await writeFile(`public/brand/${name}`, svg);
-  await sharp(Buffer.from(files["luxx4less-logo-stacked-on-black.svg"]!), { density: 600 })
+  await sharp(Buffer.from(files["orvane-logo-stacked-on-black.svg"]!), { density: 600 })
     .resize(1080)
     .png()
-    .toFile("public/brand/luxx4less-logo-stacked-1080.png");
+    .toFile("public/brand/orvane-logo-stacked-1080.png");
 
   console.log(`Icons and ${Object.keys(files).length + 1} logo files written.`);
 }
