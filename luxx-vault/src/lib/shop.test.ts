@@ -10,6 +10,7 @@ import {
   nextAmountDue,
   orderTotals,
   PAYMENT_METHODS,
+  paymentWays,
   staffSteps,
   statusAfterPayment,
   type ShopRules,
@@ -205,5 +206,18 @@ describe("staffSteps and buyerCanCancel", () => {
   it("works out the balance", () => {
     expect(balanceOf({ totalAed: 100.3, paidAed: 50.1 })).toBe(50.2);
     expect(balanceOf({ totalAed: 100, paidAed: 120 })).toBe(0);
+  });
+});
+
+describe("paymentWays", () => {
+  const all = { tabbyEnabled: true, tamaraEnabled: true, codEnabled: true };
+
+  it("names Tabby and Tamara as test mode while they aren't connected", () => {
+    expect(paymentWays(all)).toBe("Tabby or Tamara (test mode), bank transfer or cash on delivery");
+  });
+
+  it("leaves out what the owner switched off", () => {
+    expect(paymentWays({ ...all, tamaraEnabled: false, codEnabled: false })).toBe("Tabby (test mode) or bank transfer");
+    expect(paymentWays({ tabbyEnabled: false, tamaraEnabled: false, codEnabled: false })).toBe("bank transfer");
   });
 });

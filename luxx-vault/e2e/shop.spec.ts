@@ -169,6 +169,9 @@ test("a guest finds it in the shop and is asked to sign in to buy", async () => 
   await expect(page.getByRole("link", { name: "Sign in to buy" })).toBeVisible();
   // Payment details never appear on public pages.
   await expect(page.getByText(PAY_TEXT)).toHaveCount(0);
+  // Pick-up isn't offered until the shop's address is published, and Tabby/Tamara say they are test mode.
+  await expect(page.getByText("Pick up and pay in store")).toHaveCount(0);
+  await expect(page.getByText(/Tabby or Tamara \(test mode\)/)).toBeVisible();
   // The photo is public once the piece is published.
   const src = await page.locator("main img").first().getAttribute("src");
   expect(src).toBeTruthy();

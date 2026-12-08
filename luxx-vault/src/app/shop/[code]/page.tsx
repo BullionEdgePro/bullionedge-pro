@@ -16,7 +16,7 @@ import { brand } from "@/config/brand";
 import { CATEGORIES, FORMS, GOLD_TYPES, METALS, labelOf, type Metal } from "@/config/catalog";
 import { ADMIN_ROLES } from "@/config/roles";
 import { formatAed } from "@/lib/money";
-import { layawaySchedule } from "@/lib/shop";
+import { layawaySchedule, paymentWays } from "@/lib/shop";
 import { db } from "@/lib/server/db";
 import { mediaUrl } from "@/lib/server/media";
 import { normaliseCode } from "@/lib/server/marketplace/codes";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = p.images[0] ? mediaUrl(p.images[0].mediaId) : undefined;
   return {
     title: `${p.title} (${p.code})`,
-    description: `${facts}. Sold by ${brand.publicName}, priced from today's gold price. Pick up in store, delivery or layaway.`,
+    description: `${facts}. Sold by ${brand.publicName}, priced from today's gold price. Delivery, meet-up or layaway.`,
     alternates: { canonical: `/shop/${p.code}` },
     openGraph: { title: p.title, description: facts, images: image ? [{ url: image, alt: p.title }] : undefined },
     robots: p.status === "active" ? undefined : { index: false },
@@ -187,19 +187,21 @@ export default async function ProductPage({ params }: Props) {
                 <h2 id="get-title" className="font-display text-sm tracking-[0.2em] text-champagne uppercase">
                   Pay and receive your way
                 </h2>
-                <p className="flex gap-3">
-                  <Store className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
-                  <span>
-                    <strong className="text-fg">Pick up and pay in store</strong>
-                    <span className="block text-muted">{branches.map((b) => b.name).join(" or ")}. We hold it for {settings.reserveDays} days.</span>
-                  </span>
-                </p>
+                {branches.length > 0 && (
+                  <p className="flex gap-3">
+                    <Store className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
+                    <span>
+                      <strong className="text-fg">Pick up and pay in store</strong>
+                      <span className="block text-muted">{branches.map((b) => b.name).join(" or ")}. We hold it for {settings.reserveDays} days.</span>
+                    </span>
+                  </p>
+                )}
                 <p className="flex gap-3">
                   <Truck className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
                   <span>
                     <strong className="text-fg">Delivery or meet-up</strong>
                     <span className="block text-muted">
-                      Pay by Tabby, Tamara or bank transfer{settings.codEnabled ? ", or in cash on delivery" : ""}.{" "}
+                      Pay by {paymentWays(settings)}.{" "}
                       {settings.deliveryFeeAed === null ? "Delivery fee confirmed after you order." : Number(settings.deliveryFeeAed) > 0 ? `Delivery ${formatAed(Number(settings.deliveryFeeAed))}.` : "Free delivery."}
                     </span>
                   </span>

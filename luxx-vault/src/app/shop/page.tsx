@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { SHOP_SORTS, listShopProducts, type ShopSort } from "@/lib/server/shop/products";
 import { sweepUnpaidOrders } from "@/lib/server/shop/orders";
 import { getShopSettings } from "@/lib/server/shop/settings";
+import { bnplNames, paymentWays } from "@/lib/shop";
 import { getViewer } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
@@ -27,12 +28,22 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
-const PROMISES = [
-  { icon: Crown, title: `Sold by ${brand.siteName}`, body: "Our own pieces, tested in house and priced on Dubai's rates." },
-  { icon: HandCoins, title: "Tabby, Tamara or layaway", body: "Split the price with Tabby or Tamara, or reserve with a down payment and pay monthly." },
-  { icon: Store, title: "Delivery or meet-up", body: "Pay by bank transfer, Tabby, Tamara, or cash on delivery." },
-  { icon: ShieldCheck, title: "Priced from today's gold", body: "Every price sits beside its live melt value." },
-] as const;
+function promises(settings: { tabbyEnabled: boolean; tamaraEnabled: boolean; codEnabled: boolean; layawayEnabled: boolean }) {
+  const bnpl = bnplNames(settings);
+  const layaway = settings.layawayEnabled ? "reserve with a down payment and pay monthly" : null;
+  const split = bnpl
+    ? {
+        title: layaway ? `${bnpl} or layaway` : bnpl,
+        body: `Split the price with ${bnpl} (test mode: not connected yet, so nothing is charged)${layaway ? `, or ${layaway}` : ""}.`,
+      }
+    : { title: layaway ? "Layaway" : "Pay in full", body: layaway ? `Pay in full, or ${layaway}.` : "Pay in full when you order." };
+  return [
+    { icon: Crown, title: `Sold by ${brand.siteName}`, body: "Our own pieces, tested in house and priced on Dubai's rates." },
+    { icon: HandCoins, ...split },
+    { icon: Store, title: "Delivery or meet-up", body: `Pay by ${paymentWays(settings)}.` },
+    { icon: ShieldCheck, title: "Priced from today's gold", body: "Every price sits beside its live melt value." },
+  ];
+}
 
 export default async function ShopPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -88,7 +99,7 @@ export default async function ShopPage({ searchParams }: Props) {
               <RisingWords as="h1" text="From our vault to your hands." className="mt-4 max-w-3xl text-4xl text-pearl sm:text-5xl" delay={0.1} />
               <Reveal delay={0.3}>
                 <p className="measure mt-5 text-base text-muted sm:text-lg">
-                  Pieces sold by {brand.publicName} itself. Reserve online, then pay by Tabby, Tamara, bank transfer, or cash.
+                  Pieces sold by {brand.publicName} itself. Reserve online, then pay by {paymentWays(settings)}.
                   {settings.layawayEnabled ? ` Layaway from ${settings.layawayDownPct}% down.` : ""}
                 </p>
               </Reveal>
@@ -109,7 +120,7 @@ export default async function ShopPage({ searchParams }: Props) {
             </div>
             <Reveal delay={0.3}>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                {PROMISES.map((t) => (
+                {promises(settings).map((t) => (
                   <li key={t.title} className="flex gap-3">
                     <t.icon className="mt-0.5 size-5 shrink-0 text-champagne" aria-hidden />
                     <div>

@@ -228,3 +228,19 @@ export function nextAmountDue(order: { plan: string; totalAed: number; paidAed: 
   if (!next) return balance;
   return Math.min(balance, money(next.amountAed - (order.paidAed - paidTowardsCovered)));
 }
+
+/** "Tabby or Tamara": the pay-later providers the owner has switched on, or null. */
+export function bnplNames(s: { tabbyEnabled: boolean; tamaraEnabled: boolean }): string | null {
+  const names = [s.tabbyEnabled && "Tabby", s.tamaraEnabled && "Tamara"].filter(Boolean);
+  return names.length ? names.join(" or ") : null;
+}
+
+/**
+ * The ways to pay right now, for page copy: "Tabby or Tamara (test mode), bank transfer or cash on delivery".
+ * Tabby and Tamara say test mode until they are connected: nothing is charged through them yet.
+ */
+export function paymentWays(s: { tabbyEnabled: boolean; tamaraEnabled: boolean; codEnabled: boolean }): string {
+  const bnpl = bnplNames(s);
+  const ways = [bnpl && `${bnpl} (test mode)`, "bank transfer", s.codEnabled && "cash on delivery"].filter((w): w is string => Boolean(w));
+  return ways.length > 1 ? `${ways.slice(0, -1).join(", ")} or ${ways[ways.length - 1]}` : ways[0]!;
+}
