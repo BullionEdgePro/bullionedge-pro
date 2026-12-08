@@ -61,6 +61,37 @@ function place(svg: string, x: number, y: number, w: number, h: number) {
   return svg.replace(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, `<svg x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/\n$/, "");
 }
 
+/**
+ * The ways to pay that are live today, as they read at checkout (src/lib/shop.ts).
+ * Tabby and Tamara stay off the artwork while they are in test mode.
+ */
+type PayIcon = "cash" | "card" | "bank" | "parcel" | "calendar";
+const WAYS_TO_PAY: [PayIcon, string, string][] = [
+  ["cash", "CASH", "IN STORE"],
+  ["card", "CARD", "IN STORE"],
+  ["bank", "BANK", "TRANSFER"],
+  ["parcel", "CASH ON", "DELIVERY"],
+  ["calendar", "LAYAWAY", "PAY IN PARTS"],
+];
+
+/** A thin gold line icon, about 28px across, centred on (cx, cy). */
+function payIcon(kind: PayIcon, cx: number, cy: number) {
+  const s = `fill="none" stroke="${CHAMPAGNE}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"`;
+  const g = (d: string) => `<g transform="translate(${cx} ${cy})" ${s}>${d}</g>`;
+  switch (kind) {
+    case "cash":
+      return g(`<rect x="-14" y="-8.5" width="28" height="17" rx="2"/><circle cx="0" cy="0" r="4.2"/><path d="M-10 -4.5v0.1M10 4.5v0.1"/>`);
+    case "card":
+      return g(`<rect x="-14" y="-9.5" width="28" height="19" rx="3"/><path d="M-14 -4h28"/><path d="M-10 4h7M1 4h3"/>`);
+    case "bank":
+      return g(`<path d="M-14 -5L0 -12L14 -5Z"/><path d="M-9 -2v10M-3 -2v10M3 -2v10M9 -2v10"/><path d="M-14 11h28"/>`);
+    case "parcel":
+      return g(`<path d="M0 -12L13 -6V7L0 13L-13 7V-6Z"/><path d="M-13 -6L0 0L13 -6M0 0V13"/><path d="M-6.5 -9L6.5 -3"/>`);
+    case "calendar":
+      return g(`<rect x="-13" y="-9" width="26" height="21" rx="2.5"/><path d="M-13 -3h26M-7 -12v6M7 -12v6"/><path d="M-6 3v0.1M0 3v0.1M6 3v0.1M-6 8v0.1M0 8v0.1"/>`);
+  }
+}
+
 function velvet(w: number, h: number, id: string) {
   return (
     `<defs><radialGradient id="${id}" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="${VELVET_LIFT}"/><stop offset="1" stop-color="${VELVET}"/></radialGradient></defs>` +
@@ -109,7 +140,7 @@ function cover() {
     const x = nearRing ? RX + Math.cos(a) * dist * 1.25 : 60 + rand() * (W - 120);
     const y = nearRing ? RY + Math.sin(a) * dist * 0.85 : 50 + rand() * (H - 100);
     if (y < 46 || y > H - 46 || x < 46 || x > W - 46) continue;
-    if (x > TX - 400 && x < TX + 400 && y > 110 && y < 500) continue; // keep the lettering clean
+    if (x > TX - 400 && x < TX + 400 && y > 110 && y < 575) continue; // keep the lettering clean
     dust += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + rand() * 1.9).toFixed(2)}" fill="#F3DDA6" opacity="${(0.15 + rand() * 0.5).toFixed(2)}"/>`;
   }
 
@@ -126,7 +157,27 @@ function cover() {
     `<rect x="${TX + 30}" y="${y}" width="120" height="1.5" fill="${CHAMPAGNE}" opacity="0.7"/>` +
     lozenge(TX, y + 0.75, 6, "url(#cg)");
 
-  const pillW = 600;
+  // Ways to pay: five gold medallions on a thread, a label under each.
+  const PAY_Y = 492;
+  const STEP = 150;
+  const pay =
+    `<rect x="${TX - 250}" y="433" width="130" height="1.2" fill="${CHAMPAGNE}" opacity="0.55"/>` +
+    `<rect x="${TX + 120}" y="433" width="130" height="1.2" fill="${CHAMPAGNE}" opacity="0.55"/>` +
+    lozenge(TX - 250, 433.6, 3.5, CHAMPAGNE) +
+    lozenge(TX + 250, 433.6, 3.5, CHAMPAGNE) +
+    line("PAY YOUR WAY", { weight: 600, size: 15, tracking: 0.4, cx: TX, baseline: 439, fill: CHAMPAGNE }) +
+    `<rect x="${TX - 2 * STEP}" y="${PAY_Y - 0.6}" width="${4 * STEP}" height="1.2" fill="url(#cg)" opacity="0.45"/>` +
+    WAYS_TO_PAY.map(([icon, head, sub], i) => {
+      const x = TX + (i - 2) * STEP;
+      return (
+        `<circle cx="${x}" cy="${PAY_Y}" r="27" fill="${VELVET}"/>` +
+        `<circle cx="${x}" cy="${PAY_Y}" r="27" fill="none" stroke="url(#cg)" stroke-width="1.6"/>` +
+        `<circle cx="${x}" cy="${PAY_Y}" r="22.5" fill="none" stroke="${CHAMPAGNE}" stroke-width="0.7" opacity="0.35"/>` +
+        payIcon(icon, x, PAY_Y) +
+        line(head, { weight: 700, size: 14.5, tracking: 0.14, cx: x, baseline: PAY_Y + 50, fill: CHAMPAGNE, maxWidth: 138 }) +
+        line(sub, { weight: 400, size: 11.5, tracking: 0.16, cx: x, baseline: PAY_Y + 68, fill: PEARL, opacity: 0.78, maxWidth: 138 })
+      );
+    }).join("");
   const ring = 372;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">` +
@@ -142,9 +193,7 @@ function cover() {
     line("THE SOUK KNOWS THE PRICE.", { weight: 600, size: 46, tracking: 0.05, cx: TX, baseline: 252, fill: PEARL, maxWidth: 660 }) +
     line("NOW SO DO YOU.", { weight: 700, size: 84, tracking: 0.05, cx: TX, baseline: 346, fill: "url(#cg)", maxWidth: 660 }) +
     line("THE LIVE DUBAI GOLD RATE, PER GRAM, 24K TO 14K", { weight: 400, size: 19, tracking: 0.24, cx: TX, baseline: 398, fill: PEARL, opacity: 0.8, maxWidth: 700 }) +
-    `<rect x="${TX - pillW / 2}" y="428" width="${pillW}" height="54" rx="27" fill="url(#cg)"/>` +
-    `<rect x="${TX - pillW / 2 + 4}" y="432" width="${pillW - 8}" height="46" rx="23" fill="none" stroke="${VELVET}" stroke-width="1" opacity="0.35"/>` +
-    line("CHECK IT FREE  ·  ORVANEGOLD.VERCEL.APP", { weight: 700, size: 19, tracking: 0.16, cx: TX, baseline: 462, fill: VELVET, maxWidth: pillW - 70 }) +
+    pay +
     // The ring, lit
     place(emblemSvg({ id: "cr", detail: "full", frame: "foil" }), RX - ring / 2, RY - ring / 2 - 10, ring, ring) +
     sparkle(RX + 128, RY - 150, 14) +
