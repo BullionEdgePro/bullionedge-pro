@@ -20,6 +20,8 @@ export type BagLine = {
   /** Today's price for one piece, or null when a spot-pegged price can't be worked out. */
   unitPriceAed: number | null;
   live: boolean;
+  /** Why a live price is worked out from an estimated gold rate, or null. */
+  estimate: string | null;
   layawayAllowed: boolean;
   /** Why this line can't be ordered as it stands, or null. */
   problem: string | null;
@@ -71,6 +73,7 @@ export async function getBag(userId: string): Promise<Bag> {
       stock: p.stock,
       unitPriceAed: v.priceAed,
       live: v.live,
+      estimate: v.live ? v.estimate : null,
       layawayAllowed: p.layawayAllowed,
       problem,
     };

@@ -5,7 +5,8 @@
  * The server always recomputes; a price from the browser is never trusted.
  */
 import { BELOW_MELT_WARNING, type Metal } from "@/config/catalog";
-import { goldValueAed, type GoldRates } from "@/lib/gold-rates";
+import { goldRateAed, goldValueAed, type GoldRates } from "@/lib/gold-rates";
+import { PURITY_ESTIMATE, WHOLE_MARKET_ESTIMATE } from "@/lib/prices-format";
 import { meltValueAed, premiumOverMeltPct, purityFromKarat, purityFromPermille } from "@/lib/market";
 
 /**
@@ -35,6 +36,8 @@ export type Valuation = {
   belowMelt: boolean;
   /** Price is pegged to spot and moves with the market. */
   live: boolean;
+  /** Why the gold value is an estimate (say it next to the figure), or null when it is a published Dubai rate or not gold. */
+  estimate: string | null;
 };
 
 const METAL_SET = new Set(["gold", "silver", "platinum", "palladium"]);
@@ -71,7 +74,15 @@ export function valueItem(item: ValuationInput, spot: SpotTable): Valuation {
   }
   const premiumPct = priceAed !== null && meltAed !== null ? premiumOverMeltPct(priceAed, meltAed) : null;
   const belowMelt = priceAed !== null && meltAed !== null && priceAed < BELOW_MELT_WARNING * meltAed;
-  return { meltAed, priceAed, premiumPct, belowMelt, live };
+  return { meltAed, priceAed, premiumPct, belowMelt, live, estimate: goldEstimate(item, spot, meltAed) };
+}
+
+/** Gold valued off a missing or estimated card, or at a purity Dubai doesn't publish, is an estimate. */
+function goldEstimate(item: ValuationInput, spot: SpotTable, meltAed: number | null): string | null {
+  if (item.metal !== "gold" || meltAed === null) return null;
+  if (!spot.goldRates || spot.goldRates.estimated) return WHOLE_MARKET_ESTIMATE;
+  const purity = itemPurity(item);
+  return purity !== null && goldRateAed(spot.goldRates, purity * 1000).estimated ? PURITY_ESTIMATE : null;
 }
 
 /** Whole dirhams: listings are priced to the dirham, never to the fils. */

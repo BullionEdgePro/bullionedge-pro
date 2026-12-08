@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALERT_COOLDOWN_MS, alertMessage, alertPurity, distanceToTarget, evaluateAlert, priceAtPurity, priceForAlert, type AlertState } from "./logic";
+import { ALERT_COOLDOWN_MS, alertMessage, alertPurity, distanceToTarget, evaluateAlert, priceAtPurity, priceForAlert, sameBasis, type AlertState } from "./logic";
 import { createAlertSchema } from "./schema";
 
 const t0 = new Date("2026-09-30T00:00:00Z");
@@ -128,5 +128,19 @@ describe("priceForAlert", () => {
     expect(priceForAlert({ pure: 446.46, goldRates: rates }, "gold", null)).toBe(446.46);
     expect(priceForAlert({ pure: 6, goldRates: rates }, "silver", null)).toBe(6);
     expect(priceForAlert({ pure: 8000, goldRates: null }, "gold", 22)).toBeCloseTo(7328);
+  });
+});
+
+describe("gold card alerts", () => {
+  it("only compares two cards on the same basis", () => {
+    expect(sameBasis({ estimated: false }, { estimated: false })).toBe(true);
+    expect(sameBasis({ estimated: true }, { estimated: true })).toBe(true);
+    expect(sameBasis({ estimated: true }, { estimated: false })).toBe(false);
+    expect(sameBasis({ estimated: false }, { estimated: true })).toBe(false);
+  });
+
+  it("says when the price is our estimate", () => {
+    expect(alertMessage({ metal: "gold", karat: 18, direction: "below", target: 300, price: 299, estimated: true }).body).toMatch(/estimate/i);
+    expect(alertMessage({ metal: "gold", karat: 18, direction: "below", target: 300, price: 299 }).body).not.toMatch(/estimate/i);
   });
 });

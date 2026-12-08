@@ -24,7 +24,7 @@ import {
 } from "@/lib/shop";
 import { placeOrder } from "@/lib/server/shop/actions";
 
-type Line = { code: string; title: string; quantity: number; unitPriceAed: number; coverUrl: string | null; live: boolean; layawayAllowed: boolean };
+type Line = { code: string; title: string; quantity: number; unitPriceAed: number; coverUrl: string | null; live: boolean; estimate: string | null; layawayAllowed: boolean };
 
 const DAY = 86_400_000;
 const dateFmt = new Intl.DateTimeFormat("en-AE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
@@ -253,6 +253,11 @@ export function CheckoutForm({
               )}
             </dl>
             {lines.some((l) => l.live) && <p className="text-xs text-muted">Live-priced pieces lock at these prices when you place the order.</p>}
+            {lines.some((l) => l.estimate) && (
+              <p className="text-xs font-semibold text-warning">
+                {lines.find((l) => l.estimate)!.estimate}. A live price placed now locks at this estimate; you can wait for Dubai&apos;s rate to return.
+              </p>
+            )}
             {needsId && <p className="rounded-xl bg-warning-tint px-3 py-2 text-sm text-warning">Orders of AED 55,000 or more need an ID-verified account.</p>}
             <SubmitButton size="lg" className="w-full" disabled={methodProblem !== null || needsId} pendingLabel="Placing your order…">
               <Check aria-hidden /> Place order

@@ -62,6 +62,11 @@ export function ProductCard({ card, priority = false, className }: { card: Card;
             )}
             {!soldOut && card.layawayAllowed && <span className="shrink-0 text-xs font-semibold text-champagne/85">Layaway</span>}
           </div>
+          {!soldOut && v.live && v.estimate && v.priceAed !== null && (
+            <p className="text-[0.7rem] text-warning" title={v.estimate}>
+              Price from an estimated gold rate<span className="sr-only">: {v.estimate}</span>
+            </p>
+          )}
           {!soldOut && card.stock > 1 && <p className="text-xs text-muted tabular">{card.stock} in stock</p>}
         </div>
       </Link>

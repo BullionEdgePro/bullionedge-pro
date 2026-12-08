@@ -109,7 +109,12 @@ export function alertLabel(metal: string, karat: number | null): string {
 
 
 /** The message every channel carries when an alert fires. Plain text: it goes to Viber and Messenger as-is. */
-export function alertMessage(input: { metal: string; karat: number | null; direction: AlertDirection; target: number; price: number }) {
+/** Two gold cards can be compared for a crossing only when both are Dubai's, or both our estimate: a switch between them is not a market move. */
+export function sameBasis(a: { estimated: boolean }, b: { estimated: boolean }): boolean {
+  return a.estimated === b.estimated;
+}
+
+export function alertMessage(input: { metal: string; karat: number | null; direction: AlertDirection; target: number; price: number; estimated?: boolean }) {
   const label = alertLabel(input.metal, input.karat);
   const verb = input.direction === "above" ? "rose above" : "fell below";
   return {
@@ -117,6 +122,7 @@ export function alertMessage(input: { metal: string; karat: number | null; direc
     body: [
       `${label} is now ${formatAed(input.price, true)} per gram, past your target of ${formatAed(input.target, true)}.`,
       "Spot-based melt price at this purity, before any dealer spread. Prices move; check the live board before you buy or sell.",
+      ...(input.estimated ? ["This is our estimate from the world gold price: Dubai's published rate was unavailable."] : []),
     ].join("\n"),
   };
 }

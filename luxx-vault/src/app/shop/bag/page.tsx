@@ -63,6 +63,11 @@ export default async function BagPage() {
                             <Radio className="size-3" aria-hidden /> live price
                           </span>
                         )}
+                        {l.estimate && (
+                          <span className="ml-2 text-warning" title={l.estimate}>
+                            estimated gold rate<span className="sr-only">: {l.estimate}</span>
+                          </span>
+                        )}
                       </p>
                       {l.problem && (
                         <p className="flex items-center gap-1.5 text-sm font-semibold text-warning">

@@ -3,7 +3,7 @@ import { METAL_VALUES, type Metal } from "@/config/catalog";
 import { db } from "../db";
 import { notify } from "../notify";
 import type { DubaiKarat } from "@/lib/gold-rates";
-import { ALERT_COOLDOWN_MS, alertMessage, evaluateAlert, priceForAlert, type AlertDirection } from "./logic";
+import { ALERT_COOLDOWN_MS, alertMessage, evaluateAlert, priceForAlert, sameBasis, type AlertDirection } from "./logic";
 
 let running: Promise<number> | null = null;
 
@@ -45,7 +45,7 @@ async function run(): Promise<number> {
   // Gold karat alerts follow Dubai's published rates, which change on their own clock.
   const cards = await db.goldRateSnapshot.findMany({ orderBy: { createdAt: "desc" }, take: 2 });
   const card = (r: (typeof cards)[number] | undefined) =>
-    r ? { rates: { 24: Number(r.k24), 22: Number(r.k22), 21: Number(r.k21), 18: Number(r.k18), 14: Number(r.k14) } as Record<DubaiKarat, number>, at: r.createdAt } : null;
+    r ? { rates: { 24: Number(r.k24), 22: Number(r.k22), 21: Number(r.k21), 18: Number(r.k18), 14: Number(r.k14) } as Record<DubaiKarat, number>, at: r.createdAt, estimated: r.estimated } : null;
   const [cardNow, cardBefore] = [card(cards[0]), card(cards[1])];
 
   const alerts = await db.priceAlert.findMany({ where: { active: true, metal: { in: [...pairs.keys()] } } });
@@ -61,7 +61,7 @@ async function run(): Promise<number> {
     const current = onCard
       ? { price: priceForAlert({ pure: 0, goldRates: cardNow.rates }, a.metal, a.karat), at: cardNow.at }
       : { price: priceForAlert({ pure: pair.current.price, goldRates: null }, a.metal, a.karat), at: pair.current.at };
-    const before = onCard ? cardBefore && { pure: 0, goldRates: cardBefore.rates, at: cardBefore.at } : pair.previous && { pure: pair.previous.price, goldRates: null, at: pair.previous.at };
+    const before = onCard ? (cardBefore && sameBasis(cardNow, cardBefore) ? { pure: 0, goldRates: cardBefore.rates, at: cardBefore.at } : null) : pair.previous && { pure: pair.previous.price, goldRates: null, at: pair.previous.at };
     const previous = before && { price: priceForAlert(before, a.metal, a.karat), at: before.at };
     const verdict = evaluateAlert({ direction, target, createdAt: a.createdAt, lastTriggeredAt: a.lastTriggeredAt }, previous, current, now);
     if (!verdict.fire) continue;
@@ -76,7 +76,7 @@ async function run(): Promise<number> {
     });
     if (claimed.count !== 1) continue;
 
-    const message = alertMessage({ metal: a.metal, karat: a.karat, direction, target, price: current.price });
+    const message = alertMessage({ metal: a.metal, karat: a.karat, direction, target, price: current.price, estimated: onCard && cardNow.estimated });
     const channels = a.channels.filter((c): c is "email" | "viber" | "messenger" => c === "email" || c === "viber" || c === "messenger");
     try {
       await notify(a.userId, { kind: "price_alert", title: message.title, body: message.body, href: "/prices", channels });

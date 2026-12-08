@@ -58,6 +58,11 @@ export function ListingCard({ card, saved, signedIn, priority = false }: { card:
                 {v.meltAed !== null && <span className="font-normal text-muted"> · melt {formatAed(v.meltAed)}</span>}
               </p>
             )}
+            {v.estimate && v.meltAed !== null && (
+              <p className="mt-1 text-[0.7rem] text-warning" title={v.estimate}>
+                Gold value estimated<span className="sr-only">: {v.estimate}</span>
+              </p>
+            )}
             {v.belowMelt && (
               <p className="mt-2 flex items-center gap-1.5 rounded-md bg-danger-tint px-2 py-1 text-xs font-semibold text-danger">
                 <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> Verify before buying

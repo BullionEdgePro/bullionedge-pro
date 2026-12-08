@@ -34,7 +34,7 @@ export default async function CheckoutPage() {
           <h1 className="mt-3 text-4xl text-pearl">Checkout</h1>
           <div className="mt-8">
             <CheckoutForm
-              lines={bag.lines.map((l) => ({ code: l.code, title: l.title, quantity: l.quantity, unitPriceAed: l.unitPriceAed!, coverUrl: l.coverUrl, live: l.live, layawayAllowed: l.layawayAllowed }))}
+              lines={bag.lines.map((l) => ({ code: l.code, title: l.title, quantity: l.quantity, unitPriceAed: l.unitPriceAed!, coverUrl: l.coverUrl, live: l.live, estimate: l.estimate, layawayAllowed: l.layawayAllowed }))}
               rules={rulesOf(settings)}
               reserveDays={settings.reserveDays}
               deliveryFeeAed={deliveryFee}

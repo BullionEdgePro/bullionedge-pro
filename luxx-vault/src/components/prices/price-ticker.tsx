@@ -3,27 +3,12 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Market } from "@/lib/market";
-import { purityFromKarat, ratePerGramAed } from "@/lib/market";
-import { DASH, formatDubaiTime, formatPerGram } from "@/lib/prices-format";
+import { DASH, formatDubaiTime } from "@/lib/prices-format";
+import { tickerItems, type TickerItem } from "@/lib/ticker-items";
 import { Change } from "./change";
 import { useLiveMarket } from "./use-live-market";
 
-type Item = { label: string; value: string; change: number | null | undefined };
-
-function items(market: Market | null): Item[] {
-  const g = market?.metals.gold ?? null;
-  const per = (metal: "silver" | "platinum" | "palladium") => market?.metals[metal] ?? null;
-  return [
-    { label: "Gold 24K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(24))?.aedPerGram), change: g?.change24hPct },
-    { label: "Gold 22K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(22))?.aedPerGram), change: g?.change24hPct },
-    { label: "Gold 18K", value: formatPerGram(ratePerGramAed(market, "gold", purityFromKarat(18))?.aedPerGram), change: g?.change24hPct },
-    { label: "Silver", value: formatPerGram(per("silver")?.aedPerGram), change: per("silver")?.change24hPct },
-    { label: "Platinum", value: formatPerGram(per("platinum")?.aedPerGram), change: per("platinum")?.change24hPct },
-    { label: "Palladium", value: formatPerGram(per("palladium")?.aedPerGram), change: per("palladium")?.change24hPct },
-  ];
-}
-
-function Row({ list, hidden }: { list: Item[]; hidden?: boolean }) {
+function Row({ list, hidden }: { list: TickerItem[]; hidden?: boolean }) {
   return (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {list.map((it) => (
@@ -33,6 +18,11 @@ function Row({ list, hidden }: { list: Item[]; hidden?: boolean }) {
             {it.value}
             {it.value !== DASH ? <span className="font-normal text-pearl/50">/g</span> : null}
           </span>
+          {it.estimate && it.value !== DASH ? (
+            <span title={it.estimate} className="text-[0.65rem] font-semibold tracking-wide text-warning uppercase">
+              est.<span className="sr-only"> {it.estimate}</span>
+            </span>
+          ) : null}
           <Change pct={it.change} className="text-[0.7rem]" />
           <span aria-hidden className="ml-4 text-champagne/40 sm:ml-5">
             ◆
@@ -51,7 +41,7 @@ function Row({ list, hidden }: { list: Item[]; hidden?: boolean }) {
  */
 export function PriceTicker({ initial, className }: { initial?: Market; className?: string }) {
   const { market, stale } = useLiveMarket(initial);
-  const list = items(market);
+  const list = tickerItems(market);
 
   const status = !market
     ? { tone: "muted", text: "Loading prices" }

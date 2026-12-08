@@ -4,6 +4,7 @@ import { gramsLabel, itemLabel, roundToTen, timeAgo } from "./describe";
 import { dhashFromGray, hammingDistance, isLikelySamePhoto } from "./dhash";
 import { DEFAULT_FILTERS, activeFilterCount, parseFilters, toQuery } from "./search-params";
 import { medianResponseMs, trustScore, type TrustInput } from "./trust";
+import { PURITY_ESTIMATE, WHOLE_MARKET_ESTIMATE } from "@/lib/prices-format";
 import { itemPurity, median, premiumLabel, suggestedPremiumRange, valueItem } from "./valuation";
 
 describe("codes", () => {
@@ -97,6 +98,17 @@ describe("valuation", () => {
     const v = valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 4000 }, { ...spot, goldRates });
     expect(v.meltAed).toBeCloseTo(3447.5);
     expect(valueItem({ metal: "silver", finenessPermille: 925, weightGrams: 10, pricingMode: "fixed", priceAed: 1000 }, { ...spot, goldRates }).meltAed).toBeCloseTo(925);
+  });
+
+  it("says when a gold value is an estimate", () => {
+    const card = { perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" };
+    const k18 = { metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", premiumPct: 5 };
+    expect(valueItem(k18, { ...spot, goldRates: card }).estimate).toBeNull();
+    expect(valueItem(k18, { ...spot, goldRates: { ...card, estimated: true } }).estimate).toBe(WHOLE_MARKET_ESTIMATE);
+    expect(valueItem(k18, spot).estimate).toBe(WHOLE_MARKET_ESTIMATE);
+    expect(valueItem({ ...k18, karat: 20 }, { ...spot, goldRates: card }).estimate).toBe(PURITY_ESTIMATE);
+    expect(valueItem({ metal: "silver", finenessPermille: 925, weightGrams: 10, pricingMode: "fixed", priceAed: 1000 }, spot).estimate).toBeNull();
+    expect(valueItem({ metal: null, weightGrams: 1, pricingMode: "fixed", priceAed: 90_000 }, spot).estimate).toBeNull();
   });
 
   it("has no melt value for stones", () => {
