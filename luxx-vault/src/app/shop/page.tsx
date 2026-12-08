@@ -33,7 +33,7 @@ function promises(settings: { tabbyEnabled: boolean; tamaraEnabled: boolean; cod
   const layaway = settings.layawayEnabled ? "reserve with a down payment and pay monthly" : null;
   const split = bnpl
     ? {
-        title: layaway ? `${bnpl} or layaway` : bnpl,
+        title: layaway ? `${bnpl.replace(" or ", ", ")} or layaway` : bnpl,
         body: `Split the price with ${bnpl} (test mode: not connected yet, so nothing is charged)${layaway ? `, or ${layaway}` : ""}.`,
       }
     : { title: layaway ? "Layaway" : "Pay in full", body: layaway ? `Pay in full, or ${layaway}.` : "Pay in full when you order." };
