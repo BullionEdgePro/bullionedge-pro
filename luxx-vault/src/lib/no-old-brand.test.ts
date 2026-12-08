@@ -50,6 +50,19 @@ describe("no trace of the old brand", () => {
     expect(hits).toEqual([]);
   });
 
+  it("claims no founding year: 'Since 2019' was Luxx4less's, and Orvane's is not confirmed", () => {
+    const files: string[] = [...FILES];
+    for (const dir of WALK) walk(dir, files);
+    const hits = files
+      .filter((f) => !f.endsWith(".test.ts"))
+      .flatMap((f) =>
+        readFileSync(join(ROOT, f), "utf8")
+          .split("\n")
+          .flatMap((line, i) => (/since 2019/i.test(line) ? [`${f}:${i + 1}: ${line.trim().slice(0, 120)}`] : [])),
+      );
+    expect(hits).toEqual([]);
+  });
+
   it("ships no bank account number: payment details live only in the database", () => {
     const IBAN = /\bAE\d{2}(?:\s?\d){19}\b/i;
     const files: string[] = [...FILES];

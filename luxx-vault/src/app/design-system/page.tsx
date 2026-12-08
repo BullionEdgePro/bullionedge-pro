@@ -40,7 +40,7 @@ const STATUS: { key: "success" | "warning" | "danger"; name: string }[] = [
 const TYPE_SCALE = [
   { cls: "text-7xl", px: 95.4, sample: "AED 453.00", display: true },
   { cls: "text-6xl", px: 76.3, sample: "Legit gold", display: true },
-  { cls: "text-5xl", px: 61.0, sample: "since 2019", display: true },
+  { cls: "text-5xl", px: 61.0, sample: "Dubai gold", display: true },
   { cls: "text-4xl", px: 48.8, sample: "Real gold", display: true },
   { cls: "text-3xl", px: 39.1, sample: "Saudi rope chain", display: true },
   { cls: "text-2xl", px: 31.3, sample: "How verification works", display: true },

@@ -197,7 +197,7 @@ export function HeaderShell({
                 {menuFooter}
               </div>
             )}
-            <p className="mt-6 font-display text-sm tracking-[0.2em] text-pearl/60 uppercase">{brand.logoTagline} · Since 2019</p>
+            <p className="mt-6 font-display text-sm tracking-[0.2em] text-pearl/60 uppercase">{brand.logoTagline}</p>
           </motion.nav>
         )}
       </AnimatePresence>

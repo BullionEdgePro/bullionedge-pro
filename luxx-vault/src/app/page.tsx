@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: `${brand.publicName} — gold price per gram today, verified marketplace` },
   description:
-    "Today's Dubai gold rate per gram, live. Buy from ID-verified sellers, sell your gold to Orvane, and check any offer against melt value. Since 2019.",
+    "Today's Dubai gold rate per gram, live. Buy from ID-verified sellers, sell your gold to Orvane, and check any offer against melt value.",
   alternates: { canonical: "/" },
 };
 
