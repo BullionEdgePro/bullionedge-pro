@@ -1,19 +1,44 @@
-import { Button, Link, Text } from "@react-email/components";
-import { EmailLayout, emailStyles as s } from "./layout";
+import { Button, Section, Text } from "@react-email/components";
+import { EmailLayout, emailColors as c, emailStyles as s } from "./layout";
 
-export function VerifyEmail({ name, url, baseUrl }: { name: string; url: string; baseUrl: string }) {
+/** The sign-up confirmation: a 6-digit code to type or paste, and a button that confirms in one tap. */
+export function VerifyEmail({ code, url, baseUrl }: { code: string; url: string; baseUrl: string }) {
   return (
-    <EmailLayout preview="Confirm your email to finish creating your Orvane account" baseUrl={baseUrl}>
+    <EmailLayout preview={`Your code is ${code}. It works for 30 minutes.`} baseUrl={baseUrl}>
+      <Text style={s.eyebrow}>Welcome to Orvane</Text>
       <Text style={s.h1}>Confirm your email</Text>
-      <Text style={s.p}>Hi {name}, thank you for joining Orvane. Tap the button to confirm this is your email address.</Text>
-      <Button href={url} style={s.button}>
-        Confirm my email
-      </Button>
-      <Text style={{ ...s.small, marginTop: "24px" }}>This link works once and expires in 24 hours. If the button doesn&apos;t work, copy this link:</Text>
-      <Link href={url} style={s.code}>
-        {url}
-      </Link>
-      <Text style={{ ...s.small, marginTop: "16px" }}>Didn&apos;t sign up? You can ignore this email; no account is created until the address is confirmed.</Text>
+      <Text style={s.p}>Enter this code on the page you signed up on. Your code:</Text>
+
+      <Section style={{ margin: "8px 0 6px", textAlign: "center" as const }}>
+        <Text
+          style={{
+            display: "inline-block",
+            margin: 0,
+            padding: "18px 26px 18px 38px",
+            border: `1px solid ${c.champagne}`,
+            borderRadius: "14px",
+            backgroundColor: c.cream,
+            color: c.velvet,
+            fontFamily: "Georgia, 'Times New Roman', serif",
+            fontSize: "38px",
+            lineHeight: "1",
+            letterSpacing: "12px",
+            fontWeight: 600,
+          }}
+        >
+          {code}
+        </Text>
+      </Section>
+      <Text style={{ ...s.small, textAlign: "center" as const, margin: "0 0 28px" }}>Press and hold the code to copy it.</Text>
+
+      <Section style={{ textAlign: "center" as const, margin: "0 0 28px" }}>
+        <Button href={url} style={s.button}>
+          Confirm with one tap
+        </Button>
+      </Section>
+
+      <Text style={s.small}>The code works for 30 minutes. If it runs out, ask for a new one on the confirmation page.</Text>
+      <Text style={s.small}>Didn&apos;t sign up? Ignore this email: nothing happens until the address is confirmed.</Text>
     </EmailLayout>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { passkeyClient } from "@better-auth/passkey/client";
-import { adminClient, twoFactorClient } from "better-auth/client/plugins";
+import { adminClient, emailOTPClient, twoFactorClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { ac, roleAccess } from "@/config/access";
 
 export const authClient = createAuthClient({
   plugins: [
+    emailOTPClient(),
     twoFactorClient({
       // Password was right and 2FA is on: continue on the code step.
       onTwoFactorRedirect: () => {

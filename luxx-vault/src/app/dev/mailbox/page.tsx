@@ -23,6 +23,11 @@ function actionLink(html: string): string | null {
   return links.find((l) => /verify-email|reset-password|\/account/.test(l)) ?? null;
 }
 
+/** A confirmation code in an email's text, so testers can type it. */
+function mailCode(text: string | null | undefined): string | null {
+  return text?.match(/code[^0-9]*(\d{6})/i)?.[1] ?? null;
+}
+
 /**
  * Test-mode inbox. Exists only while EMAIL_PROVIDER=mock. On a public
  * deployment it also needs ?key=<MAILBOX_KEY>, because it shows every
@@ -67,6 +72,11 @@ export default async function MailboxPage({ searchParams }: { searchParams: Prom
                     <p className="text-xs text-muted">{m.createdAt.toLocaleString("en-AE", { timeZone: "Asia/Dubai" })}</p>
                   </div>
                   <p className="text-sm text-muted">To: <span data-testid="mail-to">{m.to}</span></p>
+                  {mailCode(m.text) && (
+                    <p className="text-sm">
+                      Code: <strong data-testid="mail-code" className="tabular tracking-[0.3em]">{mailCode(m.text)}</strong>
+                    </p>
+                  )}
                   {link && (
                     <a href={link} data-testid="mail-action" className="w-fit rounded-lg bg-gold-metal px-4 py-2 text-sm font-semibold text-velvet">
                       Open the link in this email

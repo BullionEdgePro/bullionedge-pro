@@ -6,12 +6,12 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, haveIBeenPwned, twoFactor } from "better-auth/plugins";
+import { admin, emailOTP, haveIBeenPwned, twoFactor } from "better-auth/plugins";
 import { ac, roleAccess } from "@/config/access";
 import { ADMIN_ROLES } from "@/config/roles";
 import { audit } from "./audit";
 import { db } from "./db";
-import { sendPasswordResetEmail, sendSecurityAlert, sendVerificationEmail } from "./email/send";
+import { sendPasswordResetEmail, sendSecurityAlert, sendVerificationCode } from "./email/send";
 import { POLICY_VERSION } from "./policy";
 import { env } from "./env";
 
@@ -84,13 +84,10 @@ export const auth = betterAuth({
 
   emailVerification: {
     sendOnSignUp: true,
-    // The sign-in form requests a fresh link itself (with the welcome destination).
+    // The sign-in form asks for a fresh code itself and opens the code page.
     sendOnSignIn: false,
     autoSignInAfterVerification: true,
-    expiresIn: 60 * 60 * 24, // 24 hours (brief §8)
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationEmail(user.email, user.name, url);
-    },
+    // The email itself is the emailOTP plugin's: a 6-digit code plus a one-tap button (see plugins below).
     afterEmailVerification: async (user) => {
       await audit({ actorId: user.id, action: "auth.email_verified" });
     },
@@ -112,6 +109,8 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 60 * 10, max: 5 },
       "/request-password-reset": { window: 60 * 10, max: 3 },
       "/send-verification-email": { window: 60 * 10, max: 3 },
+      "/email-otp/send-verification-otp": { window: 60 * 10, max: 3 },
+      "/email-otp/verify-email": { window: 60, max: 10 },
       "/two-factor/verify-totp": { window: 60, max: 5 },
       "/two-factor/verify-backup-code": { window: 60, max: 5 },
     },
@@ -202,6 +201,17 @@ export const auth = betterAuth({
 
   plugins: [
     twoFactor({ issuer: "Orvane" }),
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 60 * 30, // 30 minutes
+      allowedAttempts: 5,
+      storeOTP: "hashed",
+      overrideDefaultEmailVerification: true,
+      async sendVerificationOTP({ email, otp, type }) {
+        // Only email confirmation uses codes; password reset stays a link and sign-in by code is off.
+        if (type === "email-verification") await sendVerificationCode(email, otp);
+      },
+    }),
     passkey({ rpID, rpName: "Orvane", origin: baseURL }),
     admin({ ac, roles: roleAccess, defaultRole: "buyer", adminRoles: [...ADMIN_ROLES] }),
     ...(e.HIBP_CHECK === "on"
