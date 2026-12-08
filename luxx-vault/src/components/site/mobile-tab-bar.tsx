@@ -112,9 +112,12 @@ function BuySellSheet({ side, onSide, onClose }: { side: Side | null; onSide: (s
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Floating controls (the WhatsApp button) step aside while a sheet is open.
+    document.documentElement.dataset.sheetOpen = "";
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      delete document.documentElement.dataset.sheetOpen;
       window.removeEventListener("keydown", onKey);
     };
   }, [side, onClose]);

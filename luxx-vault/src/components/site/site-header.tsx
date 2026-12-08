@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { HeaderShell, type NavItem } from "./header-shell";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { SignOutButton } from "./sign-out-button";
+import { WhatsAppButton } from "./whatsapp-button";
 
 // The Buy / Sell switch leads the desktop bar; these follow as the screen allows.
 const NAV: readonly NavItem[] = [
@@ -93,6 +94,7 @@ export async function SiteHeader({
         }
       />
       <MobileTabBar signedIn={signedIn} />
+      <WhatsAppButton />
     </>
   );
 }

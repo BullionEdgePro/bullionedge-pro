@@ -292,6 +292,40 @@ test("the phone navigation leads where it says", async () => {
   for (const e of guest.errors.splice(0)) findings.push({ who: "guest", path: "navigation", problem: e });
 });
 
+test("the WhatsApp button opens a chat and never covers the bottom bar", async () => {
+  const { page } = guest;
+  for (const path of ["/", "/shop"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const wa = page.getByRole("link", { name: "Chat with us on WhatsApp" });
+    await expect(wa).toBeVisible();
+    await expect(wa).toHaveAttribute("href", "https://wa.me/971567584469");
+    const a = await wa.boundingBox();
+    const bar = await page.locator("#lx-tabbar").boundingBox();
+    expect(a!.y + a!.height, `${path}: button bottom vs bar top`).toBeLessThanOrEqual(bar!.y - 4);
+    expect(a!.width).toBeGreaterThanOrEqual(24);
+    await page.locator("#lx-tabbar").getByRole("button", { name: "Sell" }).tap();
+    await expect(page.getByRole("dialog", { name: "Sell on Orvane" })).toBeVisible();
+    await expect(wa).toBeHidden(); // gone while a sheet is open
+    await page.mouse.click(195, 140);
+    await expect(page.getByRole("dialog", { name: "Sell on Orvane" })).toBeHidden();
+    await expect(wa).toBeVisible();
+  }
+});
+
+test("on a desktop the WhatsApp button sits in the lower-right corner", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark", reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const wa = page.getByRole("link", { name: "Chat with us on WhatsApp" });
+  await expect(wa).toBeVisible();
+  const a = (await wa.boundingBox())!;
+  expect(1440 - (a.x + a.width)).toBeLessThanOrEqual(32);
+  expect(900 - (a.y + a.height)).toBeLessThanOrEqual(32);
+  await ctx.close();
+});
+
 test("no findings", () => {
   console.log(JSON.stringify(findings, null, 2));
   expect(findings, "phone audit findings (see test-results/mobile-audit.json)").toEqual([]);
