@@ -34,9 +34,9 @@ export function SignInForm() {
     setPending(false);
     if (error) {
       if (error.code === "EMAIL_NOT_VERIFIED") {
-        // Right password, unconfirmed email: send a fresh link that lands on the welcome screen.
-        await authClient.sendVerificationEmail({ email: address, callbackURL: "/account?welcome=1" });
-        setNotice("Please confirm your email first. We've sent you a new link.");
+        // Right password, unconfirmed email: send a fresh code and open the code page.
+        await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
+        router.push(`/verify-email?${new URLSearchParams({ email: address })}`);
       }
       else if (error.status === 429) setError("Too many attempts. Please wait a minute and try again.");
       else setError("That email and password don't match. Check them and try again.");

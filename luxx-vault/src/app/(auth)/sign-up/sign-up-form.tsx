@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Check, MailCheck, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, Check, ShoppingBag, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
+import { CodeEntry } from "@/components/auth/code-entry";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, FormAlert, Input, PasswordInput, StrengthMeter } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
@@ -213,32 +214,7 @@ function AccountForm({ as, onBack }: { as: JoinAs; onBack: () => void }) {
   );
 }
 
+/** After sign-up: the code page, which signs the person in and goes on to what they joined for. */
 function CheckInbox({ email, as }: { email: string; as: JoinAs }) {
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "limited">("idle");
-  async function resend() {
-    setState("sending");
-    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: callbackFor(as) });
-    setState(error?.status === 429 ? "limited" : "sent");
-  }
-  return (
-    <div className="grid gap-5">
-      <MailCheck className="size-12 text-gold-large" aria-hidden />
-      <h1 className="text-3xl">Check your email</h1>
-      <p className="text-muted">
-        We sent a confirmation link to <strong className="text-fg">{email}</strong>. It works once and expires in 24 hours. Open it on this device to
-        finish creating your account.
-      </p>
-      {state === "sent" && <FormAlert tone="success">A new link is on its way.</FormAlert>}
-      {state === "limited" && <FormAlert>Please wait a few minutes before asking for another link.</FormAlert>}
-      <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={resend} disabled={state === "sending"}>
-          {state === "sending" ? "Sending…" : "Send a new link"}
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="/sign-in">Go to sign in</Link>
-        </Button>
-      </div>
-      <p className="text-xs text-muted">Can&apos;t find it? Check Spam or Promotions, and make sure the address above is right.</p>
-    </div>
-  );
+  return <CodeEntry email={email} next={callbackFor(as)} />;
 }
