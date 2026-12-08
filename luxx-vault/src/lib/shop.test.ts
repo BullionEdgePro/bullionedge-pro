@@ -9,12 +9,13 @@ import {
   layawaySchedule,
   nextAmountDue,
   orderTotals,
+  PAYMENT_METHODS,
   staffSteps,
   statusAfterPayment,
   type ShopRules,
 } from "./shop";
 
-const RULES: ShopRules = { layawayEnabled: true, layawayDownPct: 30, layawayMonths: 3, layawayMinAed: 5000, codEnabled: true, codMaxAed: 50_000 };
+const RULES: ShopRules = { layawayEnabled: true, layawayDownPct: 30, layawayMonths: 6, layawayMinAed: 5000, codEnabled: true, codMaxAed: 50_000, tabbyEnabled: true, tamaraEnabled: true, pickupAvailable: true };
 const ok = { totalAed: 20_000, allLayawayAllowed: true, rules: RULES };
 
 describe("checkoutProblem", () => {
@@ -42,6 +43,48 @@ describe("checkoutProblem", () => {
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, allLayawayAllowed: false })).toMatch(/can't be put on layaway/);
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, totalAed: 4000 })).toMatch(/starts at AED 5,000/);
     expect(checkoutProblem({ plan: "layaway", paymentMethod: "transfer", fulfilment: "pickup" }, { ...ok, rules: { ...RULES, layawayEnabled: false } })).toMatch(/isn't available/);
+  });
+});
+
+describe("checkoutProblem: Tabby and Tamara", () => {
+  it("offers both, paid in full, with any way of getting the piece", () => {
+    expect(checkoutProblem({ plan: "full", paymentMethod: "tabby", fulfilment: "delivery" }, ok)).toBeNull();
+    expect(checkoutProblem({ plan: "full", paymentMethod: "tamara", fulfilment: "pickup" }, ok)).toBeNull();
+    expect(checkoutProblem({ plan: "full", paymentMethod: "tabby", fulfilment: "meetup" }, ok)).toBeNull();
+  });
+
+  it("keeps them off layaway: they split the payment themselves", () => {
+    expect(checkoutProblem({ plan: "layaway", paymentMethod: "tabby", fulfilment: "delivery" }, ok)).toMatch(/already splits/);
+    expect(checkoutProblem({ plan: "layaway", paymentMethod: "tamara", fulfilment: "delivery" }, ok)).toMatch(/already splits/);
+  });
+
+  it("respects the owner switching either one off", () => {
+    expect(checkoutProblem({ plan: "full", paymentMethod: "tabby", fulfilment: "delivery" }, { ...ok, rules: { ...RULES, tabbyEnabled: false } })).toMatch(/Tabby isn't available/);
+    expect(checkoutProblem({ plan: "full", paymentMethod: "tamara", fulfilment: "delivery" }, { ...ok, rules: { ...RULES, tamaraEnabled: false } })).toMatch(/Tamara isn't available/);
+  });
+
+  it("lists the payment options in the order buyers see them", () => {
+    expect(Object.keys(PAYMENT_METHODS)).toEqual(["tabby", "tamara", "transfer", "in_store", "cod"]);
+    expect(PAYMENT_METHODS.tabby.label).toBe("Tabby");
+    expect(PAYMENT_METHODS.tamara.label).toBe("Tamara");
+  });
+});
+
+describe("checkoutProblem: pick-up needs a published address", () => {
+  it("refuses pick-up and paying in store until the shop address is confirmed", () => {
+    const noBranch = { ...ok, rules: { ...RULES, pickupAvailable: false } };
+    expect(checkoutProblem({ plan: "full", paymentMethod: "transfer", fulfilment: "pickup" }, noBranch)).toMatch(/Pick-up opens/);
+    expect(checkoutProblem({ plan: "full", paymentMethod: "in_store", fulfilment: "pickup" }, noBranch)).toMatch(/Pick-up opens/);
+    expect(checkoutProblem({ plan: "full", paymentMethod: "transfer", fulfilment: "delivery" }, noBranch)).toBeNull();
+  });
+});
+
+describe("layaway over six months", () => {
+  it("is a down payment then six monthly payments that add up to the total", () => {
+    const plan = layawaySchedule(6000, 30, 6, new Date("2026-12-08T08:00:00Z"), new Date("2026-12-11T08:00:00Z"));
+    expect(plan).toHaveLength(7);
+    expect(plan[0]!.amountAed).toBe(1800);
+    expect(plan.reduce((t, i) => t + i.amountAed, 0)).toBeCloseTo(6000, 2);
   });
 });
 

@@ -60,10 +60,12 @@ export function RecordPaymentForm({ orderId, balance, pickup, defaultMethod }: {
             </Field>
             <Field label="How">
               {(p) => (
-                <Select {...p} name="method" defaultValue={defaultMethod === "cod" ? "cod" : defaultMethod === "transfer" ? "transfer" : "in_store"}>
+                <Select {...p} name="method" defaultValue={["cod", "transfer", "tabby", "tamara"].includes(defaultMethod) ? defaultMethod : "in_store"}>
                   <option value="in_store">Cash or card in store</option>
                   <option value="cod">Cash on delivery / meet-up</option>
                   <option value="transfer">Transfer (seen in our account)</option>
+                  <option value="tabby">Tabby (settled to our account)</option>
+                  <option value="tamara">Tamara (settled to our account)</option>
                 </Select>
               )}
             </Field>

@@ -7,10 +7,11 @@ import { totp } from "./totp";
  * The Official Shop end to end (brief §9, Phase 4 gate: a full test purchase):
  *
  *   admin sets the payment details → adds a piece with a photo → a guest sees
- *   it → a Tier 2 buyer adds it to the bag, checks out by bank transfer with
- *   pickup, uploads a receipt → admin confirms it, marks it ready, completes →
- *   the buyer orders the second piece on layaway, paying in store, then
- *   cancels, and the piece goes back on sale.
+ *   it → a Tier 2 buyer adds it to the bag, sees Tabby and Tamara in test mode,
+ *   checks out by bank transfer with a meet-up (pick-up stays closed until the
+ *   shop address is published), uploads a receipt → admin confirms it, marks it
+ *   ready, completes → the buyer orders the second piece on layaway by
+ *   transfer, then cancels, and the piece goes back on sale.
  *
  *   ADMIN_TOTP_SECRET=… npx playwright test e2e/shop.spec.ts
  *
@@ -148,7 +149,7 @@ test("the admin adds a piece with a photo and publishes it", async () => {
   await page.getByLabel("Title").fill(TITLE);
   await page.getByLabel("What it is").selectOption("necklace");
   await page.getByLabel("Exact weight (g)").fill("10");
-  await page.getByLabel("Price (AED)").fill("60000");
+  await page.getByLabel("Price (AED)").fill("6000");
   await page.getByLabel("Description").fill("Solid 18K Italian Figaro chain, 50 cm, lobster clasp, hallmarked 750. E2E test piece.");
   await page.getByLabel("Pieces in stock").fill("2");
   await page.getByLabel("Status").selectOption("active");
@@ -164,7 +165,7 @@ test("a guest finds it in the shop and is asked to sign in to buy", async () => 
   await expect(page.getByRole("link", { name: new RegExp(TITLE) })).toBeVisible();
   await visit(page, `/shop/${productCode}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-  await expect(page.getByText("AED 60,000").first()).toBeVisible();
+  await expect(page.getByText("AED 6,000").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in to buy" })).toBeVisible();
   // Payment details never appear on public pages.
   await expect(page.getByText(PAY_TEXT)).toHaveCount(0);
@@ -173,7 +174,7 @@ test("a guest finds it in the shop and is asked to sign in to buy", async () => 
   expect(src).toBeTruthy();
 });
 
-test("a Tier 2 buyer orders it by bank transfer with pickup and uploads the receipt", async () => {
+test("a Tier 2 buyer orders it by bank transfer with a meet-up and uploads the receipt", async () => {
   const { page } = buyer;
   await visit(page, `/shop/${productCode}`);
   await page.getByRole("button", { name: "Add to bag" }).click();
@@ -184,6 +185,13 @@ test("a Tier 2 buyer orders it by bank transfer with pickup and uploads the rece
   await expect(page).toHaveURL(/\/shop\/checkout$/);
   await page.waitForLoadState("networkidle");
   await at390(page);
+  await expect(page.getByRole("radio", { name: /^Pick up at a branch/ })).toBeDisabled();
+  await page.getByText("Meet-up", { exact: true }).click();
+  await page.getByLabel("Where and when suits you").fill("Gold Souk, Deira, any weekday evening");
+  await page.getByText("Tabby", { exact: true }).click();
+  await expect(page.getByRole("note").filter({ hasText: "Test mode: Tabby isn't connected yet" })).toBeVisible();
+  await page.getByText("Tamara", { exact: true }).click();
+  await expect(page.getByRole("note").filter({ hasText: "Test mode: Tamara isn't connected yet" })).toBeVisible();
   await page.getByText("Bank transfer", { exact: true }).click();
   await page.getByLabel("Mobile number").fill("050 555 0101");
   await page.getByRole("button", { name: "Place order" }).click();
@@ -220,7 +228,7 @@ test("the admin checks the receipt, then readies and completes the order", async
 
   const o = (await db.query(`SELECT status, "paidAed" FROM shop_order WHERE code = $1`, [orderA])).rows[0];
   expect(o.status).toBe("completed");
-  expect(Number(o.paidAed)).toBe(60000);
+  expect(Number(o.paidAed)).toBe(6000);
 });
 
 test("the buyer sees it completed", async () => {
@@ -237,15 +245,18 @@ test("the buyer puts the last piece on layaway, then cancels and it goes back on
   await page.getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await go(page, "/shop/checkout");
+  await page.getByText("Meet-up", { exact: true }).click();
+  await page.getByLabel("Where and when suits you").fill("Gold Souk, Deira, any weekday evening");
   await page.getByText("Layaway", { exact: true }).click();
+  await page.getByText("Bank transfer", { exact: true }).click();
   await expect(page.getByText(/Down payment, by/)).toBeVisible();
   await page.getByLabel("Mobile number").fill("050 555 0101");
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(page).toHaveURL(/\/account\/orders\/OR-[A-Z0-9]{5}\?placed=1/);
   orderB = page.url().match(/OR-[A-Z0-9]{5}/)![0];
   await expect(page.getByRole("heading", { name: "Layaway schedule" })).toBeVisible();
-  // 30% of AED 60,000 by default; the owner can change the terms in settings.
-  await expect(page.getByText("AED 18,000").first()).toBeVisible();
+  // 30% of AED 6,000 by default; the owner can change the terms in settings.
+  await expect(page.getByText("AED 1,800").first()).toBeVisible();
   expect(await stockOf(productCode)).toBe(0);
 
   await go(page, `/shop/${productCode}`);

@@ -29,6 +29,8 @@ export default async function ShopSettingsPage() {
           layawayMonths: String(s.layawayMonths),
           layawayMinAed: n(s.layawayMinAed),
           codEnabled: s.codEnabled,
+          tabbyEnabled: s.tabbyEnabled,
+          tamaraEnabled: s.tamaraEnabled,
           codMaxAed: n(s.codMaxAed),
           deliveryFeeAed: n(s.deliveryFeeAed),
         }}

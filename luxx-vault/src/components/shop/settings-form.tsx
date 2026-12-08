@@ -13,6 +13,8 @@ export type SettingsDefaults = {
   layawayMonths: string;
   layawayMinAed: string;
   codEnabled: boolean;
+  tabbyEnabled: boolean;
+  tamaraEnabled: boolean;
   codMaxAed: string;
   deliveryFeeAed: string;
 };
@@ -59,6 +61,16 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
                 {(p) => <Input {...p} name="layawayMinAed" inputMode="decimal" defaultValue={defaults.layawayMinAed} className="tabular" />}
               </Field>
             </div>
+          </section>
+
+          <section className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Tabby and Tamara</h2>
+            <p className="text-sm text-muted">
+              Buyers can split the price with either one. Both run in test mode until Orvane&rsquo;s merchant account with each is connected: nothing is
+              charged, buyers see that plainly, and you record the payment on the order when it arrives.
+            </p>
+            <Checkbox name="tabbyEnabled" label="Offer Tabby" defaultChecked={defaults.tabbyEnabled} />
+            <Checkbox name="tamaraEnabled" label="Offer Tamara" defaultChecked={defaults.tamaraEnabled} />
           </section>
 
           <section className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">

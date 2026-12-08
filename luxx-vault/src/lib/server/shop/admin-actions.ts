@@ -102,6 +102,8 @@ const SettingsSchema = z.object({
   layawayMonths: z.coerce.number().int().min(1, "Between 1 and 12 months.").max(12, "Between 1 and 12 months."),
   layawayMinAed: z.coerce.number().min(0).max(10_000_000),
   codEnabled: z.preprocess((v) => v === "on", z.boolean()),
+  tabbyEnabled: z.preprocess((v) => v === "on", z.boolean()),
+  tamaraEnabled: z.preprocess((v) => v === "on", z.boolean()),
   codMaxAed: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().min(0).nullable()),
   deliveryFeeAed: z.preprocess((v) => (v === "" || v === null ? null : Number(String(v).replace(/AED|[,\s]/gi, ""))), z.number().min(0).max(100_000).nullable()),
 });
@@ -190,7 +192,7 @@ export async function recordPayment(_prev: ActionState, form: FormData): Promise
   return runAction(async (): Promise<ActionState | void> => {
     const { staffId, order } = await loadOrder(form);
     if (order.status === "cancelled" || order.status === "completed") throw new UserError("This order is closed.");
-    const method = z.enum(["in_store", "cod", "transfer"]).parse(form.get("method"));
+    const method = z.enum(["in_store", "cod", "transfer", "tabby", "tamara"]).parse(form.get("method"));
     const amount = Number(str(form, "amountAed").replace(/AED|[,\s]/gi, ""));
     const balance = balanceOf({ totalAed: Number(order.totalAed), paidAed: Number(order.paidAed) });
     if (!(amount > 0)) return { ok: false, fieldErrors: { amountAed: "Enter the amount received." } };

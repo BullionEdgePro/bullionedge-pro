@@ -6,10 +6,12 @@ import { ActionForm, SubmitButton } from "@/components/marketplace/action-form";
 import { MediaImage } from "@/components/marketplace/media-image";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { LocationPicker } from "@/components/ui/location-picker";
+import { TestModeNotice } from "@/components/verification/test-mode-notice";
 import { cn } from "@/lib/cn";
 import { formatAed } from "@/lib/money";
 import {
   FULFILMENTS,
+  isBnpl,
   PAYMENT_METHODS,
   checkoutProblem,
   checkoutTierNeeded,
@@ -54,8 +56,8 @@ export function CheckoutForm({
   now: number;
   defaults: { contactName: string; contactPhone: string; regionCode: string; provinceCode: string; cityCode: string };
 }) {
-  const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
-  const [method, setMethod] = useState<PaymentMethod>("in_store");
+  const [fulfilment, setFulfilment] = useState<Fulfilment>(rules.pickupAvailable ? "pickup" : "delivery");
+  const [method, setMethod] = useState<PaymentMethod>(rules.pickupAvailable ? "in_store" : "transfer");
   const [plan, setPlan] = useState<Plan>("full");
   const allLayaway = lines.every((l) => l.layawayAllowed);
 
@@ -105,7 +107,15 @@ export function CheckoutForm({
             <Step n={1} title="How you'll get it">
               <div className="grid gap-2 sm:grid-cols-3">
                 {(Object.keys(FULFILMENTS) as Fulfilment[]).map((f) => (
-                  <Choice key={f} name="fulfilment-choice" checked={fulfilment === f} onSelect={() => onFulfilment(f)} title={FULFILMENTS[f].label} body={FULFILMENTS[f].body} />
+                  <Choice
+                    key={f}
+                    name="fulfilment-choice"
+                    checked={fulfilment === f}
+                    onSelect={() => onFulfilment(f)}
+                    disabled={f === "pickup" && !rules.pickupAvailable}
+                    title={FULFILMENTS[f].label}
+                    body={f === "pickup" && !rules.pickupAvailable ? "Opens once our shop address is published." : FULFILMENTS[f].body}
+                  />
                 ))}
               </div>
               {fulfilment === "pickup" && (
@@ -175,6 +185,12 @@ export function CheckoutForm({
                 </p>
               )}
               {method === "cod" && <p className="text-sm text-muted">We&rsquo;ll call you to confirm before sending. Have the exact amount ready.</p>}
+              {isBnpl(method) && (
+                <TestModeNotice title={`Test mode: ${PAYMENT_METHODS[method].label} isn't connected yet`}>
+                  Nothing is charged and no {PAYMENT_METHODS[method].label} account is opened. We hold your order for {reserveDays} days and call you to arrange
+                  payment.
+                </TestModeNotice>
+              )}
             </Step>
 
             <Step n={4} title="Who we contact">
@@ -188,7 +204,7 @@ export function CheckoutForm({
               </div>
               <Field
                 label={fulfilment === "meetup" ? "Where and when suits you" : "Note for us (optional)"}
-                hint={fulfilment === "meetup" ? "e.g. SM Megamall, weekday evenings. We'll call to agree on a safe public place." : "Ring size, gift wrapping, a time to call…"}
+                hint={fulfilment === "meetup" ? "e.g. Dubai Mall, weekday evenings. We'll call to agree on a safe public place." : "Ring size, gift wrapping, a time to call…"}
                 error={fieldErrors.buyerNote}
               >
                 {(p) => <Textarea {...p} name="buyerNote" maxLength={500} className="min-h-20" />}

@@ -7,13 +7,21 @@
 import { formatAed } from "@/lib/money";
 
 export const PAYMENT_METHODS = {
-  in_store: {
-    label: "Pay in store",
-    body: "Reserve online, then pay when you pick it up at the branch. Cash or card at the counter.",
+  tabby: {
+    label: "Tabby",
+    body: "Split the price into interest-free payments with Tabby. Test mode: Tabby isn't connected yet, so nothing is charged and we call you to arrange payment.",
+  },
+  tamara: {
+    label: "Tamara",
+    body: "Split the price into interest-free payments with Tamara. Test mode: Tamara isn't connected yet, so nothing is charged and we call you to arrange payment.",
   },
   transfer: {
     label: "Bank transfer",
     body: "Our payment details appear on your order page once you order. Upload the receipt and we confirm it.",
+  },
+  in_store: {
+    label: "Pay in store",
+    body: "Reserve online, then pay when you pick it up at the branch. Cash or card at the counter.",
   },
   cod: {
     label: "Cash on delivery or meet-up",
@@ -21,6 +29,10 @@ export const PAYMENT_METHODS = {
   },
 } as const;
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
+
+/** Pay-later providers. Until one is connected with its own keys, it runs in test mode: nothing is charged. */
+export const BNPL_METHODS = ["tabby", "tamara"] as const satisfies readonly PaymentMethod[];
+export const isBnpl = (m: string): m is (typeof BNPL_METHODS)[number] => (BNPL_METHODS as readonly string[]).includes(m);
 export const PAYMENT_METHOD_VALUES = Object.keys(PAYMENT_METHODS) as [PaymentMethod, ...PaymentMethod[]];
 
 export const FULFILMENTS = {
@@ -70,6 +82,10 @@ export type ShopRules = {
   layawayMinAed: number;
   codEnabled: boolean;
   codMaxAed: number | null;
+  tabbyEnabled: boolean;
+  tamaraEnabled: boolean;
+  /** False until the shop's address is published in brand.ts: there is nowhere to pick up from. */
+  pickupAvailable: boolean;
 };
 
 /** Why this combination can't be ordered, in words for the buyer, or null when it can. */
@@ -79,7 +95,13 @@ export function checkoutProblem(
 ): string | null {
   const { plan, paymentMethod, fulfilment } = choice;
   const { rules, totalAed } = ctx;
+  if (fulfilment === "pickup" && !rules.pickupAvailable) return "Pick-up opens once our shop address is published. Choose delivery or meet-up.";
   if (paymentMethod === "in_store" && fulfilment !== "pickup") return "Paying in store needs pickup at a branch.";
+  if (isBnpl(paymentMethod)) {
+    const name = PAYMENT_METHODS[paymentMethod].label;
+    if (!(paymentMethod === "tabby" ? rules.tabbyEnabled : rules.tamaraEnabled)) return `${name} isn't available right now.`;
+    if (plan === "layaway") return `${name} already splits the payment: choose Pay in full, or layaway by transfer or in store.`;
+  }
   if (paymentMethod === "cod") {
     if (!rules.codEnabled) return "Cash on delivery isn't available right now.";
     if (fulfilment === "pickup") return "For pickup, choose Pay in store instead.";

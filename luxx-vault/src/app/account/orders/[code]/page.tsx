@@ -10,7 +10,8 @@ import { FormAlert } from "@/components/ui/field";
 import { cityName, provinceName, regionShort } from "@/lib/locations";
 import { formatUaeMobile } from "@/lib/phone";
 import { formatAed } from "@/lib/money";
-import { ORDER_STATUSES, PAYMENT_METHODS, buyerCanCancel, nextAmountDue, statusLabel, type OrderStatus } from "@/lib/shop";
+import { ORDER_STATUSES, PAYMENT_METHODS, buyerCanCancel, isBnpl, nextAmountDue, statusLabel, type OrderStatus } from "@/lib/shop";
+import { TestModeNotice } from "@/components/verification/test-mode-notice";
 import { db } from "@/lib/server/db";
 import { normaliseCode } from "@/lib/server/marketplace/codes";
 import { cancelMyOrder } from "@/lib/server/shop/actions";
@@ -70,13 +71,21 @@ export default async function OrderPage({ params, searchParams }: Props) {
             ? "Order placed. We'll call you to confirm before sending it."
             : order.paymentMethod === "in_store"
               ? `Order placed. The pieces are reserved for you${order.payBy ? ` until ${dateTime(order.payBy)}` : ""}.`
-              : "Order placed. Pay using the details below, then upload your receipt here."}
+              : isBnpl(order.paymentMethod)
+                ? `Order placed. The pieces are reserved for you${order.payBy ? ` until ${dateTime(order.payBy)}` : ""}, and we'll call you to arrange payment.`
+                : "Order placed. Pay using the details below, then upload your receipt here."}
         </FormAlert>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6">
           {/* ------------------------------------------- what to do now */}
+          {order.status === "pending_payment" && isBnpl(order.paymentMethod) && (
+            <TestModeNotice title={`Test mode: ${PAYMENT_METHODS[order.paymentMethod].label} isn't connected yet`}>
+              Nothing has been charged and no {PAYMENT_METHODS[order.paymentMethod].label} account was opened. We&rsquo;ll call you on the number you gave
+              to arrange payment{order.payBy ? ` before ${dateTime(order.payBy)}` : ""}.
+            </TestModeNotice>
+          )}
           {order.status === "pending_payment" && order.paymentMethod === "in_store" && order.plan === "full" && (
             <Panel icon={<Store className="size-5" aria-hidden />} title={`Pay ${formatAed(due, true)} when you pick it up`}>
               <p>

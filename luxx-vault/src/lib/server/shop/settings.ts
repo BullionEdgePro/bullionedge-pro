@@ -23,6 +23,9 @@ export function rulesOf(s: ShopSettingsRow): ShopRules {
     layawayMinAed: Number(s.layawayMinAed),
     codEnabled: s.codEnabled,
     codMaxAed: s.codMaxAed === null ? null : Number(s.codMaxAed),
+    tabbyEnabled: s.tabbyEnabled,
+    tamaraEnabled: s.tamaraEnabled,
+    pickupAvailable: pickupBranches().length > 0,
   };
 }
 

@@ -379,7 +379,7 @@ model Spread {
   @@map("spread")
 }
 
-/// "Tell me when 18K goes below PHP X per gram."
+/// "Tell me when 18K goes below AED X per gram."
 model PriceAlert {
   id               String    @id @default(cuid())
   userId           String
@@ -1019,9 +1019,12 @@ model ShopSettings {
   reserveDays         Int      @default(3)
   layawayEnabled      Boolean  @default(true)
   layawayDownPct      Int      @default(30)
-  layawayMonths       Int      @default(3)
+  layawayMonths       Int      @default(6)
   layawayMinAed       Decimal  @default(1000) @db.Decimal(14, 2)
   codEnabled          Boolean  @default(true)
+  /// Pay-later providers offered at checkout (test mode until each is connected with its own keys).
+  tabbyEnabled        Boolean  @default(true)
+  tamaraEnabled       Boolean  @default(true)
   /// Cash on delivery only up to this total. Null = no limit.
   codMaxAed           Decimal? @db.Decimal(14, 2)
   /// Null = quoted after ordering, not added to the total.
