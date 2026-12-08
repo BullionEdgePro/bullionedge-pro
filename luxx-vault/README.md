@@ -25,6 +25,7 @@ Needs Node.js 22+ and PostgreSQL. Then open http://localhost:3000/design-system 
 | Command | What it does |
 |---|---|
 | `npm run brand:logo` | Rebuild the Luxx4less logo geometry |
+| `npm run media -- <source folder>` | Rebuild the web versions of the generated film and backdrops in `public/media/` (originals live outside the repo) |
 | `npm run brand:icons` | Rebuild favicon, app icons and the logo files in `public/brand/` |
 | `npm run test:e2e` | Browser tests of the account flow (dev server running) |
 | `npm run db:migrate` | Apply database schema changes locally |

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ChartLine, Crown, HandCoins, MapPin, ShieldCheck } from "lucide-react";
+import { FilmBand } from "@/components/home/film-band";
 import { LiveLivingGram } from "@/components/hero/living-gram";
 import { HomeFaq } from "@/components/home/faq";
 import { MarketStrip } from "@/components/home/market-strip";
@@ -111,6 +112,9 @@ export default async function Home() {
             </div>
           </section>
         </LiveLivingGram>
+
+        {/* ----------------------------------------------------------- the film */}
+        <FilmBand />
 
         {/* ----------------------------------------------------------- what you can do */}
         <section aria-labelledby="doors-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">

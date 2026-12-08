@@ -6,6 +6,7 @@ import { PriceChart } from "@/components/prices/price-chart";
 import { UnitConverter } from "@/components/prices/unit-converter";
 import { GoldRule, Reveal } from "@/components/motion/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
+import { Backdrop } from "@/components/media/backdrop";
 import { SiteHeader } from "@/components/site/site-header";
 import { brand } from "@/config/brand";
 import { METALS, type Metal } from "@/config/catalog";
@@ -94,7 +95,8 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
       <SiteHeader signedIn={Boolean(session)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <main className="surface-velvet">
+      <main className="surface-velvet relative isolate">
+        <Backdrop name="prices" />
         {/* ------------------------------------------------------------ intro */}
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-16">
           <Reveal>

@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/marketplace/json-ld";
 import { GoldRule, Reveal, RisingWords } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/shop/product-card";
 import { SiteFooter } from "@/components/site/site-footer";
+import { Backdrop } from "@/components/media/backdrop";
 import { SiteHeader } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/config/brand";
@@ -75,6 +76,7 @@ export default async function ShopPage({ searchParams }: Props) {
       <SiteHeader signedIn={Boolean(viewer)} />
       <main className="surface-velvet">
         <section className="relative isolate overflow-hidden">
+          <Backdrop name="shop" flip />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_120%_at_85%_0%,rgb(214_178_110/0.16),transparent_60%),radial-gradient(50%_80%_at_0%_100%,rgb(214_178_110/0.06),transparent_70%)]" />
           <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 pb-10 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:pt-20">
             <div>

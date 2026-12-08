@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/motion/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
+import { Backdrop } from "@/components/media/backdrop";
 import { SiteHeader } from "@/components/site/site-header";
 import { brand } from "@/config/brand";
 import { getMarket } from "@/lib/server/prices/engine";
@@ -26,7 +27,8 @@ export default async function SellPage() {
   return (
     <>
       <SiteHeader signedIn={Boolean(session)} />
-      <main className="surface-velvet">
+      <main className="surface-velvet relative isolate">
+        <Backdrop name="sell" />
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 lg:pt-16">
           <Reveal>
             <p className="font-display text-xs tracking-[0.32em] text-champagne uppercase">Sell to Orvane</p>

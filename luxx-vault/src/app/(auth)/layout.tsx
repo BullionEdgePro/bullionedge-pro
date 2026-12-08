@@ -1,25 +1,26 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Emblem, Lockup } from "@/components/brand/logo";
+import { Lockup } from "@/components/brand/logo";
 import { RotatingLines } from "@/components/site/rotating-lines";
 import { brand } from "@/config/brand";
 import { LUXURY_LINES } from "@/content/lines";
 
-/** Split screen: velvet brand panel with the living emblem, form on the right. */
+/** Split screen: a velvet brand panel with a single diamond (generated, public/media), form on the right. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <div className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <aside className="surface-velvet relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <Image src="/media/sign-in.webp" alt="" fill sizes="45vw" loading="eager" className="object-cover object-[50%_40%]" />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_45%,rgb(232_186_136/0.16),transparent_70%),radial-gradient(80%_60%_at_20%_0%,#2a1d3b_0%,transparent_60%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(23_16_31/0.7)_0%,transparent_28%,transparent_55%,rgb(23_16_31/0.95)_88%)]"
           />
           <Link href="/" className="relative w-fit rounded-md">
             <Lockup className="text-lg" emblemClassName="size-10" />
           </Link>
-          <div className="relative flex flex-col items-center text-center">
-            <Emblem animate title="" className="size-64 drop-shadow-[0_20px_60px_rgb(232_186_136/0.25)]" />
-            <RotatingLines lines={LUXURY_LINES} className="mt-10 min-h-[3.5em] max-w-sm font-display text-2xl leading-snug text-gold" />
+          <div className="relative mt-auto flex flex-col items-center pb-6 text-center">
+            <RotatingLines lines={LUXURY_LINES} className="min-h-[3.5em] max-w-sm font-display text-2xl leading-snug text-gold" />
           </div>
           <p className="relative text-xs text-muted">
             {brand.publicName} · {brand.location.city}, {brand.location.country}
