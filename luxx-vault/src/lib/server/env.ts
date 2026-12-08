@@ -13,7 +13,7 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     BETTER_AUTH_URL: z.string().url(),
     EMAIL_PROVIDER: z.enum(["resend", "smtp", "mock"]).default("mock"),
-    EMAIL_FROM: z.string().default("Orvane Gold and Diamonds <orvanegold@gmail.com>"),
+    EMAIL_FROM: z.string().default("Orvane Golds & Diamonds <orvanegold@gmail.com>"),
     RESEND_API_KEY: z.string().optional(),
     /** EMAIL_PROVIDER=smtp: any SMTP account. Defaults suit Gmail with an app password (owner's choice, 1 Oct 2026). */
     SMTP_HOST: z.string().default("smtp.gmail.com"),

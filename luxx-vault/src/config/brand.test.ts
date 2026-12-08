@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { brand } from "./brand";
 
 describe("brand", () => {
-  it("is Orvane Gold and Diamonds in Dubai", () => {
-    expect(brand.publicName).toBe("Orvane Gold and Diamonds");
+  it("is Orvane Golds & Diamonds in Dubai", () => {
+    expect(brand.publicName).toBe("Orvane Golds & Diamonds");
+    expect(brand.logoTagline).toBe("Golds & Diamonds");
     expect(brand.siteName).toBe("Orvane");
     expect(brand.location).toEqual({ city: "Dubai", country: "United Arab Emirates" });
     expect(brand.domain).toBe("orvanegold.vercel.app");

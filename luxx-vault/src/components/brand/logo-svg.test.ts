@@ -55,4 +55,12 @@ describe("emblem detail levels", () => {
     expect(stacked).toContain(LOGO.wordmark.d.slice(0, 40));
     expect(stacked).toContain(LOGO.tagline.d.slice(0, 40));
   });
+
+  it("names the shop in the label, with the & written safely for SVG", () => {
+    for (const layout of ["stacked", "horizontal"] as const) {
+      const svg = lockupSvg({ id: "t", layout });
+      expect(svg).toContain('aria-label="Orvane Golds &amp; Diamonds"');
+      expect(svg).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#)/);
+    }
+  });
 });

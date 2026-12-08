@@ -11,7 +11,11 @@
  *  - "mono":   one colour (currentColor or `color`), facet lines cut out of the
  *              stone — for photo watermarks and light backgrounds.
  */
+import { brand } from "@/config/brand";
 import { LOGO } from "./logo-data";
+
+/** The shop name as SVG text: & and friends escaped. */
+const LABEL = brand.publicName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 export type EmblemDetail = "full" | "simple" | "mono";
 
@@ -130,7 +134,7 @@ export function lockupSvg(o: EmblemOptions & { layout: "stacked" | "horizontal";
     const tagY = wordY + 18 + (t.y2 - t.y1) * st;
     const H = Math.ceil(tagY + 10);
     return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Orvane Gold and Diamonds">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${LABEL}">` +
       (o.background ? `<rect width="${W}" height="${H}" fill="${o.background}"/>` : "") +
       `<g transform="translate(50 0)">${emblem}</g>` +
       `<path transform="translate(${(W - ww * sw) / 2 - w.x1 * sw} ${wordY - w.y2 * sw}) scale(${sw})" d="${LOGO.wordmark.d}" fill="${text}"/>` +
@@ -148,7 +152,7 @@ export function lockupSvg(o: EmblemOptions & { layout: "stacked" | "horizontal";
   const wordBottom = wordTop + (w.y2 - w.y1) * sw;
   const tagBottom = wordBottom + 16 + (t.y2 - t.y1) * st;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 200" role="img" aria-label="Orvane Gold and Diamonds">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 200" role="img" aria-label="${LABEL}">` +
     (o.background ? `<rect width="${W}" height="200" fill="${o.background}"/>` : "") +
     emblem +
     `<path transform="translate(${x - w.x1 * sw} ${wordBottom - w.y2 * sw}) scale(${sw})" d="${LOGO.wordmark.d}" fill="${text}"/>` +

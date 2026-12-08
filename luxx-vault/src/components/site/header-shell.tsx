@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lockup } from "@/components/brand/logo";
+import { brand } from "@/config/brand";
 import { BuySellCards, BuySellSwitch } from "./buy-sell-switch";
 import { cn } from "@/lib/cn";
 
@@ -196,7 +197,7 @@ export function HeaderShell({
                 {menuFooter}
               </div>
             )}
-            <p className="mt-6 font-display text-sm tracking-[0.2em] text-pearl/60 uppercase">Golds and Diamonds · Since 2019</p>
+            <p className="mt-6 font-display text-sm tracking-[0.2em] text-pearl/60 uppercase">{brand.logoTagline} · Since 2019</p>
           </motion.nav>
         )}
       </AnimatePresence>

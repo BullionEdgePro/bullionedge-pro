@@ -2,7 +2,7 @@
   "name": "orvane",
   "version": "0.0.0",
   "private": true,
-  "description": "Luxx4less Golds and Diamonds — official store and verified precious-metals marketplace",
+  "description": "Orvane Golds & Diamonds — official store and verified precious-metals marketplace",
   "type": "module",
   "scripts": {
     "dev": "next dev",

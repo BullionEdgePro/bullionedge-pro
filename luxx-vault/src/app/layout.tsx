@@ -20,7 +20,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: `${brand.siteName} Golds and Diamonds — ${brand.tagline.en}`,
+    default: `${brand.publicName} — ${brand.tagline.en}`,
     template: `%s · ${brand.siteName}`,
   },
   description: "Dubai's gold rate per gram, live, the official Orvane store, and a marketplace where every buyer and seller is ID-verified.",

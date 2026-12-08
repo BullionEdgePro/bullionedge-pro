@@ -1,4 +1,4 @@
-// Orvane Gold and Diamonds database schema.
+// Orvane Golds & Diamonds database schema.
 // Auth tables (user, session, account, verification, twoFactor, passkey,
 // rateLimit) match Better Auth's plugins; generate them with the Better Auth
 // CLI rather than editing by hand. App tables follow at the bottom.

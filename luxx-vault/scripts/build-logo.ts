@@ -8,7 +8,7 @@
  * Geometry lives in a 200 × 200 box: the ring is centred at 58% height with a
  * stroke of 7% of the box; the diamond is seen from the side (table, crown,
  * girdle, pavilion to the culet), its culet set into the top of the ring.
- * Wordmark: ORVANE in Cinzel 600, 0.32em tracking; tagline GOLD AND DIAMONDS
+ * Wordmark: ORVANE in Cinzel 600, 0.32em tracking; tagline GOLDS & DIAMONDS
  * in Cinzel 400, 0.42em tracking. Cinzel is SIL OFL 1.1, read with fontkit
  * (opentype.js returns NaN for a point in Cinzel's X).
  *
@@ -69,7 +69,7 @@ async function main() {
 
   // ---- Wordmark outlines (for standalone SVG files; the site renders live text).
   const word = textPath("scripts/fonts/Cinzel-600.ttf", "ORVANE", 100, 0.32);
-  const tag = textPath("scripts/fonts/Cinzel-400.ttf", "GOLD AND DIAMONDS", 100, 0.42);
+  const tag = textPath("scripts/fonts/Cinzel-400.ttf", "GOLDS & DIAMONDS", 100, 0.42);
 
   const data = { viewBox: "0 0 200 200", ring, diamond, wordmark: word, tagline: tag };
 

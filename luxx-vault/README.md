@@ -1,4 +1,4 @@
-# Orvane Gold and Diamonds
+# Orvane Golds & Diamonds
 
 Dubai gold and diamond storefront, live Dubai gold rate and verified marketplace, priced in UAE dirhams (AED). Live at **https://orvanegold.vercel.app**.
 

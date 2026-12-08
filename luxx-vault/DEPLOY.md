@@ -25,7 +25,7 @@ Vercel → project **orvanegold** → **Settings → Environment Variables**. Na
 | `SMTP_HOST`, `SMTP_PORT` | `smtp.gmail.com`, `465` |
 | `SMTP_USER` | `orvanegold@gmail.com` |
 | `SMTP_PASSWORD` | A Gmail **app password** for that account (Google Account → Security → App passwords) |
-| `EMAIL_FROM` | `Orvane Gold and Diamonds <orvanegold@gmail.com>` |
+| `EMAIL_FROM` | `Orvane Golds & Diamonds <orvanegold@gmail.com>` |
 | `HIBP_CHECK` | `on` |
 | `CRON_SECRET` | A random secret; protects the daily price refresh |
 | `GOLD_API_KEY`, `METALS_DEV_API_KEY` | Optional price-feed keys; without them the site uses its free sources |

@@ -1,4 +1,5 @@
 import { useId, type SVGProps } from "react";
+import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
 import { emblemMarkup, type EmblemDetail } from "./logo-svg";
 
@@ -29,7 +30,7 @@ export function Emblem({ detail = "full", frame = "flat", animate = false, title
   );
 }
 
-/** Emblem + wordmark: ORVANE over GOLD AND DIAMONDS, side by side (horizontal) or stacked. */
+/** Emblem + wordmark: ORVANE over GOLDS & DIAMONDS, side by side (horizontal) or stacked. */
 export function Lockup({
   layout = "horizontal",
   className,
@@ -51,7 +52,7 @@ export function Lockup({
         <span className={cn("font-display font-semibold tracking-[0.32em] text-gold-large uppercase", stacked ? "mr-[-0.32em] text-4xl" : "text-[1.2em]")}>Orvane</span>
         {tagline && (
           <span className={cn("font-display tracking-[0.42em] text-gold-large/85 uppercase", stacked ? "mt-2 mr-[-0.42em] text-[0.7rem]" : "mt-1 text-[0.42em]")}>
-            Gold and Diamonds
+            {brand.logoTagline}
           </span>
         )}
       </span>

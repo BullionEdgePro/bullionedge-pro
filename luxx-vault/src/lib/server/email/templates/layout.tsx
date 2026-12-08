@@ -1,6 +1,7 @@
 import { Body, Container, Head, Html, Img, Preview, Section, Text } from "@react-email/components";
 import type { ReactNode } from "react";
 import { brand } from "@/config/brand";
+import { logoUrl } from "@/lib/email-logo";
 
 export const emailColors = {
   velvet: "#17101F",
@@ -43,7 +44,7 @@ export function EmailLayout({ preview, baseUrl, children }: { preview: string; b
       <Body style={{ backgroundColor: c.pearl, margin: 0, padding: "32px 12px", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
         <Container style={{ maxWidth: "560px", margin: "0 auto", backgroundColor: "#FFFFFF", borderRadius: "18px", overflow: "hidden", border: `1px solid ${c.line}` }}>
           <Section style={{ backgroundColor: c.velvet, padding: "28px 36px", textAlign: "center" as const }}>
-            <Img src={`${baseUrl}/icons/icon-192.png`} width="44" height="44" alt="" style={{ display: "inline-block", verticalAlign: "middle", borderRadius: "10px" }} />
+            <Img src={logoUrl(baseUrl)} width="44" height="44" alt="" style={{ display: "inline-block", verticalAlign: "middle", borderRadius: "10px" }} />
             <Text style={{ display: "inline-block", verticalAlign: "middle", margin: "0 0 0 14px", color: c.champagne, fontFamily: serif, fontSize: "20px", letterSpacing: "6px" }}>
               ORVANE
             </Text>

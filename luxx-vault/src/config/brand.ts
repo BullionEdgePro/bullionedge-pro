@@ -9,11 +9,11 @@
 type Confirmable<T> = { value: T; confirm: boolean };
 
 export const brand = {
-  publicName: "Orvane Gold and Diamonds",
+  publicName: "Orvane Golds & Diamonds",
   /** Short name for tight spaces (tab titles, the app name). */
   siteName: "Orvane",
   /** As written under the logo. */
-  logoTagline: "Gold and Diamonds",
+  logoTagline: "Golds & Diamonds",
   tagline: {
     en: "Dubai gold, priced in the open.",
   },

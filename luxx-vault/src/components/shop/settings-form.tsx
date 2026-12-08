@@ -33,7 +33,7 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
             </p>
             <Field
               label="How buyers pay you"
-              hint="One account per line, with the account name. e.g. “Emirates NBD · IBAN AE07 … · Orvane Gold and Diamonds”. Leave empty to switch transfer payments off."
+              hint="One account per line, with the account name. e.g. “Emirates NBD · IBAN AE07 … · Orvane Golds & Diamonds”. Leave empty to switch transfer payments off."
               error={fieldErrors.paymentInstructions}
             >
               {(p) => <Textarea {...p} name="paymentInstructions" defaultValue={defaults.paymentInstructions} maxLength={2000} className="min-h-32 font-mono text-sm" />}
