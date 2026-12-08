@@ -1,46 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { CITIES, PROVINCES, REGIONS, isValidLocation, placeLabel, regionShort } from "./locations";
+import { CITIES, LOCATION_CODE, PROVINCES, REGIONS, areasOf, isLocationCode, isValidLocation, placeLabel, provinceName, regionShort } from "./locations";
 
-const ANTIPOLO = "045802000";
-const RIZAL = "045800000";
-const CALABARZON = "040000000";
-const NCR = "130000000";
-
-describe("PSGC data", () => {
-  it("has every region, province and city", () => {
-    expect(REGIONS).toHaveLength(17);
-    expect(PROVINCES.length).toBeGreaterThanOrEqual(80);
-    expect(CITIES.length).toBeGreaterThanOrEqual(1600);
+describe("UAE data", () => {
+  it("has the seven emirates, Dubai first", () => {
+    expect(REGIONS.map((r) => r.code)).toEqual(["dubai", "abu-dhabi", "sharjah", "ajman", "umm-al-quwain", "ras-al-khaimah", "fujairah"]);
   });
-  it("gives NCR cities no province", () => {
-    const makati = CITIES.find((c) => c.name === "City of Makati");
-    expect(makati?.region).toBe(NCR);
-    expect(makati?.province).toBeNull();
+  it("gives every emirate areas and has no province level", () => {
+    for (const r of REGIONS) expect(areasOf(r.code).length).toBeGreaterThanOrEqual(4);
+    expect(areasOf("dubai").map((a) => a.code)).toEqual(
+      expect.arrayContaining(["deira", "bur-dubai", "al-barsha", "jumeirah", "dubai-marina", "jlt", "downtown-dubai", "business-bay", "al-quoz", "mirdif", "al-nahda", "dubai-silicon-oasis"]),
+    );
+    expect(PROVINCES).toHaveLength(0);
+    expect(CITIES.every((c) => c.province === null)).toBe(true);
+  });
+  it("uses unique kebab-case codes", () => {
+    const codes = [...REGIONS.map((r) => r.code), ...CITIES.map((c) => c.code)];
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes) expect(code).toMatch(LOCATION_CODE);
+  });
+  it("tells codes from junk", () => {
+    expect(isLocationCode("dubai-marina")).toBe(true);
+    expect(isLocationCode("'; drop")).toBe(false);
+    expect(isLocationCode("Dubai")).toBe(false);
+    expect(isLocationCode("")).toBe(false);
   });
 });
 
 describe("place labels", () => {
-  it("names city and province", () => {
-    expect(placeLabel(ANTIPOLO)).toBe("City of Antipolo, Rizal");
+  it("names area and emirate", () => {
+    expect(placeLabel("dubai-marina")).toBe("Dubai Marina, Dubai");
+    expect(placeLabel("al-ain")).toBe("Al Ain, Abu Dhabi");
+    expect(placeLabel("sharjah-al-nahda")).toBe("Al Nahda, Sharjah");
   });
-  it("names NCR cities with the region", () => {
-    const makati = CITIES.find((c) => c.name === "City of Makati")!;
-    expect(placeLabel(makati.code)).toBe("City of Makati, NCR");
-  });
-  it("falls back to the region's short name", () => {
-    expect(placeLabel(null, CALABARZON)).toBe("CALABARZON");
-    expect(regionShort(CALABARZON)).toBe("CALABARZON");
+  it("falls back to the emirate, and to nothing for unknown codes", () => {
+    expect(placeLabel(null, "sharjah")).toBe("Sharjah");
+    expect(regionShort("ras-al-khaimah")).toBe("Ras Al Khaimah");
+    expect(placeLabel("045802000", "040000000")).toBe("");
+    expect(provinceName("045800000")).toBe("");
   });
 });
 
 describe("location validation", () => {
-  it("accepts a consistent region, province and city", () => {
-    expect(isValidLocation(CALABARZON, ANTIPOLO, RIZAL)).toBe(true);
-    expect(isValidLocation(CALABARZON, ANTIPOLO)).toBe(true);
+  it("accepts an emirate with one of its areas", () => {
+    expect(isValidLocation("dubai", "jlt")).toBe(true);
+    expect(isValidLocation("dubai", "jlt", null)).toBe(true);
+    expect(isValidLocation("abu-dhabi")).toBe(true);
   });
-  it("rejects mismatches and unknown codes", () => {
-    expect(isValidLocation(NCR, ANTIPOLO)).toBe(false);
-    expect(isValidLocation("999999999")).toBe(false);
-    expect(isValidLocation(CALABARZON, "000000000")).toBe(false);
+  it("rejects mismatches, unknown codes and any province", () => {
+    expect(isValidLocation("sharjah", "dubai-marina")).toBe(false);
+    expect(isValidLocation("040000000")).toBe(false);
+    expect(isValidLocation("dubai", "nowhere")).toBe(false);
+    expect(isValidLocation("dubai", "deira", "dubai")).toBe(false);
   });
 });

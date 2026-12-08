@@ -81,10 +81,10 @@ test.beforeAll(async ({ browser }) => {
   db = new Client({ connectionString: DB_URL });
   await db.connect();
   await db.query('DELETE FROM "rateLimit"');
-  // Sellers pay to the shop's GCash / bank details; give the local shop test ones.
+  // Sellers pay to the shop's bank details; give the local shop test ones.
   await db.query(`INSERT INTO shop_settings (id, "updatedAt") VALUES ('shop', now()) ON CONFLICT (id) DO NOTHING`);
   originalPayText = (await db.query(`SELECT "paymentInstructions" FROM shop_settings WHERE id = 'shop'`)).rows[0]?.paymentInstructions ?? null;
-  await db.query(`UPDATE shop_settings SET "paymentInstructions" = $1 WHERE id = 'shop'`, [`E2E ${RUN} GCash: test account only (local database)`]);
+  await db.query(`UPDATE shop_settings SET "paymentInstructions" = $1 WHERE id = 'shop'`, [`E2E ${RUN} Bank: test account only (local database)`]);
   // Settle anything earlier test runs left, so this seller starts clear.
   await db.query(`UPDATE trade SET "feeWaivedAt" = now(), "feePaidAt" = now() WHERE "feeAed" IS NOT NULL AND "feePaidAt" IS NULL AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@orvane.test')`);
   await db.query(`UPDATE fee_payment SET status = 'rejected', "reviewNote" = 'E2E cleanup' WHERE status = 'submitted' AND "sellerId" = (SELECT id FROM "user" WHERE email = 'seller@orvane.test')`);
@@ -93,7 +93,7 @@ test.beforeAll(async ({ browser }) => {
     `INSERT INTO trade (id, code, "buyerId", "sellerId", "amountAed", category, metal, karat, "weightGrams", "regionCode", status, "paymentProvider", "releasedAt",
                         "feePct", "feeAed", "feeDueAt", "createdAt", "updatedAt")
      VALUES ($1, $2, (SELECT id FROM "user" WHERE email = 'tier3@orvane.test'), (SELECT id FROM "user" WHERE email = 'seller@orvane.test'), 50000, 'gold_jewelry', 'gold', 18,
-             8, '040000000', 'released', 'mock', now() - interval '10 days', 3, 1500, now() - interval '3 days', now() - interval '12 days', now())`,
+             8, 'dubai', 'released', 'mock', now() - interval '10 days', 3, 1500, now() - interval '3 days', now() - interval '12 days', now())`,
     [`e2e_fee_${RUN.toLowerCase()}`, CODE],
   );
   seller = await person(browser, "seller");

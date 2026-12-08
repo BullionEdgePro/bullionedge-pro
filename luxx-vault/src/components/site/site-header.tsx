@@ -1,8 +1,4 @@
 import Link from "next/link";
-import QRCode from "qrcode";
-import { ANDROID_APP } from "@/config/app-release";
-import { env } from "@/lib/server/env";
-import { GetAppButton } from "./get-app-button";
 import { PriceTicker } from "@/components/prices/price-ticker";
 import { Button } from "@/components/ui/button";
 import { HeaderShell, type NavItem } from "./header-shell";
@@ -17,7 +13,7 @@ const NAV: readonly NavItem[] = [
   { href: "/prices", label: "Prices" },
   { href: "/tools", label: "Tools", from: "xl" },
   { href: "/sell", label: "Sell to Orvane", desktopHidden: true },
-  { href: "/install", label: "Get the app", desktopHidden: true },
+  { href: "/install", label: "Add to Home Screen", desktopHidden: true },
 ];
 
 const quietLink =
@@ -28,24 +24,13 @@ const quietLink =
  * `overlay` lets a page with a full-bleed opening photo sit under it.
  * The live price ticker rides above it on every page (brief §5 micro-interactions).
  */
-/** The QR on the "Get the app" panel: this site's own download section, made once per server process. */
-let qrCache: { base: string; svg: string } | null = null;
-async function appQr(): Promise<string> {
-  const base = env().BETTER_AUTH_URL.replace(/\/$/, "");
-  if (qrCache?.base === base) return qrCache.svg;
-  const svg = await QRCode.toString(`${base}/install#download`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#17101F", light: "#EEF0F3" } });
-  qrCache = { base, svg };
-  return svg;
-}
-
-export async function SiteHeader({
+export function SiteHeader({
   signedIn,
   overlay = false,
 }: {
   signedIn: boolean;
   overlay?: boolean;
 }) {
-  const getApp = <GetAppButton qrSvg={await appQr()} androidHref={ANDROID_APP.href} androidVersion={ANDROID_APP.version} />;
   return (
     <>
       <HeaderShell
@@ -56,7 +41,6 @@ export async function SiteHeader({
           signedIn ? (
             // On phones these live in the menu instead, so the crest and menu button keep their room.
             <div className="hidden items-center gap-3 sm:flex xl:gap-4">
-              {getApp}
               <Link href="/account" className={quietLink}>
                 My account
               </Link>
@@ -64,7 +48,6 @@ export async function SiteHeader({
             </div>
           ) : (
             <>
-              {getApp}
               <Link href="/sign-in" className={quietLink}>
                 Sign in
               </Link>

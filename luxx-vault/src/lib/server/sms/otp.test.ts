@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OTP_MAX_ATTEMPTS, OTP_TTL_MS, checkOtp, cleanOtpInput, generateOtpCode, hashOtp, otpThrottle, type OtpRecord } from "./otp";
 
 const KEY = "test-secret-at-least-thirty-two-characters!!";
-const ctx = { userId: "u1", phone: "+639171234567" };
+const ctx = { userId: "u1", phone: "+971567584469" };
 const now = new Date("2026-09-30T08:00:00Z");
 
 function record(code: string, over: Partial<OtpRecord> = {}): OtpRecord {
@@ -25,7 +25,7 @@ describe("hashOtp", () => {
   it("is bound to the user, the number and the key", () => {
     const h = hashOtp("123456", ctx, KEY);
     expect(hashOtp("123456", { ...ctx, userId: "u2" }, KEY)).not.toBe(h);
-    expect(hashOtp("123456", { ...ctx, phone: "+639181234567" }, KEY)).not.toBe(h);
+    expect(hashOtp("123456", { ...ctx, phone: "+971587584469" }, KEY)).not.toBe(h);
     expect(hashOtp("123456", ctx, `${KEY}x`)).not.toBe(h);
   });
 });

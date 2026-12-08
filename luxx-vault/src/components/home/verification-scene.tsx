@@ -17,7 +17,7 @@ const STEPS = [
     icon: Smartphone,
     tier: 2,
     title: "Confirm your mobile number",
-    body: "A six-digit code to your Philippine mobile number. Now you can message sellers and check out from the official store.",
+    body: "A six-digit code to your UAE mobile number. Now you can message sellers and check out from the official store.",
   },
   {
     icon: ScanFace,

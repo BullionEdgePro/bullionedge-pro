@@ -8,7 +8,7 @@ import { ReceiptForm } from "@/components/shop/order-forms";
 import { Badge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { cityName, provinceName, regionShort } from "@/lib/locations";
-import { formatPhMobile } from "@/lib/phone";
+import { formatUaeMobile } from "@/lib/phone";
 import { formatAed } from "@/lib/money";
 import { ORDER_STATUSES, PAYMENT_METHODS, buyerCanCancel, nextAmountDue, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
@@ -94,7 +94,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           {order.status === "awaiting_confirmation" && (
             <Panel icon={<Phone className="size-5" aria-hidden />} title="We'll call to confirm">
               <p>
-                Expect a call or text at <strong className="text-fg tabular">{formatPhMobile(order.contactPhone)}</strong> from Orvane. Once confirmed, we prepare your order and you pay{" "}
+                Expect a call or text at <strong className="text-fg tabular">{formatUaeMobile(order.contactPhone)}</strong> from Orvane. Once confirmed, we prepare your order and you pay{" "}
                 {formatAed(total, true)} in cash when it reaches you.
               </p>
             </Panel>
@@ -104,7 +104,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <Panel icon={<Store className="size-5" aria-hidden />} title={`Next payment: ${formatAed(due, true)}`}>
               <p>
                 Pay at <strong className="text-fg">{order.branch}</strong>
-                {canTransfer ? ", or by GCash or bank transfer using the details below" : ""}. Mention order <strong className="text-fg tabular">{order.code}</strong>.
+                {canTransfer ? ", or by bank transfer using the details below" : ""}. Mention order <strong className="text-fg tabular">{order.code}</strong>.
               </p>
               {order.payBy && <p className="text-warning">Pay the down payment by {dateTime(order.payBy)} to keep the reservation.</p>}
             </Panel>
@@ -182,7 +182,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <section className="grid gap-2 rounded-2xl border border-line bg-surface p-5 text-sm">
             <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Contact and delivery</h2>
             <p>{order.contactName}</p>
-            <p className="text-muted tabular">{formatPhMobile(order.contactPhone)}</p>
+            <p className="text-muted tabular">{formatUaeMobile(order.contactPhone)}</p>
             {order.fulfilment === "delivery" && (
               <p className="flex gap-2 text-muted">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />

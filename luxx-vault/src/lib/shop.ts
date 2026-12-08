@@ -12,7 +12,7 @@ export const PAYMENT_METHODS = {
     body: "Reserve online, then pay when you pick it up at the branch. Cash or card at the counter.",
   },
   transfer: {
-    label: "GCash or bank transfer",
+    label: "Bank transfer",
     body: "Our payment details appear on your order page once you order. Upload the receipt and we confirm it.",
   },
   cod: {

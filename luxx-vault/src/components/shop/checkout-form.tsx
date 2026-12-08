@@ -123,7 +123,7 @@ export function CheckoutForm({
               )}
               {fulfilment === "delivery" && (
                 <div className="grid gap-4">
-                  <Field label="House number, street and barangay" error={fieldErrors.addressLine}>
+                  <Field label="Flat or villa number, building and street" error={fieldErrors.addressLine}>
                     {(p) => <Input {...p} name="addressLine" autoComplete="street-address" placeholder="e.g. 12 Sampaguita St., Brgy. San Roque" />}
                   </Field>
                   <LocationPicker defaultRegion={defaults.regionCode} defaultProvince={defaults.provinceCode} defaultCity={defaults.cityCode} errors={{ city: fieldErrors.cityCode }} />
@@ -142,7 +142,7 @@ export function CheckoutForm({
                   checked={plan === "layaway"}
                   onSelect={() => onPlan("layaway")}
                   disabled={layawayWhy !== null}
-                  title={`Layaway (hulugan)`}
+                  title="Layaway"
                   body={layawayWhy ?? `${rules.layawayDownPct}% down reserves it, then ${rules.layawayMonths} monthly payments.`}
                   icon={<HandCoins className="size-4 text-champagne" aria-hidden />}
                 />
@@ -171,7 +171,7 @@ export function CheckoutForm({
               {method === "transfer" && (
                 <p className="flex gap-2 text-sm text-muted">
                   <Lock className="mt-0.5 size-4 shrink-0 text-champagne" aria-hidden />
-                  Our GCash and bank details appear on your order page, only for you, after you place the order. Pay within {reserveDays} days.
+                  Our bank details appear on your order page, only for you, after you place the order. Pay within {reserveDays} days.
                 </p>
               )}
               {method === "cod" && <p className="text-sm text-muted">We&rsquo;ll call you to confirm before sending. Have the exact amount ready.</p>}
@@ -183,7 +183,7 @@ export function CheckoutForm({
                   {(p) => <Input {...p} name="contactName" autoComplete="name" defaultValue={defaults.contactName} />}
                 </Field>
                 <Field label="Mobile number" error={fieldErrors.contactPhone}>
-                  {(p) => <Input {...p} name="contactPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" defaultValue={defaults.contactPhone} />}
+                  {(p) => <Input {...p} name="contactPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="056 758 4469" defaultValue={defaults.contactPhone} />}
                 </Field>
               </div>
               <Field

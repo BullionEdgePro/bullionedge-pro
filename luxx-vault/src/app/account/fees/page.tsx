@@ -62,7 +62,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         (payText ? (
           <section aria-labelledby="pay-title" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
             <h2 id="pay-title" className="text-xl">
-              Pay by GCash or bank
+              Pay by bank transfer
             </h2>
             <div className="rounded-xl border border-line bg-velvet/60 p-4">
               <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-champagne uppercase">

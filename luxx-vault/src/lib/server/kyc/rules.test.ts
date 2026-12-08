@@ -5,21 +5,22 @@ import {
   idNumberLast4,
   isAddressProofFresh,
   isExpired,
+  isUaeIban,
   maskPayout,
   nameTokens,
   namesMatch,
   parseIsoDate,
-  phToday,
+  dubaiToday,
 } from "./rules";
 
 const d = (s: string) => parseIsoDate(s)!;
-// 30 Sep 2026, 10:00 in Manila.
+// 30 Sep 2026, 06:00 in Dubai.
 const now = new Date("2026-09-30T02:00:00Z");
 
-describe("dates in Philippine time", () => {
-  it("today follows Manila, not UTC", () => {
-    expect(phToday(new Date("2026-09-30T17:00:00Z")).toISOString().slice(0, 10)).toBe("2026-10-01");
-    expect(phToday(new Date("2026-09-30T15:59:00Z")).toISOString().slice(0, 10)).toBe("2026-09-30");
+describe("dates in Dubai time", () => {
+  it("today follows Dubai (UTC+4), not UTC", () => {
+    expect(dubaiToday(new Date("2026-09-30T20:00:00Z")).toISOString().slice(0, 10)).toBe("2026-10-01");
+    expect(dubaiToday(new Date("2026-09-30T19:59:00Z")).toISOString().slice(0, 10)).toBe("2026-09-30");
   });
   it("parses strict ISO dates only", () => {
     expect(parseIsoDate("2026-02-29")).toBeNull();
@@ -98,8 +99,15 @@ describe("ID numbers and payouts", () => {
     expect(idNumberLast4("123")).toBeNull();
   });
   it("masks payout accounts", () => {
-    expect(maskPayout("GCash", "0917 123 7788")).toBe("GCash ••••7788");
-    expect(maskPayout("BDO", "12-3456")).toBeNull();
+    expect(maskPayout("Emirates NBD", "AE07 0331 2345 6789 0123 456")).toBe("Emirates NBD ••••3456");
+    expect(maskPayout("ADCB", "12-3456")).toBeNull();
+  });
+  it("accepts a UAE IBAN only", () => {
+    expect(isUaeIban("AE07 0331 2345 6789 0123 456")).toBe(true);
+    expect(isUaeIban("ae070331234567890123456")).toBe(true);
+    expect(isUaeIban("AE07 0331 2345 6789 0123 45")).toBe(false);
+    expect(isUaeIban("GB29 NWBK 6016 1331 9268 19")).toBe(false);
+    expect(isUaeIban("0567584469")).toBe(false);
   });
 });
 

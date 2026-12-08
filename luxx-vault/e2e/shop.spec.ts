@@ -7,7 +7,7 @@ import { totp } from "./totp";
  * The Official Shop end to end (brief §9, Phase 4 gate: a full test purchase):
  *
  *   admin sets the payment details → adds a piece with a photo → a guest sees
- *   it → a Tier 2 buyer adds it to the bag, checks out by GCash transfer with
+ *   it → a Tier 2 buyer adds it to the bag, checks out by bank transfer with
  *   pickup, uploads a receipt → admin confirms it, marks it ready, completes →
  *   the buyer orders the second piece on layaway, paying in store, then
  *   cancels, and the piece goes back on sale.
@@ -26,7 +26,7 @@ const LOCAL_DB = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
 const RUN = Date.now().toString(36).toUpperCase();
 const TITLE = `E2E ${RUN} 18K Italian Figaro chain`;
 const PHOTO = "e2e/fixtures/test-item-a.webp";
-const PAY_TEXT = `E2E ${RUN} GCash: test account only (local database)`;
+const PAY_TEXT = `E2E ${RUN} Bank: test account only (local database)`;
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 
@@ -136,7 +136,7 @@ test("the admin sets the payment details buyers will see", async () => {
   await expect(page.getByText("Settings saved.")).toBeVisible();
   const audit = await db.query(`SELECT meta FROM audit_log WHERE action = 'shop.settings.updated' ORDER BY "createdAt" DESC LIMIT 1`);
   // The audit trail records that the details changed, never the details themselves.
-  expect(JSON.stringify(audit.rows[0]?.meta)).not.toContain("GCash");
+  expect(JSON.stringify(audit.rows[0]?.meta)).not.toContain("test account only");
 });
 
 test("the admin adds a piece with a photo and publishes it", async () => {
@@ -173,7 +173,7 @@ test("a guest finds it in the shop and is asked to sign in to buy", async () => 
   expect(src).toBeTruthy();
 });
 
-test("a Tier 2 buyer orders it by GCash with pickup and uploads the receipt", async () => {
+test("a Tier 2 buyer orders it by bank transfer with pickup and uploads the receipt", async () => {
   const { page } = buyer;
   await visit(page, `/shop/${productCode}`);
   await page.getByRole("button", { name: "Add to bag" }).click();
@@ -184,8 +184,8 @@ test("a Tier 2 buyer orders it by GCash with pickup and uploads the receipt", as
   await expect(page).toHaveURL(/\/shop\/checkout$/);
   await page.waitForLoadState("networkidle");
   await at390(page);
-  await page.getByText("GCash or bank transfer", { exact: true }).click();
-  await page.getByLabel("Mobile number").fill("0917 555 0101");
+  await page.getByText("Bank transfer", { exact: true }).click();
+  await page.getByLabel("Mobile number").fill("050 555 0101");
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(page).toHaveURL(/\/account\/orders\/OR-[A-Z0-9]{5}\?placed=1/);
   orderA = page.url().match(/OR-[A-Z0-9]{5}/)![0];
@@ -237,9 +237,9 @@ test("the buyer puts the last piece on layaway, then cancels and it goes back on
   await page.getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await go(page, "/shop/checkout");
-  await page.getByText("Layaway (hulugan)", { exact: true }).click();
+  await page.getByText("Layaway", { exact: true }).click();
   await expect(page.getByText(/Down payment, by/)).toBeVisible();
-  await page.getByLabel("Mobile number").fill("0917 555 0101");
+  await page.getByLabel("Mobile number").fill("050 555 0101");
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(page).toHaveURL(/\/account\/orders\/OR-[A-Z0-9]{5}\?placed=1/);
   orderB = page.url().match(/OR-[A-Z0-9]{5}/)![0];

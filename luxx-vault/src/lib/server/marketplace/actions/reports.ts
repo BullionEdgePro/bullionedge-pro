@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { audit } from "@/lib/server/audit";
+import { normalizeUaeMobile } from "@/lib/phone";
 import { db } from "@/lib/server/db";
 import { assertRateLimit } from "@/lib/server/rate-limit";
 import { getViewer } from "@/lib/server/viewer";
@@ -28,10 +29,9 @@ export async function submitReport(_prev: ActionState, form: FormData): Promise<
 
     let targetId = String(form.get("targetId") ?? "").trim();
     if (targetType === "outside_number") {
-      const digits = targetId.replace(/\D/g, "");
-      const m = /^(?:0|63)?(9\d{9})$/.exec(digits);
-      if (!m) return { ok: false, fieldErrors: { targetId: "Enter a Philippine mobile number, e.g. 0917 123 4567." } };
-      targetId = `+63${m[1]}`;
+      const mobile = normalizeUaeMobile(targetId);
+      if (!mobile) return { ok: false, fieldErrors: { targetId: "Enter a UAE mobile number, e.g. 056 758 4469." } };
+      targetId = mobile;
     } else if (!/^[a-z0-9]{20,32}$/i.test(targetId)) {
       throw new UserError("Unknown item to report.");
     }

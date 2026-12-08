@@ -162,7 +162,7 @@ export function SellFlow({ initial, spreads, today, latest }: { initial: Market;
             </Field>
             <Field label="Mobile number or email" error={errors.contact} hint="So we can confirm your appointment.">
               {(p) => (
-                <Input {...p} name="contact" autoComplete="tel" placeholder="0917 123 4567" value={contact} onChange={(e) => setContact(e.target.value)} required maxLength={254} />
+                <Input {...p} name="contact" autoComplete="tel" placeholder="056 758 4469" value={contact} onChange={(e) => setContact(e.target.value)} required maxLength={254} />
               )}
             </Field>
           </div>

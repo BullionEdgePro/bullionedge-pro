@@ -8,14 +8,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Checkbox, Field, FormAlert, Input, Select } from "@/components/ui/field";
-import { ADDRESS_PROOF_KINDS, ADDRESS_PROOF_MAX_AGE_DAYS, BIR_COR_LABEL, BUSINESS_REG_KINDS, PAYOUT_KINDS } from "@/config/kyc";
+import { ADDRESS_PROOF_KINDS, ADDRESS_PROOF_MAX_AGE_DAYS, LICENCE_COPY_LABEL, BUSINESS_REG_KINDS, PAYOUT_KINDS } from "@/config/kyc";
 import { cn } from "@/lib/cn";
 import { TestModeNotice } from "./test-mode-notice";
 
 /** Tier 4: proof of address, business papers if any, payout account in the same name. */
 export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: string; twoFactorEnabled: boolean; testMode: boolean }) {
   const [sellerType, setSellerType] = useState<"individual" | "business">("individual");
-  const [payoutKind, setPayoutKind] = useState<string>("gcash");
+  const [payoutKind, setPayoutKind] = useState<string>("bank");
   const [error, setError] = useState<string | null>(null);
   const [fe, setFe] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
@@ -38,7 +38,7 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
         addressProofKind: s("addressProofKind"),
         addressProofDate: s("addressProofDate"),
         businessRegKind: sellerType === "business" ? s("businessRegKind") || null : null,
-        hasBirCor: f.get("hasBirCor") === "on",
+        hasLicenceCopy: f.get("hasLicenceCopy") === "on",
         payoutKind,
         bankName: payoutKind === "bank" ? s("bankName") : null,
         payoutAccountName: s("payoutAccountName"),
@@ -159,8 +159,8 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
                   </Select>
                 )}
               </Field>
-              <Checkbox name="hasBirCor" label={`I have the business's ${BIR_COR_LABEL}.`} />
-              {fe.hasBirCor && <p className="text-sm font-medium text-danger">{fe.hasBirCor}</p>}
+              <Checkbox name="hasLicenceCopy" label={`I have the business's ${LICENCE_COPY_LABEL}.`} />
+              {fe.hasLicenceCopy && <p className="text-sm font-medium text-danger">{fe.hasLicenceCopy}</p>}
             </fieldset>
           )}
 
@@ -168,7 +168,7 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
             <legend className="mb-1 text-sm font-semibold">Where you&apos;ll be paid</legend>
             <p className="-mt-2 text-xs text-muted">
               The account must be in the same name as your verified ID{idName ? <> (<span className="font-semibold text-fg">{idName}</span>)</> : null}. We
-              save only a masked version, like &ldquo;GCash ••••7788&rdquo;, and never show it to buyers.
+              save only a masked version, like &ldquo;Emirates NBD ••••3456&rdquo;, and never show it to buyers.
             </p>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Payout method">
               {PAYOUT_KINDS.map((k) => (
@@ -183,14 +183,14 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
             <div className="grid gap-4 sm:grid-cols-2">
               {payoutKind === "bank" && (
                 <Field label="Bank" error={fe.bankName}>
-                  {(p) => <Input {...p} name="bankName" required maxLength={60} placeholder="e.g. BDO, BPI, Metrobank" />}
+                  {(p) => <Input {...p} name="bankName" required maxLength={60} placeholder="e.g. Emirates NBD, ADCB, FAB" />}
                 </Field>
               )}
               <Field label="Name on the account" error={fe.payoutAccountName}>
                 {(p) => <Input {...p} name="payoutAccountName" required maxLength={120} defaultValue={idName} autoComplete="off" />}
               </Field>
-              <Field label={payoutKind === "bank" ? "Account number" : "Wallet mobile number"} error={fe.payoutAccountNumber} hint="Only the last four digits are kept.">
-                {(p) => <Input {...p} name="payoutAccountNumber" required inputMode="numeric" autoComplete="off" maxLength={34} className="tabular" />}
+              <Field label="IBAN" error={fe.payoutAccountNumber} hint="Starts with AE. Only the last four digits are kept.">
+                {(p) => <Input {...p} name="payoutAccountNumber" required autoComplete="off" autoCapitalize="characters" maxLength={34} placeholder="AE07 0331 2345 6789 0123 456" className="tabular" />}
               </Field>
             </div>
           </fieldset>

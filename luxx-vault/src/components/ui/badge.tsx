@@ -37,7 +37,7 @@ export function Badge({ className, tone, icon, children, ...props }: BadgeProps)
 export const TIERS = [
   { tier: 0, label: "Guest", long: "Not signed in", tone: "neutral", icon: <UserRound aria-hidden /> },
   { tier: 1, label: "Email verified", long: "Tier 1 · email confirmed", tone: "neutral", icon: <Mail aria-hidden /> },
-  { tier: 2, label: "Phone verified", long: "Tier 2 · PH mobile confirmed by OTP", tone: "neutral", icon: <Smartphone aria-hidden /> },
+  { tier: 2, label: "Phone verified", long: "Tier 2 · UAE mobile confirmed by OTP", tone: "neutral", icon: <Smartphone aria-hidden /> },
   { tier: 3, label: "ID verified", long: "Tier 3 · government ID + liveness + face match", tone: "ice", icon: <ShieldCheck aria-hidden /> },
   { tier: 4, label: "Verified seller", long: "Tier 4 · ID + proof of address + payout in own name", tone: "ice", icon: <BadgeCheck aria-hidden /> },
 ] as const;

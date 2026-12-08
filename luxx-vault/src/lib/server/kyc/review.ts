@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { hasAnyRole, parseRoles, requiresTwoFactor, type Role } from "@/config/roles";
 import { KYC_STATUSES } from "@/config/kyc";
-import { maskPhMobile } from "@/lib/phone";
+import { maskUaeMobile } from "@/lib/phone";
 import { audit } from "../audit";
 import { db } from "../db";
 import { notify } from "../notify";
@@ -86,7 +86,7 @@ export async function submissionDetail(id: string) {
       twoFactorEnabled: Boolean(sub.user.twoFactorEnabled),
       banned: Boolean(sub.user.banned),
       handle: p?.handle ?? null,
-      phoneMasked: maskPhMobile(p?.phone),
+      phoneMasked: maskUaeMobile(p?.phone),
       phoneVerifiedAt: p?.phoneVerifiedAt ?? null,
       identityVerifiedAt: p?.identityVerifiedAt ?? null,
       sellerVerifiedAt: p?.sellerVerifiedAt ?? null,

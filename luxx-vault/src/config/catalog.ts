@@ -50,7 +50,7 @@ export const GOLD_TYPES = [
   { value: "japan", label: "Japan gold" },
   { value: "italian", label: "Italian gold" },
   { value: "hong_kong", label: "Hong Kong gold" },
-  { value: "local", label: "Local (PH) gold" },
+  { value: "local", label: "UAE-made gold" },
   { value: "other", label: "Other or unknown" },
 ] as const;
 export type GoldType = (typeof GOLD_TYPES)[number]["value"];

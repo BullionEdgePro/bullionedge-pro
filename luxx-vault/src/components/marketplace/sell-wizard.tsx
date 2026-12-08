@@ -429,7 +429,7 @@ export function SellWizard({
           </Field>
           <div>
             <p className="mb-2 text-sm font-semibold">Where the item is</p>
-            <p className="mb-3 text-xs text-muted">Only the city and province are shown. Never your street address.</p>
+            <p className="mb-3 text-xs text-muted">Only the emirate and area are shown. Never your street address.</p>
             <LocationPicker defaultRegion={defaults.regionCode} defaultProvince={defaults.provinceCode} defaultCity={defaults.cityCode} errors={{ region: errors.regionCode, city: errors.cityCode }} />
           </div>
         </Step>

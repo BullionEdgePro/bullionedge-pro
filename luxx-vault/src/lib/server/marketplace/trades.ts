@@ -28,7 +28,7 @@ export const TRADE_STATUS_LABEL: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-export const COURIERS = ["LBC", "J&T Express", "Lalamove", "Grab Express", "2GO", "Ninja Van", "Flash Express", "Other courier"] as const;
+export const COURIERS = ["Aramex", "Emirates Post", "DHL Express", "Quiqup", "Jeebly", "Careem Box", "Other courier"] as const;
 export const DISPUTE_REASONS = [
   { value: "not_received", label: "The item never arrived" },
   { value: "not_as_described", label: "Not as described (weight, karat, condition)" },

@@ -158,7 +158,7 @@ export default async function KycDetailPage({ params }: { params: Promise<{ id: 
               <Row label="Proof of address">{addressKind ?? "—"} (dated within 3 months, per applicant)</Row>
               {sub.businessRegKind && (
                 <Row label="Registration">
-                  {regLabel ?? regKind} {hasCor === "bir_cor" && <span className="text-muted">· BIR COR declared</span>}
+                  {regLabel ?? regKind} {hasCor === "licence_copy" && <span className="text-muted">· current licence declared</span>}
                 </Row>
               )}
               <Row label="Payout account">

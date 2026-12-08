@@ -52,7 +52,7 @@ async function main() {
     await db.query(
       `INSERT INTO profile ("userId", handle, "displayName", phone, "phoneVerifiedAt", "regionCode", "provinceCode", "cityCode",
          "identityVerifiedAt", "sellerVerifiedAt", "createdAt", "updatedAt")
-       VALUES ($1, $2, $3, $4, $5, '040000000', '045800000', '045802000', $6, $7, $8, $8)
+       VALUES ($1, $2, $3, $4, $5, 'dubai', NULL, 'deira', $6, $7, $8, $8)
        ON CONFLICT ("userId") DO UPDATE SET handle = EXCLUDED.handle, "displayName" = EXCLUDED."displayName", phone = EXCLUDED.phone,
          "phoneVerifiedAt" = EXCLUDED."phoneVerifiedAt", "identityVerifiedAt" = EXCLUDED."identityVerifiedAt",
          "sellerVerifiedAt" = EXCLUDED."sellerVerifiedAt", "updatedAt" = EXCLUDED."updatedAt"`,
@@ -60,7 +60,7 @@ async function main() {
         userId,
         a.handle,
         a.name,
-        a.tier >= 2 ? "+639170000000" : null,
+        a.tier >= 2 ? "+971500000000" : null,
         a.tier >= 2 ? now : null,
         a.tier >= 3 ? now : null,
         a.tier >= 4 ? now : null,

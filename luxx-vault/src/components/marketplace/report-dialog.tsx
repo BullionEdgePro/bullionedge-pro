@@ -95,7 +95,7 @@ function ReportForm({ targetType, targetId, subject, close }: { targetType: Targ
       </div>
       <input type="hidden" name="targetType" value={targetType} />
       {targetType === "outside_number" ? (
-        <Field label="The number that contacted you" hint="Philippine mobile, e.g. 0917 123 4567" error={state?.fieldErrors?.targetId}>
+        <Field label="The number that contacted you" hint="UAE mobile, e.g. 056 758 4469" error={state?.fieldErrors?.targetId}>
           {(p) => <Input {...p} name="targetId" inputMode="tel" autoComplete="off" defaultValue={targetId} required />}
         </Field>
       ) : (

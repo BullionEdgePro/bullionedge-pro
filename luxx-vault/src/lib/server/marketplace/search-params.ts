@@ -4,6 +4,7 @@
  * Pure: used by the server page and the client filter bar alike.
  */
 import { CATEGORY_VALUES, FORMS, GOLD_KARATS, GOLD_TYPES, METAL_VALUES } from "@/config/catalog";
+import { isLocationCode } from "@/lib/locations";
 
 export const SORTS = [
   { value: "newest", label: "Newest" },
@@ -76,9 +77,9 @@ function positive(value: string | undefined, max: number): number | null {
   return Number.isFinite(n) && n > 0 ? Math.min(n, max) : null;
 }
 
-/** PSGC codes are 9–10 digits. Anything else is dropped rather than sent to the database. */
-function psgc(value: string | undefined): string | null {
-  return value && /^\d{9,10}$/.test(value) ? value : null;
+/** Location codes are kebab-case slugs (`dubai`, `dubai-marina`). Anything else is dropped rather than sent to the database. */
+function locationCode(value: string | undefined): string | null {
+  return isLocationCode(value) ? value : null;
 }
 
 export function parseFilters(raw: Raw): MarketFilters {
@@ -91,7 +92,7 @@ export function parseFilters(raw: Raw): MarketFilters {
   let maxPrice = positive(get(raw, "maxP"), 1_000_000_000);
   if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
   const page = Math.floor(Number(get(raw, "page")));
-  const region = psgc(get(raw, "region"));
+  const region = locationCode(get(raw, "region"));
   return {
     tab: get(raw, "tab") === "wanted" ? "wanted" : "sale",
     q: (get(raw, "q") ?? "").trim().replace(/\s+/g, " ").slice(0, 80),
@@ -105,7 +106,7 @@ export function parseFilters(raw: Raw): MarketFilters {
     minPrice,
     maxPrice,
     region,
-    city: region ? psgc(get(raw, "city")) : null,
+    city: region ? locationCode(get(raw, "city")) : null,
     offers: get(raw, "offers") === "1",
     tested: get(raw, "tested") === "1",
     sort: oneOf(get(raw, "sort"), SORTS.map((s) => s.value)) ?? "newest",

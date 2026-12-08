@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { CATEGORIES, CATEGORY_VALUES, FORMS, GOLD_KARATS, GOLD_TYPES, OTHER_FINENESS } from "@/config/catalog";
+import { LOCATION_CODE } from "@/lib/locations";
 
 export const TITLE_MIN = 6;
 export const TITLE_MAX = 90;
@@ -42,9 +43,9 @@ export const listingSchema = z.object({
   hasCertificate: bool,
   hasReceipt: bool,
   pawnable: z.enum(["yes", "no", "unknown"]).default("unknown"),
-  regionCode: z.string().regex(/^\d{9,10}$/, "Choose your region."),
+  regionCode: z.string().max(64).regex(LOCATION_CODE, "Choose your emirate."),
   provinceCode: optionalText,
-  cityCode: z.string().regex(/^\d{9,10}$/, "Choose your city or municipality."),
+  cityCode: z.string().max(64).regex(LOCATION_CODE, "Choose your area."),
   declaration: bool,
   acknowledgeBelowMelt: bool,
 });

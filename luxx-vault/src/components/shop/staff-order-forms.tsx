@@ -14,7 +14,7 @@ export function ReviewPaymentForm({ paymentId, amount }: { paymentId: string; am
       {({ fieldErrors }) => (
         <>
           <Field label="Why it can't be accepted (the buyer sees this)" error={fieldErrors.note}>
-            {(p) => <Textarea {...p} name="note" className="min-h-20" placeholder="e.g. No transfer with this reference reached our GCash." />}
+            {(p) => <Textarea {...p} name="note" className="min-h-20" placeholder="e.g. No transfer with this reference reached our bank account." />}
           </Field>
           <div className="flex flex-wrap gap-2">
             <SubmitButton variant="danger" size="sm">

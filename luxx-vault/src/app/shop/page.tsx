@@ -29,8 +29,8 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 const PROMISES = [
   { icon: Crown, title: `Sold by ${brand.siteName}`, body: "Our own pieces, tested in house and priced on Dubai's rates." },
-  { icon: HandCoins, title: "Layaway (hulugan)", body: "A down payment reserves the piece; pay the rest monthly." },
-  { icon: Store, title: "Pick up, delivery or meet-up", body: "Pay in store, by GCash or bank, or cash on delivery." },
+  { icon: HandCoins, title: "Layaway", body: "A down payment reserves the piece; pay the rest monthly." },
+  { icon: Store, title: "Pick up, delivery or meet-up", body: "Pay in store, by bank transfer, or cash on delivery." },
   { icon: ShieldCheck, title: "Priced from today's gold", body: "Every price sits beside its live melt value." },
 ] as const;
 
@@ -88,7 +88,7 @@ export default async function ShopPage({ searchParams }: Props) {
               <RisingWords as="h1" text="From our vault to your hands." className="mt-4 max-w-3xl text-4xl text-pearl sm:text-5xl" delay={0.1} />
               <Reveal delay={0.3}>
                 <p className="measure mt-5 text-base text-muted sm:text-lg">
-                  Pieces sold by {brand.publicName} itself. Reserve online, then pay in store, by GCash or bank transfer, or in cash on delivery.
+                  Pieces sold by {brand.publicName} itself. Reserve online, then pay in store, by bank transfer, or in cash on delivery.
                   {settings.layawayEnabled ? ` Layaway from ${settings.layawayDownPct}% down.` : ""}
                 </p>
               </Reveal>

@@ -167,7 +167,7 @@ export function ProfileForm({ initial, isNew }: { initial: ProfileFormValues; is
           <h2 id="where-title" className="font-sans text-lg font-semibold">
             Where you&apos;re based
           </h2>
-          <p className="text-sm text-muted">Buyers see your city and province, never your street address.</p>
+          <p className="text-sm text-muted">Buyers see your emirate and area, never your street address.</p>
         </div>
         <LocationPicker defaultRegion={initial.regionCode} defaultProvince={initial.provinceCode} defaultCity={initial.cityCode} requireCity={false} errors={{ region: fe.regionCode }} />
       </section>

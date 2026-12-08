@@ -19,7 +19,7 @@ export const RUNGS: Record<RungKey, { tier: number; title: string; why: string; 
   phone: {
     tier: 2,
     title: "Mobile number",
-    why: "A Philippine number confirmed by a one-time code. It is never shown to other members.",
+    why: "A UAE mobile number confirmed by a one-time code. It is never shown to other members.",
     unlocks: ["Checkout from the official store", "Messaging"],
     icon: Smartphone,
   },

@@ -4,9 +4,9 @@
  *
  * It detects, it does not block: a flagged message is still delivered, and
  * both people see a calm warning under it explaining the risk. The patterns
- * cover English and the Filipino/Taglish phrasing scammers actually use
- * ("padala", "bayad muna", "send sa GCash"), but every word shown to people
- * stays English.
+ * cover English, UAE banks, IBANs and exchange houses, and the Taglish
+ * phrasing many Dubai residents use ("padala", "bayad muna"), but every word
+ * shown to people stays English.
  */
 
 export const SCAM_FLAGS = ["phone_number", "bank_account", "off_platform_payment", "external_link", "pressure"] as const;
@@ -23,7 +23,7 @@ export const SCAM_FLAG_COPY: Record<ScamFlag, { title: string; body: string }> =
   },
   bank_account: {
     title: "Bank or e-wallet details were shared",
-    body: "Never send money to a personal GCash, Maya or bank account. Pay only through the protected hold on the trade page.",
+    body: "Never send money to a personal bank account, wallet or exchange house. Pay only through the protected hold on the trade page.",
   },
   off_platform_payment: {
     title: "Payment outside Orvane was suggested",
@@ -76,13 +76,16 @@ function digitRuns(text: string): DigitRun[] {
   return out;
 }
 
-/** Philippine mobile: 09XX XXX XXXX, +63 9XX XXX XXXX, 63 9XX…, or 9XX XXX XXXX. */
-function isPhMobile(digits: string): boolean {
-  return /^(?:0|63)?9\d{9}$/.test(digits);
+/** UAE mobile: 05X XXX XXXX, +971 5X XXX XXXX, 00971 5X…, or 5X XXX XXXX. */
+function isUaeMobile(digits: string): boolean {
+  return /^(?:00971|971|0)?5\d{8}$/.test(digits);
 }
 
+/** A UAE IBAN: AE, two check digits, then 19 digits, spaced or not. */
+const UAE_IBAN = /\bae\s?\d{2}(?:\s?\d){19}\b/;
+
 const BANK_WORDS =
-  /\b(g-?cash|gcash|maya|paymaya|gotyme|go tyme|seabank|shopeepay|grabpay|coins\.ph|bdo|bpi|metrobank|metro bank|eastwest|east west|landbank|land bank|pnb|security ?bank|union ?bank|rcbc|china ?bank|psbank|ps bank|ucpb|aub|robinsons bank|cimb|tonik|ing|account|acct|acc(?:t)? ?(?:no|num|number|#)|a\/c|savings|checking|card ?(?:no|number)|debit|credit card|iban|swift)\b/;
+  /\b(emirates ?nbd|enbd|emirates islamic|adcb|adib|fab|first abu dhabi|mashreq|dib|dubai islamic|rak ?bank|cbd|nbf|hsbc|standard chartered|wio|liv|payit|g-?cash|gcash|maya|paymaya|gotyme|go tyme|seabank|shopeepay|grabpay|coins\.ph|bdo|bpi|metrobank|metro bank|eastwest|east west|landbank|land bank|pnb|security ?bank|union ?bank|rcbc|china ?bank|psbank|ps bank|ucpb|aub|robinsons bank|cimb|tonik|ing|account|acct|acc(?:t)? ?(?:no|num|number|#)|a\/c|savings|checking|card ?(?:no|number)|debit|credit card|iban|swift)\b/;
 
 function nearBankWord(text: string, index: number, length: number): boolean {
   const from = Math.max(0, index - 48);
@@ -97,7 +100,7 @@ const OFF_PLATFORM_PAYMENT: RegExp[] = [
   /\bpay(?:ment)?\s+(?:me\s+)?(?:outside|directly|direct|off[\s-]?(?:the\s+)?(?:platform|site|app))\b/,
   /\b(?:outside|off)\s+(?:of\s+)?(?:the\s+)?(?:platform|site|app|orvane|escrow)\b/,
   // "send to my GCash", "send the payment via BDO", "transfer to my bank"
-  /\b(?:send|transfer|wire|deposit|remit)\s+(?:it\s+|the\s+(?:payment|money|amount|balance)\s+|(?:the\s+)?(?:payment|money|pera)\s+|mo\s+|na\s+|lang\s+)*(?:to|thru|through|via|sa|into|in)\s+(?:my\s+|our\s+|aking\s+|ko\s+)?(?:g-?cash|maya|paymaya|bank|account|bdo|bpi|metrobank|eastwest|landbank|pnb|unionbank|rcbc|palawan|cebuana|western union|m\s?lhuillier)/,
+  /\b(?:send|transfer|wire|deposit|remit)\s+(?:it\s+|the\s+(?:payment|money|amount|balance)\s+|(?:the\s+)?(?:payment|money|pera)\s+|mo\s+|na\s+|lang\s+)*(?:to|thru|through|via|sa|into|in)\s+(?:my\s+|our\s+|aking\s+|ko\s+)?(?:g-?cash|maya|paymaya|bank|account|iban|emirates\s?nbd|enbd|adcb|adib|fab|mashreq|dib|rak\s?bank|cbd|wio|liv|al\s?ansari|lulu|al\s?fardan|western union|moneygram|palawan|cebuana|m\s?lhuillier)/,
   /\b(?:g-?cash|maya|paymaya)\s+(?:mo|ko|me|na\s+lang|lang|muna|first)\b/,
   // deposits and advance payments
   /\b(?:deposit|down\s?payment|dp|reservation\s+fee|reserve\s+fee|advance\s+payment|partial\s+payment)\s+(?:first|muna|before|to\s+reserve|para\s+ma-?reserve)\b/,
@@ -109,6 +112,8 @@ const OFF_PLATFORM_PAYMENT: RegExp[] = [
   /\b(?:padala|ipadala|magpadala)\s+(?:mo\s+|na\s+|lang\s+|muna\s+|ka\s+)*(?:ng\s+|ang\s+)?(?:pera|bayad|payment|pambayad|downpayment|deposit|sa\s+(?:g-?cash|maya|bank|account))\b/,
   /\bpadala\s+muna\b/,
   /\bpera\s+padala\b/,
+  /\b(?:al\s?ansari(?:\s+exchange)?|lulu\s+(?:exchange|money)|al\s?fardan(?:\s+exchange)?|uae\s+exchange|moneygram|cash\s+deposit\s+machine|cdm)\b/,
+  /\bpay\s+(?:me\s+)?(?:on|by|via|through)\s+western\s+union\b/,
   /\b(?:palawan\s+(?:express|pera\s+padala)|cebuana(?:\s+lhuillier)?|m\s?lhuillier|western\s+union|lbc\s+(?:padala|remit))\b/,
   // skipping the protection
   /\b(?:skip|avoid|bypass|no\s+need\s+for|don'?t\s+use|wag\s+na(?:\s+ang)?|huwag\s+na)\s+(?:the\s+)?(?:escrow|hold|protected\s+hold|platform|fees?|site|app)\b/,
@@ -122,7 +127,7 @@ const EXTERNAL_LINK: RegExp[] = [
   /\b(?:m\.me|wa\.me|t\.me|fb\.me|fb\.com|facebook\.com|messenger\.com|instagram\.com|telegram\.me|viber\.com|bit\.ly|tinyurl\.com|linktr\.ee|shp\.ee)\/?\S*/,
   /\bviber:\/\//,
   // bare domains: something.com / .ph / .net …
-  /\b[a-z0-9-]{2,}\.(?:com|net|org|ph|com\.ph|io|co|xyz|shop|store|link|online|site)\b/,
+  /\b[a-z0-9-]{2,}\.(?:com|net|org|ae|ph|com\.ph|io|co|xyz|shop|store|link|online|site)\b/,
   // moving the chat elsewhere
   /\b(?:add|message|msg|pm|dm|chat|contact|text|call|reach|find|hmu|search)\s+(?:me|us|mo\s+ako|ako|kami)?\s*(?:on|sa|at|via|thru|through|in)\s+(?:my\s+)?(?:fb|facebook|messenger|whats\s?app|telegram|viber|we\s?chat|ig|instagram|insta|signal|line|tiktok)\b/,
   /\b(?:my|aking)\s+(?:fb|facebook|messenger|whats\s?app|telegram|viber|we\s?chat|ig|instagram|signal)\s*(?:is|number|no\.?|account|acct|:|name)/,
@@ -171,11 +176,14 @@ export function detectScam(input: string): ScamResult {
     if (!matches.some((m) => m.flag === flag)) matches.push({ flag, text: t.trim() });
   };
 
+  const iban = UAE_IBAN.exec(text);
+  if (iban) add("bank_account", iban[0]);
+
   for (const run of digitRuns(text)) {
-    const phone = isPhMobile(run.digits);
+    const phone = isUaeMobile(run.digits);
     if (phone) add("phone_number", run.raw);
     const bankish = nearBankWord(text, run.index, run.raw.length);
-    // A GCash or Maya number is a phone number; next to a wallet or bank word it is also a payment account.
+    // A wallet number is a phone number; next to a wallet or bank word it is also a payment account.
     if (bankish && (phone || (run.digits.length >= 10 && run.digits.length <= 19))) add("bank_account", run.raw);
   }
 

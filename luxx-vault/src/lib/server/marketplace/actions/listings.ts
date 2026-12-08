@@ -56,7 +56,7 @@ export async function saveListing(_prev: ActionState, form: FormData): Promise<A
     if ("errors" in parsed) return { ok: false, error: "Please check the highlighted details.", fieldErrors: parsed.errors };
     const d = parsed.data;
     if (!isValidLocation(d.regionCode, d.cityCode, d.provinceCode || null)) {
-      return { ok: false, error: "Please check the location.", fieldErrors: { cityCode: "Choose a city in the selected region." } };
+      return { ok: false, error: "Please check the location.", fieldErrors: { cityCode: "Choose an area in the selected emirate." } };
     }
 
     // Price the item on the server from today's spot: never trust a price computed in the browser.

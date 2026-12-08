@@ -25,7 +25,7 @@ async function assertFeeStaff(): Promise<{ id: string; name: string }> {
   return { id: session.user.id, name: session.user.name };
 }
 
-/** A seller uploads a GCash or bank receipt for their fees. */
+/** A seller uploads a bank transfer receipt for their fees. */
 export async function submitFeeReceipt(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
     const viewer = await getViewer();

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/shop/checkout-form";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { formatPhMobile } from "@/lib/phone";
+import { formatUaeMobile } from "@/lib/phone";
 import { checkoutTierNeeded } from "@/lib/shop";
 import { getBag } from "@/lib/server/shop/bag";
 import { getShopSettings, pickupBranches, rulesOf } from "@/lib/server/shop/settings";
@@ -44,7 +44,7 @@ export default async function CheckoutPage() {
               now={new Date().getTime()}
               defaults={{
                 contactName: viewer.profile?.displayName ?? viewer.name,
-                contactPhone: viewer.profile?.phone ? formatPhMobile(viewer.profile.phone) : "",
+                contactPhone: viewer.profile?.phone ? formatUaeMobile(viewer.profile.phone) : "",
                 regionCode: viewer.profile?.regionCode ?? "",
                 provinceCode: viewer.profile?.provinceCode ?? "",
                 cityCode: viewer.profile?.cityCode ?? "",

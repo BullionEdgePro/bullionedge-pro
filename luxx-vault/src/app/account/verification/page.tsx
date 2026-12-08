@@ -11,7 +11,7 @@ import { faceStatus } from "@/lib/server/face/gate";
 import { StatusCard } from "@/components/verification/status-card";
 import { TierLadder, type Rung } from "@/components/verification/tier-ladder";
 import { idTypeLabel, maskIdNumber } from "@/config/kyc";
-import { maskPhMobile } from "@/lib/phone";
+import { maskUaeMobile } from "@/lib/phone";
 import { safeNext } from "@/lib/safe-next";
 import { db } from "@/lib/server/db";
 import { kycProvider } from "@/lib/server/kyc/provider";
@@ -52,7 +52,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
     {
       key: "phone",
       state: phoneDone ? "done" : viewer.tier >= 1 ? "current" : "locked",
-      detail: phoneDone ? maskPhMobile(profile?.phone) : null,
+      detail: phoneDone ? maskUaeMobile(profile?.phone) : null,
       href: qs("phone"),
       actionLabel: phoneDone ? "Change number" : "Verify mobile number",
     },

@@ -34,7 +34,7 @@ const TITLE_A = `E2E ${RUN} 18K Saudi rope necklace`;
 const TITLE_B = `E2E ${RUN} 18K local bracelet, priced low`;
 const WANTED_TITLE = `E2E ${RUN} wanted 18K Saudi bracelet`;
 const PHOTOS = ["e2e/fixtures/test-item-a.webp", "e2e/fixtures/test-item-b.webp"];
-const FLAGGED = "Can you text me on 0917 123 4567? I'd rather you send to my GCash so we can finish faster.";
+const FLAGGED = "Can you text me on 056 758 4469? I'd rather you send to my bank account so we can finish faster.";
 const CLEAN = "Is the clasp original, and is the hallmark clear on the scale photo?";
 
 // The dev server compiles each route on first visit; give navigations room.
@@ -184,7 +184,7 @@ async function ensureNo2faSeller() {
   ]);
   await db.query(
     `INSERT INTO profile ("userId", handle, "displayName", phone, "phoneVerifiedAt", "regionCode", "provinceCode", "cityCode", "identityVerifiedAt", "sellerVerifiedAt", "createdAt", "updatedAt")
-     VALUES ($1, $2, 'Nina No-Twofa', '+639170000001', $3, '040000000', '045800000', '045802000', $3, $3, $3, $3)
+     VALUES ($1, $2, 'Nina No-Twofa', '+971500000001', $3, 'dubai', NULL, 'deira', $3, $3, $3, $3)
      ON CONFLICT ("userId") DO UPDATE SET "phoneVerifiedAt" = $3, "identityVerifiedAt" = $3, "sellerVerifiedAt" = $3, "updatedAt" = $3`,
     [uid, NO2FA.handle, now],
   );
@@ -479,15 +479,15 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
 
   await visit(s, `/account/trades/${tradeA}`);
   await expect(s.getByText("Test mode: no money moves")).toBeVisible();
-  await s.getByLabel("Courier").selectOption("LBC");
-  await s.getByLabel("Tracking number").fill("LBC123456789PH");
+  await s.getByLabel("Courier").selectOption("Aramex");
+  await s.getByLabel("Tracking number").fill("AX123456789AE");
   await s.getByRole("button", { name: "Mark as shipped" }).click();
-  await expect(s.getByText("Courier with tracking: LBC, tracking LBC123456789PH.", { exact: false })).toBeVisible();
+  await expect(s.getByText("Courier with tracking: Aramex, tracking AX123456789AE.", { exact: false })).toBeVisible();
   const shipped = await one<{ status: string; courier: string; trackingNumber: string }>(`SELECT status, courier, "trackingNumber" FROM trade WHERE code = $1`, [tradeA]);
-  expect(shipped).toEqual({ status: "shipped", courier: "LBC", trackingNumber: "LBC123456789PH" });
+  expect(shipped).toEqual({ status: "shipped", courier: "Aramex", trackingNumber: "AX123456789AE" });
 
   await b.reload();
-  await expect(b.getByText("LBC · tracking LBC123456789PH")).toBeVisible();
+  await expect(b.getByText("Aramex · tracking AX123456789AE")).toBeVisible();
   await b.getByLabel(/I have the item, I checked it/).check();
   await b.getByRole("button", { name: "I received it and it matches" }).click();
   await expect(b.getByText(/Completed \w+ \d+, \d{4}\./)).toBeVisible();
@@ -614,7 +614,7 @@ test("wanted post: matching sellers are told, a seller answers, the buyer declin
   await b.getByLabel("Gold type (optional)").selectOption("saudi");
   await b.getByLabel("Max. weight (g)").fill("15");
   // Contact details are refused on the server, and what the buyer typed survives the correction.
-  await b.getByLabel("Anything else sellers should know?").fill("Looking for a solid 18K Saudi bracelet. Text me on 0917 123 4567.");
+  await b.getByLabel("Anything else sellers should know?").fill("Looking for a solid 18K Saudi bracelet. Text me on 056 758 4469.");
   await b.getByRole("button", { name: "Post wanted request" }).click();
   await expect(b.getByText("Please leave phone numbers, account details and links out.", { exact: false })).toBeVisible();
   await expect(b.getByLabel("What are you looking for?")).toHaveValue(WANTED_TITLE);

@@ -70,7 +70,7 @@ export default async function AdminShopPage({ searchParams }: { searchParams: Pr
       {sp.saved && <FormAlert tone="success">Saved {sp.saved}.</FormAlert>}
       {!settings.paymentInstructions?.trim() && (
         <FormAlert tone="info">
-          GCash and bank transfer stay switched off until you add your payment details in{" "}
+          Bank transfer stays switched off until you add your payment details in{" "}
           <Link href="/admin/shop/settings" className="font-semibold underline underline-offset-4">
             Shop settings
           </Link>

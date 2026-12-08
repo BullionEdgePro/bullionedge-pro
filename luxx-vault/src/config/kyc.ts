@@ -1,6 +1,6 @@
 /**
  * Identity and seller verification settings (brief §8). One list the owner
- * can edit: which Philippine IDs are accepted, what proof a seller gives,
+ * can edit: which identity papers are accepted, what proof a seller gives,
  * and the thresholds the checks use. Safe on client and server.
  */
 
@@ -19,21 +19,12 @@ export type IdType = {
   numberHint: string;
 };
 
-/** Accepted Philippine government IDs. Order = how common they are among applicants. */
+/** Accepted identity papers. Order = how common they are among applicants in Dubai. */
 export const ID_TYPES = [
-  { value: "philsys", label: "PhilSys National ID (PhilID or ePhilID)", issuer: "Philippine Statistics Authority", hasBack: true, hasExpiry: false, numberHint: "PCN or PhilSys card number" },
-  { value: "drivers_license", label: "Driver's license", issuer: "Land Transportation Office", hasBack: true, hasExpiry: true, numberHint: "e.g. N01-23-456789" },
-  { value: "passport", label: "Passport", issuer: "Department of Foreign Affairs", hasBack: false, hasExpiry: true, numberHint: "e.g. P1234567A" },
-  { value: "umid", label: "UMID", issuer: "SSS / GSIS", hasBack: true, hasExpiry: false, numberHint: "CRN, e.g. 0111-2345678-9" },
-  { value: "sss", label: "SSS ID", issuer: "Social Security System", hasBack: true, hasExpiry: false, numberHint: "e.g. 34-1234567-8" },
-  { value: "prc", label: "PRC ID", issuer: "Professional Regulation Commission", hasBack: true, hasExpiry: true, numberHint: "Registration number" },
-  { value: "postal", label: "Postal ID", issuer: "PHLPost", hasBack: true, hasExpiry: true, numberHint: "PRN on the card" },
-  { value: "philhealth", label: "PhilHealth ID", issuer: "PhilHealth", hasBack: true, hasExpiry: false, numberHint: "e.g. 12-345678901-2" },
-  { value: "tin", label: "TIN ID", issuer: "Bureau of Internal Revenue", hasBack: true, hasExpiry: false, numberHint: "e.g. 123-456-789-000" },
-  { value: "senior_citizen", label: "Senior citizen ID", issuer: "OSCA / your city or municipality", hasBack: true, hasExpiry: false, numberHint: "OSCA ID number" },
-  { value: "pwd", label: "PWD ID", issuer: "PDAO / your city or municipality", hasBack: true, hasExpiry: true, numberHint: "PWD ID number" },
-  { value: "voters", label: "Voter's ID or voter's certification", issuer: "Commission on Elections", hasBack: true, hasExpiry: false, numberHint: "VIN or precinct reference" },
-  { value: "ofw", label: "OFW / OWWA ID", issuer: "DMW / OWWA", hasBack: true, hasExpiry: true, numberHint: "OFW ID number" },
+  { value: "emirates_id", label: "Emirates ID", issuer: "Federal Authority for Identity, Citizenship, Customs and Port Security (ICP)", hasBack: true, hasExpiry: true, numberHint: "e.g. 784-1990-1234567-1" },
+  { value: "passport", label: "Passport", issuer: "Any country, with your UAE residence visa", hasBack: false, hasExpiry: true, numberHint: "Passport number" },
+  { value: "uae_driving_licence", label: "UAE driving licence", issuer: "RTA or another emirate's licensing authority", hasBack: true, hasExpiry: true, numberHint: "Licence number" },
+  { value: "gcc_id", label: "GCC national ID", issuer: "A Gulf Cooperation Council country", hasBack: true, hasExpiry: true, numberHint: "ID number" },
 ] as const satisfies readonly IdType[];
 
 export type IdTypeValue = (typeof ID_TYPES)[number]["value"];
@@ -45,25 +36,23 @@ export const idTypeLabel = (value: string | null | undefined) => idTypeOf(value)
 
 /** Proof of address, dated within the last three months. */
 export const ADDRESS_PROOF_KINDS = [
-  { value: "utility_bill", label: "Utility bill (electricity, water, internet, phone)" },
-  { value: "bank_statement", label: "Bank or e-wallet statement" },
-  { value: "barangay_certificate", label: "Barangay certificate of residency" },
+  { value: "utility_bill", label: "Utility bill (DEWA or another emirate's, internet or phone)" },
+  { value: "tenancy_contract", label: "Tenancy contract (Ejari)" },
+  { value: "bank_statement", label: "UAE bank statement" },
 ] as const;
 export type AddressProofKind = (typeof ADDRESS_PROOF_KINDS)[number]["value"];
 export const ADDRESS_PROOF_MAX_AGE_DAYS = 92;
 
-/** Registration a business seller holds (plus the BIR Certificate of Registration). */
+/** The licence a business seller trades under (a current copy is declared alongside). */
 export const BUSINESS_REG_KINDS = [
-  { value: "dti", label: "DTI business name registration (sole proprietor)" },
-  { value: "sec", label: "SEC registration (corporation, OPC or partnership)" },
+  { value: "trade_licence", label: "Trade licence (Dubai Economy and Tourism or another emirate)" },
+  { value: "free_zone_licence", label: "Free-zone licence (e.g. DMCC)" },
 ] as const;
 export type BusinessRegKind = (typeof BUSINESS_REG_KINDS)[number]["value"];
-export const BIR_COR_LABEL = "BIR Certificate of Registration (Form 2303)";
+export const LICENCE_COPY_LABEL = "current trade licence, not expired, in the business's name";
 
 export const PAYOUT_KINDS = [
-  { value: "gcash", label: "GCash" },
-  { value: "maya", label: "Maya" },
-  { value: "bank", label: "Bank account" },
+  { value: "bank", label: "UAE bank account (IBAN)" },
 ] as const;
 export type PayoutKind = (typeof PAYOUT_KINDS)[number]["value"];
 

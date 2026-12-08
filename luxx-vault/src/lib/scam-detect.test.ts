@@ -1,21 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { detectScam, knownFlags } from "./scam-detect";
+import { detectScam, knownFlags, SCAM_FLAG_COPY } from "./scam-detect";
 
 const flags = (text: string) => detectScam(text).flags;
 
 describe("detectScam: phone numbers", () => {
   it.each([
-    "call me 09171234567",
-    "0917 123 4567",
-    "0917-123-4567",
-    "0917.123.4567",
-    "(0917) 123 4567",
-    "+63 917 123 4567",
-    "+639171234567",
-    "63 917 123 4567",
-    "my number is 917 123 4567",
-    "0 9 1 7 1 2 3 4 5 6 7",
-    "zero nine one seven one two three four five six seven",
+    "call me 0567584469",
+    "056 758 4469",
+    "056-758-4469",
+    "056.758.4469",
+    "(056) 758 4469",
+    "+971 56 758 4469",
+    "+971567584469",
+    "00971 56 758 4469",
+    "971 50 123 4567",
+    "my number is 56 758 4469",
+    "0 5 6 7 5 8 4 4 6 9",
+    "zero five six seven five eight four four six nine",
   ])("flags %s", (text) => {
     expect(flags(text)).toContain("phone_number");
   });
@@ -23,7 +24,8 @@ describe("detectScam: phone numbers", () => {
   it.each([
     "It's 18K, 12.4 grams, asking AED 75,000",
     "Weight is 12.45 g and the receipt is dated 2024-05-12",
-    "LBC tracking 123456789012 sent today",
+    "Aramex tracking 123456789012 sent today",
+    "Landline 04 321 1234 for the store",
     "Price 150000 fixed",
   ])("does not flag %s", (text) => {
     expect(flags(text)).not.toContain("phone_number");
@@ -32,18 +34,19 @@ describe("detectScam: phone numbers", () => {
 
 describe("detectScam: bank and e-wallet accounts", () => {
   it.each([
-    "BDO account 0012 3456 7890",
-    "Send to BPI acct no. 1234-5678-90",
-    "Metrobank 123-4-56789012-3",
-    "EastWest savings 200012345678",
-    "gcash 09171234567 under Maria",
-    "Maya: 0917 123 4567",
+    "Emirates NBD account 1012 3456 7890",
+    "Send to ADCB acct no. 1234-5678-90",
+    "Mashreq 019-1-23456789-0",
+    "FAB savings 200012345678",
+    "my IBAN is AE07 0331 2345 6789 0123 456",
+    "AE070331234567890123456",
+    "Wio 0567584469 under Maria",
   ])("flags %s", (text) => {
     expect(flags(text)).toContain("bank_account");
   });
 
   it("does not flag a tracking number with no bank word nearby", () => {
-    expect(flags("J&T tracking 830012345678, arriving Friday")).not.toContain("bank_account");
+    expect(flags("Aramex tracking 830012345678, arriving Friday")).not.toContain("bank_account");
   });
 
   it("does not flag the word account without a number", () => {
@@ -69,15 +72,19 @@ describe("detectScam: off-platform payment", () => {
     "wag na ang platform, diretso na lang sa akin",
     "via Palawan Express",
     "transfer the payment to my bank",
+    "send it through Al Ansari Exchange",
+    "pay me on Western Union instead",
+    "transfer the money to my Emirates NBD",
+    "just do a cash deposit at the CDM",
   ])("flags %s", (text) => {
     expect(flags(text)).toContain("off_platform_payment");
   });
 
   it.each([
     "I'll pay through the protected hold now",
-    "Ipapadala ko bukas via LBC",
+    "I'll send it tomorrow via Aramex",
     "Payment held, shipping tomorrow",
-    "Can we meet at the Antipolo branch for testing?",
+    "Can we meet at the Gold Souk branch for testing?",
   ])("does not flag %s", (text) => {
     expect(flags(text)).not.toContain("off_platform_payment");
   });
@@ -88,7 +95,7 @@ describe("detectScam: links and outside contact", () => {
     "check https://example.com/deal",
     "see www.gold-deals.net",
     "m.me/goldseller",
-    "wa.me/639171234567",
+    "wa.me/971567584469",
     "t.me/golddeals",
     "add me on Facebook",
     "pm mo ako sa messenger",
@@ -97,6 +104,7 @@ describe("detectScam: links and outside contact", () => {
     "viber na lang tayo",
     "text mo na lang ako",
     "goldshop.ph has more",
+    "dubaigold.ae has the same chain",
   ])("flags %s", (text) => {
     expect(flags(text)).toContain("external_link");
   });
@@ -125,7 +133,7 @@ describe("detectScam: pressure tactics", () => {
     expect(flags(text)).toContain("pressure");
   });
 
-  it.each(["No hurry, take your time", "Take a few days to decide", "It's the last day I'm in Antipolo? no, just kidding"])(
+  it.each(["No hurry, take your time", "Take a few days to decide", "It's the last day I'm in Deira? no, just kidding"])(
     "does not flag %s",
     (text) => {
       expect(flags(text)).not.toContain("pressure");
@@ -135,15 +143,19 @@ describe("detectScam: pressure tactics", () => {
 
 describe("detectScam: combined and clean", () => {
   it("returns every distinct flag once, in a stable order", () => {
-    const r = detectScam("Today only! Send to my GCash 0917 123 4567 or text me, www.deal.ph");
+    const r = detectScam("Today only! Send to my bank account 056 758 4469 or text me, www.deal.ae");
     expect(r.flags).toEqual(["phone_number", "bank_account", "off_platform_payment", "external_link", "pressure"]);
     expect(r.matches).toHaveLength(5);
-    expect(r.matches[0]?.text).toMatch(/0917/);
+    expect(r.matches[0]?.text).toMatch(/056/);
   });
 
   it("leaves an ordinary trading message alone", () => {
     expect(flags("Hi! Is the 18K Saudi chain still available? Can you share a photo of the hallmark?")).toEqual([]);
     expect(flags("Sure, 12.4 g on my scale. Open to AED 80,000.")).toEqual([]);
+  });
+
+  it("names no Philippine wallet in the warning people see", () => {
+    expect(SCAM_FLAG_COPY.bank_account.body).not.toMatch(/gcash|maya/i);
   });
 
   it("copes with empty input", () => {

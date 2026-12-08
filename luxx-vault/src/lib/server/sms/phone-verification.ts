@@ -1,5 +1,5 @@
 import "server-only";
-import { formatPhMobile, maskPhMobile, normalizePhMobile } from "@/lib/phone";
+import { formatUaeMobile, maskUaeMobile, normalizeUaeMobile } from "@/lib/phone";
 import { audit } from "../audit";
 import { db } from "../db";
 import { env } from "../env";
@@ -9,7 +9,7 @@ import { OTP_MAX_ATTEMPTS, OTP_TTL_MS, checkOtp, cleanOtpInput, generateOtpCode,
 import { smsProvider } from "./provider";
 
 /**
- * Tier 2: prove a Philippine mobile number belongs to this account.
+ * Tier 2: prove a UAE mobile number belongs to this account.
  * One verified account per number. Callers pass a server-derived identity
  * (from getViewer), never a client-supplied user id.
  */
@@ -31,8 +31,8 @@ async function numberTakenByOther(phone: string, userId: string): Promise<boolea
 
 export async function sendPhoneCode(who: Who, rawPhone: string): Promise<SendResult> {
   if (!who.emailVerified) return { ok: false, error: "Confirm your email address first." };
-  const phone = normalizePhMobile(rawPhone);
-  if (!phone) return { ok: false, error: "Enter a Philippine mobile number, like 0917 123 4567." };
+  const phone = normalizeUaeMobile(rawPhone);
+  if (!phone) return { ok: false, error: "Enter a UAE mobile number, like 056 758 4469." };
 
   const profile = await db.profile.findUnique({ where: { userId: who.userId }, select: { phone: true, phoneVerifiedAt: true } });
   if (profile?.phoneVerifiedAt && profile.phone === phone) return { ok: false, error: "This number is already verified on your account." };
@@ -63,10 +63,10 @@ export async function sendPhoneCode(who: Who, rawPhone: string): Promise<SendRes
     return { ok: false, error: "We couldn't send the text message just now. Please try again in a minute." };
   }
 
-  await audit({ actorId: who.userId, action: "phone.otp_sent", targetType: "phone_otp", targetId: otp.id, meta: { phone: maskPhMobile(phone), provider: sms.name }, ipAddress: who.ipAddress });
+  await audit({ actorId: who.userId, action: "phone.otp_sent", targetType: "phone_otp", targetId: otp.id, meta: { phone: maskUaeMobile(phone), provider: sms.name }, ipAddress: who.ipAddress });
   return {
     ok: true,
-    phoneDisplay: formatPhMobile(phone),
+    phoneDisplay: formatUaeMobile(phone),
     expiresAt: expiresAt.toISOString(),
     resendAfterSec: 60,
     testMode: sms.isTest,
@@ -90,7 +90,7 @@ export async function verifyPhoneCode(who: Who, rawCode: string): Promise<Verify
       // Conditional increment: parallel guesses can't exceed the limit.
       await db.phoneOtp.updateMany({ where: { id: otp.id, attempts: { lt: OTP_MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
       if (result.attemptsLeft === 0) {
-        await audit({ actorId: who.userId, action: "phone.otp_locked", targetType: "phone_otp", targetId: otp.id, meta: { phone: maskPhMobile(otp.phone) }, ipAddress: who.ipAddress });
+        await audit({ actorId: who.userId, action: "phone.otp_locked", targetType: "phone_otp", targetId: otp.id, meta: { phone: maskUaeMobile(otp.phone) }, ipAddress: who.ipAddress });
       }
     }
     const error =
@@ -116,6 +116,6 @@ export async function verifyPhoneCode(who: Who, rawCode: string): Promise<Verify
 
   if (outcome === "used") return { ok: false, error: "That code has already been used. Ask for a new one.", expired: true };
   if (outcome === "taken") return { ok: false, error: TAKEN };
-  await audit({ actorId: who.userId, action: "phone.verified", targetType: "profile", targetId: who.userId, meta: { phone: maskPhMobile(otp.phone) }, ipAddress: who.ipAddress });
-  return { ok: true, phoneDisplay: formatPhMobile(otp.phone) };
+  await audit({ actorId: who.userId, action: "phone.verified", targetType: "profile", targetId: who.userId, meta: { phone: maskUaeMobile(otp.phone) }, ipAddress: who.ipAddress });
+  return { ok: true, phoneDisplay: formatUaeMobile(otp.phone) };
 }

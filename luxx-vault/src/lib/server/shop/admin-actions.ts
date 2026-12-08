@@ -130,7 +130,7 @@ export async function saveShopSettings(_prev: ActionState, form: FormData): Prom
       await notifyShopStaff({
         kind: "order_update",
         title: "Shop payment details were changed",
-        body: `${session.user.name} changed the GCash / bank details buyers see. If this wasn't you or your team, check the shop settings now.`,
+        body: `${session.user.name} changed the bank details buyers see. If this wasn't you or your team, check the shop settings now.`,
         href: "/admin/shop/settings",
         channels: ["email"],
       });

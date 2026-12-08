@@ -7,7 +7,7 @@ import { sendPhoneCodeAction, verifyPhoneCodeAction } from "@/app/account/verifi
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Field, FormAlert, Input } from "@/components/ui/field";
-import { formatPhMobile, normalizePhMobile } from "@/lib/phone";
+import { formatUaeMobile, normalizeUaeMobile } from "@/lib/phone";
 import { TestModeNotice } from "./test-mode-notice";
 
 type Sent = { phoneDisplay: string; expiresAt: number; resendAt: number; testCode?: string };
@@ -38,7 +38,7 @@ export function PhoneStep({ verifiedPhone, testMode, continueHref }: { verifiedP
   const [pending, start] = useTransition();
   const now = useNow(Boolean(sent));
 
-  const normalized = normalizePhMobile(phone);
+  const normalized = normalizeUaeMobile(phone);
   const expired = sent ? now >= sent.expiresAt : false;
   const canResend = sent ? now >= sent.resendAt : true;
 
@@ -79,7 +79,7 @@ export function PhoneStep({ verifiedPhone, testMode, continueHref }: { verifiedP
             </span>
             <div className="min-w-0">
               <h2 className="text-2xl">Mobile number verified</h2>
-              <p className="tabular text-sm text-muted">{done ?? formatPhMobile(verifiedPhone!)}</p>
+              <p className="tabular text-sm text-muted">{done ?? formatUaeMobile(verifiedPhone!)}</p>
             </div>
           </div>
           <p className="measure text-sm text-muted">Only you and our staff can see this number. It is never shown on your profile or listings.</p>
@@ -120,7 +120,7 @@ export function PhoneStep({ verifiedPhone, testMode, continueHref }: { verifiedP
                   We sent a 6-digit code to <span className="tabular font-semibold text-fg">{sent.phoneDisplay}</span>. It expires in five minutes.
                 </>
               ) : (
-                "A Philippine mobile number, confirmed with a one-time code by SMS. One number can verify one account, and it's never shown to other members."
+                "A UAE mobile number, confirmed with a one-time code by SMS. One number can verify one account, and it's never shown to other members."
               )}
             </p>
           </div>
@@ -154,10 +154,10 @@ export function PhoneStep({ verifiedPhone, testMode, continueHref }: { verifiedP
           >
             <Field
               label="Mobile number"
-              hint={normalized ? `We'll text ${formatPhMobile(normalized)}` : "For example 0917 123 4567 or +63 917 123 4567"}
+              hint={normalized ? `We'll text ${formatUaeMobile(normalized)}` : "For example 056 758 4469 or +971 56 758 4469"}
             >
               {(p) => (
-                <Input {...p} type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0917 123 4567" className="tabular" />
+                <Input {...p} type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="056 758 4469" className="tabular" />
               )}
             </Field>
             <Button type="submit" className="w-fit rounded-full px-6" disabled={pending || !normalized}>

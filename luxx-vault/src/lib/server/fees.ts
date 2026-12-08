@@ -10,7 +10,7 @@ import { notify } from "./notify";
 /**
  * Orvane marketplace fees (owner, 2 Oct 2026). Listing is free; when a
  * trade completes (the payment is released to the seller), the seller owes a
- * commission at the rate in /admin/fees. Sellers pay by GCash or bank with a
+ * commission at the rate in /admin/fees. Sellers pay by bank transfer with a
  * receipt that staff confirm. A fee left unpaid past its due date pauses that
  * seller's new selling until it is paid; trades already under way carry on.
  */

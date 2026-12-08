@@ -153,7 +153,7 @@ export default async function AdminFeesPage({ searchParams }: { searchParams: Pr
             Fee settings
           </h2>
           <p className="text-sm text-muted">
-            Changes apply to sales completed from now on; each sale keeps the rate it was charged at. Sellers pay to the GCash and bank details in{" "}
+            Changes apply to sales completed from now on; each sale keeps the rate it was charged at. Sellers pay to the bank details in{" "}
             <Link href="/admin/shop/settings" className="text-champagne hover:underline">
               Shop settings
             </Link>

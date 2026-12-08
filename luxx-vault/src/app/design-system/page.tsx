@@ -310,8 +310,8 @@ export default function DesignSystemPage() {
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <CompactListingCard title="18K Japan gold bangle" karat={18} grams={12.3} price={atKarat(18) * 12.3 * 1.06} seller="Rhea M." tier={4} location="Quezon City" premiumPct={6} shopTested />
-            <CompactListingCard title="22K Saudi pendant set" karat={22} grams={6.8} price={atKarat(22) * 6.8 * 1.11} seller="JM Gold PH" tier={4} location="Cebu City" premiumPct={11} />
-            <CompactListingCard title="24K bar, 10 g" karat={24} grams={10} price={pure * 10 * 0.8} seller="newseller_22" tier={3} location="Davao City" premiumPct={-20} />
+            <CompactListingCard title="22K Saudi pendant set" karat={22} grams={6.8} price={atKarat(22) * 6.8 * 1.11} seller="JM Gold" tier={4} location="Al Majaz, Sharjah" premiumPct={11} />
+            <CompactListingCard title="24K bar, 10 g" karat={24} grams={10} price={pure * 10 * 0.8} seller="newseller_22" tier={3} location="Al Reem Island, Abu Dhabi" premiumPct={-20} />
           </div>
         </Section>
 

@@ -2,17 +2,13 @@
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { CATEGORIES, FORMS, GOLD_KARATS, GOLD_TYPES, METALS } from "@/config/catalog";
 import { cn } from "@/lib/cn";
-import type { City, Province, Region } from "@/lib/locations";
+import { EMIRATES, areasOf } from "@/lib/locations";
 import { SORTS, activeFilterCount, parseFilters, toQuery, type MarketFilters } from "@/lib/server/marketplace/search-params";
-
-type Places = { regions: Region[]; provinces: Province[]; cities: City[] };
-let placesCache: Promise<Places> | null = null;
-const loadPlaces = () => (placesCache ??= import("@/content/ph-locations.json").then((m) => m.default as Places));
 
 const label = "mb-1.5 block text-xs font-semibold tracking-wide text-muted";
 const small = "h-10 text-sm";
@@ -28,27 +24,11 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
-  const [places, setPlaces] = useState<Places | null>(null);
   const [region, setRegion] = useState(filters.region ?? "");
   const [city, setCity] = useState(filters.city ?? "");
   const count = activeFilterCount(filters);
 
-  useEffect(() => {
-    let live = true;
-    void loadPlaces().then((d) => live && setPlaces(d));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const cities = useMemo(() => {
-    if (!places || !region) return [];
-    const provinceName = new Map(places.provinces.map((p) => [p.code, p.name]));
-    return places.cities
-      .filter((c) => c.region === region)
-      .map((c) => ({ code: c.code, name: c.province ? `${c.name}, ${provinceName.get(c.province) ?? ""}` : c.name }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [places, region]);
+  const areas = areasOf(region);
 
   const apply = (e?: FormEvent) => {
     e?.preventDefault();
@@ -188,13 +168,12 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
         <div className="grid gap-2">
           <div>
             <label htmlFor="mk-region" className={label}>
-              Region
+              Emirate
             </label>
             <Select
               id="mk-region"
               name="region"
               value={region}
-              disabled={!places}
               onChange={(e) => {
                 setRegion(e.target.value);
                 setCity("");
@@ -202,8 +181,8 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
               }}
               className={small}
             >
-              <option value="">{places ? "All regions" : "Loading…"}</option>
-              {places?.regions.map((r) => (
+              <option value="">All emirates</option>
+              {EMIRATES.map((r) => (
                 <option key={r.code} value={r.code}>
                   {r.name}
                 </option>
@@ -213,7 +192,7 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
           {region && (
             <div>
               <label htmlFor="mk-city" className={label}>
-                City or municipality
+                Area
               </label>
               <Select
                 id="mk-city"
@@ -225,8 +204,8 @@ export function FilterBar({ filters, total }: { filters: MarketFilters; total: n
                 }}
                 className={small}
               >
-                <option value="">Anywhere in the region</option>
-                {cities.map((c) => (
+                <option value="">Anywhere in the emirate</option>
+                {areas.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.name}
                   </option>

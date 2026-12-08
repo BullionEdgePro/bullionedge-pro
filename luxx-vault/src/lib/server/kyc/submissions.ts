@@ -15,7 +15,7 @@ import { POLICY_VERSION } from "../policy";
 import { ensureProfile } from "../profile";
 import { assertRateLimit } from "../rate-limit";
 import { deviceChecksSchema, kycProvider } from "./provider";
-import { identityRuleFlags, idNumberLast4, isAddressProofFresh, maskPayout, namesMatch, parseIsoDate } from "./rules";
+import { identityRuleFlags, idNumberLast4, isAddressProofFresh, isUaeIban, maskPayout, namesMatch, parseIsoDate } from "./rules";
 
 /**
  * Applying for Tier 3 (identity) and Tier 4 (seller). Only masked data is
@@ -159,19 +159,22 @@ export const sellerInputSchema = z
     addressProofKind: z.enum(kinds(ADDRESS_PROOF_KINDS), { error: "Choose the document you'll provide." }),
     addressProofDate: z.string().refine((v) => parseIsoDate(v) !== null, "Enter the date printed on the document."),
     businessRegKind: z.enum(kinds(BUSINESS_REG_KINDS)).optional().nullable(),
-    hasBirCor: z.boolean().optional(),
+    hasLicenceCopy: z.boolean().optional(),
     payoutKind: z.enum(kinds(PAYOUT_KINDS), { error: "Choose where you'd like to be paid." }),
     bankName: z.string().trim().max(60).optional().nullable(),
     payoutAccountName: z.string().trim().min(3, "Enter the name on the account.").max(120),
-    payoutAccountNumber: z.string().trim().min(8, "Enter the account or mobile number.").max(34),
+    payoutAccountNumber: z.string().trim().min(8, "Enter the account's IBAN.").max(34),
     declaration: z.literal(true, { error: "Please confirm the declaration." }),
   })
   .superRefine((v, ctx) => {
     if (v.sellerType === "business") {
       if (!v.businessRegKind) ctx.addIssue({ code: "custom", path: ["businessRegKind"], message: "Choose your business registration." });
-      if (!v.hasBirCor) ctx.addIssue({ code: "custom", path: ["hasBirCor"], message: "Business sellers need a BIR Certificate of Registration." });
+      if (!v.hasLicenceCopy) ctx.addIssue({ code: "custom", path: ["hasLicenceCopy"], message: "Business sellers need a current trade licence." });
     }
     if (v.payoutKind === "bank" && !v.bankName) ctx.addIssue({ code: "custom", path: ["bankName"], message: "Enter the bank's name." });
+    if (v.payoutKind === "bank" && !isUaeIban(v.payoutAccountNumber)) {
+      ctx.addIssue({ code: "custom", path: ["payoutAccountNumber"], message: "Enter a UAE IBAN, e.g. AE07 0331 2345 6789 0123 456." });
+    }
   });
 export type SellerInput = z.input<typeof sellerInputSchema>;
 
@@ -191,9 +194,6 @@ export async function submitSeller(viewer: Viewer, raw: unknown, meta: RequestMe
   const kindLabel = input.payoutKind === "bank" ? (input.bankName ?? "Bank").slice(0, 30) : PAYOUT_KINDS.find((k) => k.value === input.payoutKind)!.label;
   const payoutMasked = maskPayout(kindLabel, input.payoutAccountNumber);
   if (!payoutMasked) return { ok: false, error: "Please check the highlighted details.", fieldErrors: { payoutAccountNumber: "That account number doesn't look right." } };
-  if ((input.payoutKind === "gcash" || input.payoutKind === "maya") && !/^(\+?63|0)?9\d{9}$/.test(input.payoutAccountNumber.replace(/[\s-]/g, ""))) {
-    return { ok: false, error: "Please check the highlighted details.", fieldErrors: { payoutAccountNumber: "Enter the mobile number of the wallet." } };
-  }
 
   const pending = await db.kycSubmission.findFirst({ where: { userId: viewer.userId, level: "seller", status: "pending" }, select: { id: true } });
   if (pending) return { ok: false, error: "Your seller application is already waiting for review." };
@@ -215,7 +215,7 @@ export async function submitSeller(viewer: Viewer, raw: unknown, meta: RequestMe
       level: "seller",
       nameOnId: approvedId?.nameOnId ?? null,
       addressProofKind: input.addressProofKind,
-      businessRegKind: input.sellerType === "business" && input.businessRegKind ? `${input.businessRegKind}+bir_cor` : null,
+      businessRegKind: input.sellerType === "business" && input.businessRegKind ? `${input.businessRegKind}+licence_copy` : null,
       payoutMasked,
       provider: kycProvider().name,
       flags,

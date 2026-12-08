@@ -7,13 +7,13 @@ import { PhotoUploader } from "@/components/marketplace/photo-uploader";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { recordFeePayment, reviewFeePayment, saveMarketSettings, submitFeeReceipt, waiveFee } from "@/lib/server/fee-actions";
 
-/** Seller: upload a GCash or bank receipt for the fees owed. */
+/** Seller: upload a bank transfer receipt for the fees owed. */
 export function FeeReceiptForm({ balance }: { balance: number }) {
   return (
     <ActionForm action={submitFeeReceipt} className="grid gap-4">
       {({ fieldErrors }) => (
         <>
-          <PhotoUploader name="proof" purpose="payment_proof" max={1} label="Receipt" hint="A screenshot of the GCash or bank confirmation, showing the reference number." error={fieldErrors.proof} />
+          <PhotoUploader name="proof" purpose="payment_proof" max={1} label="Receipt" hint="A screenshot of the bank's transfer confirmation, showing the reference number." error={fieldErrors.proof} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Reference number" error={fieldErrors.reference}>
               {(p) => <Input {...p} name="reference" autoComplete="off" placeholder="e.g. 1012 345 678901" />}
@@ -39,7 +39,7 @@ export function ReviewFeeForm({ paymentId, amount }: { paymentId: string; amount
       {({ fieldErrors }) => (
         <>
           <Field label="Why it can't be accepted (the seller sees this)" error={fieldErrors.note}>
-            {(p) => <Textarea {...p} name="note" className="min-h-20" placeholder="e.g. No transfer with this reference reached our GCash." />}
+            {(p) => <Textarea {...p} name="note" className="min-h-20" placeholder="e.g. No transfer with this reference reached our bank account." />}
           </Field>
           <div className="flex flex-wrap gap-2">
             <SubmitButton variant="danger" size="sm">

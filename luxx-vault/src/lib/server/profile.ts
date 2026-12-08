@@ -154,7 +154,7 @@ export function profileInputErrors(input: ProfileInput, currentHandle?: string):
   if (input.displayName.trim().length < 2 || input.displayName.length > 60) errors.displayName = "Between 2 and 60 characters.";
   if (input.bio && input.bio.length > BIO_MAX) errors.bio = `No more than ${BIO_MAX} characters.`;
   if (input.businessName && input.businessName.length > 80) errors.businessName = "No more than 80 characters.";
-  if (input.regionCode && !isValidLocation(input.regionCode, input.cityCode, input.provinceCode)) errors.regionCode = "Choose a region, province and city from the lists.";
+  if (input.regionCode && !isValidLocation(input.regionCode, input.cityCode, input.provinceCode)) errors.regionCode = "Choose an emirate and area from the lists.";
   if (!input.regionCode && (input.cityCode || input.provinceCode)) errors.regionCode = "Choose a region first.";
   if (input.specializations.some((s) => !(SPECIALIZATIONS as readonly string[]).includes(s))) errors.specializations = "Choose from the list.";
   if (input.tools.some((s) => !(TESTING_TOOLS as readonly string[]).includes(s))) errors.tools = "Choose from the list.";

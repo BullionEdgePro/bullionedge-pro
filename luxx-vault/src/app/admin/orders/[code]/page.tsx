@@ -8,7 +8,7 @@ import { AdvanceForm, RecordPaymentForm, ReviewPaymentForm, StaffCancelForm } fr
 import { Badge, TierBadge } from "@/components/ui/badge";
 import { FormAlert } from "@/components/ui/field";
 import { cityName, provinceName, regionShort } from "@/lib/locations";
-import { formatPhMobile } from "@/lib/phone";
+import { formatUaeMobile } from "@/lib/phone";
 import { formatAed } from "@/lib/money";
 import { OPEN_STATUSES, ORDER_STATUSES, PAYMENT_METHODS, balanceOf, staffSteps, statusLabel, type OrderStatus } from "@/lib/shop";
 import { db } from "@/lib/server/db";
@@ -94,7 +94,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
                 <p className="text-sm text-muted tabular">
                   {formatAed(Number(p.amountAed), true)} · ref <strong className="text-fg">{p.reference}</strong> · sent {dateTime(p.createdAt)}
                 </p>
-                <p className="text-sm text-muted">Look for this amount and reference in the GCash or bank account before confirming. A screenshot alone proves nothing.</p>
+                <p className="text-sm text-muted">Look for this amount and reference in the bank account before confirming. A screenshot alone proves nothing.</p>
                 <ReviewPaymentForm paymentId={p.id} amount={Number(p.amountAed)} />
               </div>
             </section>
@@ -142,7 +142,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
             <div className="mt-2 grid gap-1.5 border-t border-line pt-3">
               <p className="font-semibold">{order.contactName}</p>
               <a href={`tel:${order.contactPhone}`} className="flex items-center gap-2 text-champagne tabular hover:underline">
-                <Phone className="size-4" aria-hidden /> {formatPhMobile(order.contactPhone)}
+                <Phone className="size-4" aria-hidden /> {formatUaeMobile(order.contactPhone)}
               </a>
               {order.fulfilment === "delivery" && (
                 <p className="flex gap-2 text-muted">

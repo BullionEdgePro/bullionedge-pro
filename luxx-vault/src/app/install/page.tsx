@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { BellRing, CloudOff, Gauge, ScanSearch } from "lucide-react";
-import { GetTheApp } from "@/components/install/get-the-app";
+import { BellRing, CloudOff, Gauge, ScanSearch, SquarePlus } from "lucide-react";
+import { HomeScreenSteps } from "@/components/install/home-screen-steps";
 import { InstallGuide } from "@/components/install/install-guide";
 import { ServiceWorkerRegistrar } from "@/components/install/sw-register";
 import { GoldRule, Reveal, RisingWords } from "@/components/motion/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getSession } from "@/lib/server/session";
 
 export const metadata: Metadata = {
-  title: "Get the Orvane app",
-  description: "Download Orvane for Android, or add it to your iPhone home screen: live gold prices, your marketplace account and price alerts, full screen. No app store needed.",
+  title: "Add Orvane to your home screen",
+  description: "Add Orvane to your iPhone or Android home screen: live gold prices, your marketplace account and price alerts, full screen. Nothing to download, no app store.",
 };
 
 const GIVES = [
@@ -32,19 +31,19 @@ export default async function InstallPage() {
         <section className="grid items-center gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="grid gap-4">
             <Reveal>
-              <p className="text-sm font-semibold text-champagne">The Orvane app</p>
+              <p className="text-sm font-semibold text-champagne">Add to Home Screen</p>
             </Reveal>
             <RisingWords as="h1" text="Keep the vault on your home screen" className="text-4xl sm:text-5xl" />
             <Reveal delay={0.1}>
               <p className="measure text-lg text-muted">
-                Download the Android app from this page, or add Orvane to your iPhone home screen from Safari. No app store, nothing to pay,
-                about 1.4 MB, and it updates itself every time you open it.
+                Add Orvane to your home screen from Safari on iPhone or Chrome on Android. Nothing to download, no app store, nothing to pay,
+                and it is always up to date because it is this website.
               </p>
             </Reveal>
             <Reveal delay={0.2}>
               <Button asChild size="lg" className="w-fit rounded-full px-7">
-                <a href="#download">
-                  <Download aria-hidden /> Get the app
+                <a href="#add">
+                  <SquarePlus aria-hidden /> Show me how
                 </a>
               </Button>
             </Reveal>
@@ -54,20 +53,20 @@ export default async function InstallPage() {
           </Reveal>
         </section>
 
-        <GetTheApp />
+        <HomeScreenSteps />
 
         <GoldRule />
 
         <section aria-labelledby="how" className="grid gap-6">
           <h2 id="how" className="text-2xl sm:text-3xl">
-            How to install
+            Step by step, with pictures
           </h2>
           <InstallGuide />
         </section>
 
         <section aria-labelledby="gives" className="grid gap-6">
           <h2 id="gives" className="text-2xl sm:text-3xl">
-            What the app gives you
+            What you get on your home screen
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GIVES.map((g, i) => (
@@ -81,7 +80,7 @@ export default async function InstallPage() {
             ))}
           </ul>
           <p className="text-xs text-muted">
-            Alerts arrive by email, Viber or Messenger and in the bell on the site; the app doesn&apos;t send phone notifications of its own yet.
+            Alerts arrive by email, Viber or Messenger and in the bell on the site; the home-screen icon doesn&apos;t send phone notifications of its own yet.
           </p>
         </section>
       </main>

@@ -10,7 +10,7 @@ import { db } from "@/lib/server/db";
 import { notify } from "@/lib/server/notify";
 import { assertRateLimit } from "@/lib/server/rate-limit";
 import { assertTier } from "@/lib/server/viewer";
-import { isValidLocation } from "@/lib/locations";
+import { LOCATION_CODE, isValidLocation } from "@/lib/locations";
 import { detectScam } from "@/lib/scam-detect";
 import { uniqueCode } from "../codes";
 import { runAction, UserError, type ActionState } from "../context";
@@ -30,9 +30,9 @@ const WantedSchema = z.object({
   maxGrams: num,
   budgetMaxAed: num,
   description: z.string().trim().min(10, "Tell sellers a little more (at least 10 characters).").max(1500),
-  regionCode: z.string().regex(/^\d{9,10}$/, "Choose your region."),
-  provinceCode: z.preprocess(blankToUndef, z.string().regex(/^\d{9,10}$/).optional()),
-  cityCode: z.preprocess(blankToUndef, z.string().regex(/^\d{9,10}$/).optional()),
+  regionCode: z.string().max(64).regex(LOCATION_CODE, "Choose your emirate."),
+  provinceCode: z.preprocess(blankToUndef, z.string().max(64).regex(LOCATION_CODE).optional()),
+  cityCode: z.preprocess(blankToUndef, z.string().max(64).regex(LOCATION_CODE).optional()),
 });
 
 /** Post a wanted request (Tier 3), then tell sellers with matching active listings. */
@@ -50,7 +50,7 @@ export async function createWanted(_prev: ActionState, form: FormData): Promise<
     const metal = CATEGORIES.find((c) => c.value === d.category)?.metal ?? null;
     const karat = metal === "gold" && d.karat && GOLD_KARATS.some((k) => k.karat === d.karat) ? d.karat : null;
     if (d.minGrams && d.maxGrams && d.minGrams > d.maxGrams) return { ok: false, fieldErrors: { maxGrams: "The maximum is below the minimum." } };
-    if (!isValidLocation(d.regionCode, d.cityCode ?? null, d.provinceCode ?? null)) return { ok: false, fieldErrors: { cityCode: "Choose a city in the selected region." } };
+    if (!isValidLocation(d.regionCode, d.cityCode ?? null, d.provinceCode ?? null)) return { ok: false, fieldErrors: { cityCode: "Choose an area in the selected emirate." } };
     const scan = detectScam(`${d.title} ${d.description}`);
     if (scan.flags.some((f) => f === "phone_number" || f === "bank_account" || f === "external_link")) {
       return { ok: false, fieldErrors: { description: "Please leave phone numbers, account details and links out. Sellers reach you through Orvane chat." } };

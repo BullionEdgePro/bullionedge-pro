@@ -199,7 +199,7 @@ export default async function ProductPage({ params }: Props) {
                   <span>
                     <strong className="text-fg">Delivery or meet-up</strong>
                     <span className="block text-muted">
-                      Pay by GCash or bank transfer{settings.codEnabled ? ", or in cash on delivery" : ""}.{" "}
+                      Pay by bank transfer{settings.codEnabled ? ", or in cash on delivery" : ""}.{" "}
                       {settings.deliveryFeeAed === null ? "Delivery fee confirmed after you order." : Number(settings.deliveryFeeAed) > 0 ? `Delivery ${formatAed(Number(settings.deliveryFeeAed))}.` : "Free delivery."}
                     </span>
                   </span>

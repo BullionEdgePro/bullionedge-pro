@@ -9,7 +9,7 @@ import { requireViewer } from "@/lib/server/viewer";
 
 export const metadata: Metadata = { title: "Profile" };
 
-const PUBLIC_FIELDS = ["Handle and display name", "Bio", "City and province", "Business name", "Specialisations and testing tools", "Years of experience", "Verification tier badge"];
+const PUBLIC_FIELDS = ["Handle and display name", "Bio", "Emirate and area", "Business name", "Specialisations and testing tools", "Years of experience", "Verification tier badge"];
 const PRIVATE_FIELDS = ["Mobile number", "Email address", "ID details and selfie check", "Payout account", "Street address"];
 
 export default async function ProfilePage() {

@@ -91,7 +91,7 @@ export function IdentityWizard({ accountName, testMode, storesImages }: { accoun
         <div>
           <h2 className="text-2xl">Verify your identity</h2>
           <p className="measure mt-1 text-sm text-muted">
-            A valid Philippine government ID and a short selfie check. It takes about three minutes, and a person on our team reviews it.
+            A valid Emirates ID (or passport) and a short selfie check. It takes about three minutes, and a person on our team reviews it.
           </p>
         </div>
 

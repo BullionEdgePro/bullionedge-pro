@@ -6,15 +6,15 @@ import { ADDRESS_PROOF_MAX_AGE_DAYS, MIN_AGE, SCORE_THRESHOLDS } from "@/config/
  * duplicate IDs). Pure functions: each returns flags for the reviewer and
  * never approves anything by itself.
  *
- * Dates are calendar dates in Philippine time (UTC+8, no daylight saving).
+ * Dates are calendar dates in Dubai time (UTC+4, no daylight saving).
  */
 
-const PH_OFFSET_MS = 8 * 60 * 60_000;
+const DUBAI_OFFSET_MS = 4 * 60 * 60_000;
 
-/** Today's calendar date in the Philippines, as a UTC-midnight Date. */
-export function phToday(now: Date): Date {
-  const ph = new Date(now.getTime() + PH_OFFSET_MS);
-  return new Date(Date.UTC(ph.getUTCFullYear(), ph.getUTCMonth(), ph.getUTCDate()));
+/** Today's calendar date in Dubai, as a UTC-midnight Date. */
+export function dubaiToday(now: Date): Date {
+  const local = new Date(now.getTime() + DUBAI_OFFSET_MS);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()));
 }
 
 /** Parses "YYYY-MM-DD" strictly (no 31 February) into a UTC-midnight Date. */
@@ -28,7 +28,7 @@ export function parseIsoDate(value: string | null | undefined): Date | null {
 
 /** Whole years between a birth date and today (a birthday counts on the day itself). */
 export function ageOn(birthDate: Date, now: Date): number {
-  const today = phToday(now);
+  const today = dubaiToday(now);
   let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
   const beforeBirthday =
     today.getUTCMonth() < birthDate.getUTCMonth() ||
@@ -39,12 +39,12 @@ export function ageOn(birthDate: Date, now: Date): number {
 
 /** An ID is valid through its expiry date. */
 export function isExpired(expiry: Date, now: Date): boolean {
-  return expiry.getTime() < phToday(now).getTime();
+  return expiry.getTime() < dubaiToday(now).getTime();
 }
 
 /** Proof of address must be dated within the last three months, and not in the future. */
 export function isAddressProofFresh(issued: Date, now: Date): boolean {
-  const today = phToday(now).getTime();
+  const today = dubaiToday(now).getTime();
   const age = (today - issued.getTime()) / 86_400_000;
   return age >= 0 && age <= ADDRESS_PROOF_MAX_AGE_DAYS;
 }
@@ -54,7 +54,7 @@ export function isAddressProofFresh(issued: Date, now: Date): boolean {
 const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v"]);
 /** Surname particles that people write joined or apart ("dela Cruz" = "Delacruz"). */
 const PARTICLES = new Set(["de", "del", "dela", "la", "las", "los", "delos", "san", "santa", "sta", "santo", "sto", "van", "von", "di", "da"]);
-/** Abbreviations common on PH IDs. */
+/** Abbreviations people write on forms and IDs. */
 const ALIASES: Record<string, string> = { ma: "maria", sta: "santa", sto: "santo" };
 
 /** Name → comparable tokens: no accents, case, punctuation, suffixes or middle initials; particles joined. */
@@ -108,10 +108,15 @@ export function idNumberLast4(idNumber: string): string | null {
   return clean.slice(-4);
 }
 
-/** "GCash ••••7788", "BDO ••••0142". Only the last four digits ever survive. */
+/** A UAE IBAN: AE, two check digits, then 19 digits (23 characters), spaces allowed. */
+export function isUaeIban(value: string): boolean {
+  return /^AE\d{21}$/.test(value.toUpperCase().replace(/\s/g, ""));
+}
+
+/** "Emirates NBD ••••3456". Only the last four digits ever survive. */
 export function maskPayout(kindLabel: string, accountNumber: string): string | null {
   const digits = accountNumber.replace(/\D/g, "");
-  if (digits.length < 8 || digits.length > 20) return null;
+  if (digits.length < 8 || digits.length > 23) return null;
   return `${kindLabel} ••••${digits.slice(-4)}`;
 }
 

@@ -19,7 +19,6 @@
     "postinstall": "prisma generate",
     "vercel-build": "prisma migrate deploy && next build",
     "db:migrate": "prisma migrate dev",
-    "build:locations": "tsx scripts/build-locations.ts",
     "dev:users": "tsx scripts/dev-users.ts",
     "media": "tsx scripts/build-media.ts"
   },

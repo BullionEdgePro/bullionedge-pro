@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { brand, shown } from "@/config/brand";
 import { METAL_VALUES, type Metal } from "@/config/catalog";
+import { normalizeUaeMobile } from "@/lib/phone";
 import { purityOptions } from "@/lib/prices-format";
 
 /**
@@ -22,19 +23,12 @@ export const SELL_BRANCHES: { value: string; label: string; address: string }[] 
 export const QUOTE_STATUSES = ["new", "contacted", "booked", "bought", "closed"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 
-/** PH mobile (09XX…, +63 9XX…, 639XX…) → "+639XXXXXXXXX"; anything else → null. */
-export function normalizePhMobile(raw: string): string | null {
-  const digits = raw.replace(/[\s\-().]/g, "");
-  const m = /^(?:\+?63|0)?(9\d{9})$/.exec(digits);
-  return m ? `+63${m[1]}` : null;
-}
-
 const email = z.email();
 
-/** A way to reach the person: a PH mobile number or an email address, normalised. */
+/** A way to reach the person: a UAE mobile number or an email address, normalised. */
 export function parseContact(raw: string): { kind: "mobile" | "email"; value: string } | null {
   const v = raw.trim();
-  const mobile = normalizePhMobile(v);
+  const mobile = normalizeUaeMobile(v);
   if (mobile) return { kind: "mobile", value: mobile };
   if (v.length <= 254 && email.safeParse(v).success) return { kind: "email", value: v.toLowerCase() };
   return null;
@@ -60,7 +54,7 @@ export function sellQuoteSchema(now = new Date()) {
         .transform((v, ctx) => {
           const c = parseContact(v);
           if (!c) {
-            ctx.addIssue({ code: "custom", message: "Enter a PH mobile number (09XX XXX XXXX) or an email address." });
+            ctx.addIssue({ code: "custom", message: "Enter a UAE mobile number (05X XXX XXXX) or an email address." });
             return z.NEVER;
           }
           return c.value;

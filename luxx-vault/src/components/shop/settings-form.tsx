@@ -24,14 +24,14 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
       {({ fieldErrors }) => (
         <>
           <section className="grid gap-4 rounded-2xl border border-champagne/35 bg-surface p-5 sm:p-6">
-            <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">GCash and bank details</h2>
+            <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Bank transfer details (IBAN, bank, account name)</h2>
             <p className="flex gap-2 rounded-xl bg-warning-tint p-3 text-sm text-fg/90">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
               Shown only to a buyer on their own order page, after they order. Never on public pages. Every admin is emailed whenever these change.
             </p>
             <Field
               label="How buyers pay you"
-              hint="One account per line, with the account name. e.g. “GCash: 0917 … · Orvane Trading OPC”. Leave empty to switch transfer payments off."
+              hint="One account per line, with the account name. e.g. “Emirates NBD · IBAN AE07 … · Orvane Gold and Diamonds”. Leave empty to switch transfer payments off."
               error={fieldErrors.paymentInstructions}
             >
               {(p) => <Textarea {...p} name="paymentInstructions" defaultValue={defaults.paymentInstructions} maxLength={2000} className="min-h-32 font-mono text-sm" />}
@@ -46,7 +46,7 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
           </section>
 
           <section className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-            <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Layaway (hulugan)</h2>
+            <h2 className="font-display text-sm tracking-[0.2em] text-champagne uppercase">Layaway</h2>
             <Checkbox name="layawayEnabled" label="Offer layaway" defaultChecked={defaults.layawayEnabled} />
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Down payment (%)" error={fieldErrors.layawayDownPct}>

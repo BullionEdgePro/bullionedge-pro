@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isValidLocation } from "@/lib/locations";
-import { normalizePhMobile } from "@/lib/phone";
+import { normalizeUaeMobile } from "@/lib/phone";
 import { formatAed } from "@/lib/money";
 import {
   FULFILMENT_VALUES,
@@ -88,7 +88,7 @@ const CheckoutSchema = z.object({
   paymentMethod: z.enum(PAYMENT_METHOD_VALUES, "Choose how you'll pay."),
   fulfilment: z.enum(FULFILMENT_VALUES, "Choose how you'll get it."),
   contactName: z.string().trim().min(2, "Enter the name for this order.").max(80),
-  contactPhone: z.string().trim().min(1, "Enter a Philippine mobile number."),
+  contactPhone: z.string().trim().min(1, "Enter a UAE mobile number."),
   buyerNote: z.string().trim().max(500, "Keep the note under 500 characters.").optional(),
   expectedTotal: z.coerce.number().nonnegative(),
 });
@@ -121,8 +121,8 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
     }
     const d = parsed.data;
     const fieldErrors: Record<string, string> = {};
-    const phone = normalizePhMobile(d.contactPhone);
-    if (!phone) fieldErrors.contactPhone = "Enter a Philippine mobile number, e.g. 0917 123 4567.";
+    const phone = normalizeUaeMobile(d.contactPhone);
+    if (!phone) fieldErrors.contactPhone = "Enter a UAE mobile number, e.g. 056 758 4469.";
 
     let branch: string | null = null;
     let address: { addressLine: string; regionCode: string; provinceCode: string | null; cityCode: string } | null = null;
@@ -135,8 +135,8 @@ export async function placeOrder(_prev: ActionState, form: FormData): Promise<Ac
       const regionCode = str(form, "regionCode");
       const provinceCode = str(form, "provinceCode") || null;
       const cityCode = str(form, "cityCode");
-      if (addressLine.length < 8) fieldErrors.addressLine = "Enter the house number, street and barangay.";
-      if (!regionCode || !cityCode || !isValidLocation(regionCode, cityCode, provinceCode)) fieldErrors.cityCode = "Choose the region and city.";
+      if (addressLine.length < 8) fieldErrors.addressLine = "Enter the flat or villa number, building and street.";
+      if (!regionCode || !cityCode || !isValidLocation(regionCode, cityCode, provinceCode)) fieldErrors.cityCode = "Choose the emirate and area.";
       address = { addressLine, regionCode, provinceCode, cityCode };
     }
     if (d.fulfilment === "meetup" && (d.buyerNote?.length ?? 0) < 10) fieldErrors.buyerNote = "Tell us where and when suits you for the meet-up.";
@@ -258,7 +258,7 @@ export async function cancelMyOrder(_prev: ActionState, form: FormData): Promise
   });
 }
 
-/** The buyer uploads a GCash or bank receipt; staff check it against the account. */
+/** The buyer uploads a bank transfer receipt; staff check it against the account. */
 export async function submitPaymentReceipt(_prev: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async (): Promise<ActionState | void> => {
     const { viewer, order } = await loadMyOrder(form);

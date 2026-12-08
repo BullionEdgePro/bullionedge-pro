@@ -1,0 +1,112 @@
+{
+  "source": "United Arab Emirates: the seven emirates and their main areas, hand-curated",
+  "updatedAt": "2026-12-08",
+  "emirates": [
+    {
+      "code": "dubai",
+      "name": "Dubai",
+      "areas": [
+        { "code": "al-barsha", "name": "Al Barsha" },
+        { "code": "al-karama", "name": "Al Karama" },
+        { "code": "al-nahda", "name": "Al Nahda" },
+        { "code": "al-quoz", "name": "Al Quoz" },
+        { "code": "al-qusais", "name": "Al Qusais" },
+        { "code": "al-satwa", "name": "Al Satwa" },
+        { "code": "al-warqa", "name": "Al Warqa" },
+        { "code": "arabian-ranches", "name": "Arabian Ranches" },
+        { "code": "bur-dubai", "name": "Bur Dubai" },
+        { "code": "business-bay", "name": "Business Bay" },
+        { "code": "deira", "name": "Deira" },
+        { "code": "discovery-gardens", "name": "Discovery Gardens" },
+        { "code": "downtown-dubai", "name": "Downtown Dubai" },
+        { "code": "dubai-hills", "name": "Dubai Hills Estate" },
+        { "code": "dubai-marina", "name": "Dubai Marina" },
+        { "code": "dubai-silicon-oasis", "name": "Dubai Silicon Oasis" },
+        { "code": "dubai-sports-city", "name": "Dubai Sports City" },
+        { "code": "international-city", "name": "International City" },
+        { "code": "jebel-ali", "name": "Jebel Ali" },
+        { "code": "jlt", "name": "Jumeirah Lake Towers (JLT)" },
+        { "code": "jumeirah", "name": "Jumeirah" },
+        { "code": "jvc", "name": "Jumeirah Village Circle (JVC)" },
+        { "code": "mirdif", "name": "Mirdif" },
+        { "code": "motor-city", "name": "Motor City" },
+        { "code": "oud-metha", "name": "Oud Metha" },
+        { "code": "palm-jumeirah", "name": "Palm Jumeirah" }
+      ]
+    },
+    {
+      "code": "abu-dhabi",
+      "name": "Abu Dhabi",
+      "areas": [
+        { "code": "al-ain", "name": "Al Ain" },
+        { "code": "al-khalidiyah", "name": "Al Khalidiyah" },
+        { "code": "al-raha-beach", "name": "Al Raha Beach" },
+        { "code": "al-reem-island", "name": "Al Reem Island" },
+        { "code": "al-zahiyah", "name": "Al Zahiyah (Tourist Club Area)" },
+        { "code": "khalifa-city", "name": "Khalifa City" },
+        { "code": "mohammed-bin-zayed-city", "name": "Mohammed Bin Zayed City" },
+        { "code": "mussafah", "name": "Mussafah" },
+        { "code": "saadiyat-island", "name": "Saadiyat Island" },
+        { "code": "yas-island", "name": "Yas Island" }
+      ]
+    },
+    {
+      "code": "sharjah",
+      "name": "Sharjah",
+      "areas": [
+        { "code": "al-khan", "name": "Al Khan" },
+        { "code": "al-majaz", "name": "Al Majaz" },
+        { "code": "sharjah-al-nahda", "name": "Al Nahda" },
+        { "code": "al-qasimia", "name": "Al Qasimia" },
+        { "code": "al-taawun", "name": "Al Taawun" },
+        { "code": "kalba", "name": "Kalba" },
+        { "code": "khor-fakkan", "name": "Khor Fakkan" },
+        { "code": "muwaileh", "name": "Muwaileh" },
+        { "code": "rolla", "name": "Rolla" }
+      ]
+    },
+    {
+      "code": "ajman",
+      "name": "Ajman",
+      "areas": [
+        { "code": "al-jurf", "name": "Al Jurf" },
+        { "code": "al-mowaihat", "name": "Al Mowaihat" },
+        { "code": "al-nuaimiya", "name": "Al Nuaimiya" },
+        { "code": "al-rashidiya", "name": "Al Rashidiya" },
+        { "code": "al-rawda", "name": "Al Rawda" }
+      ]
+    },
+    {
+      "code": "umm-al-quwain",
+      "name": "Umm Al Quwain",
+      "areas": [
+        { "code": "al-raas", "name": "Al Raas (Old Town)" },
+        { "code": "al-ramlah", "name": "Al Ramlah" },
+        { "code": "al-salamah", "name": "Al Salamah" },
+        { "code": "falaj-al-mualla", "name": "Falaj Al Mualla" }
+      ]
+    },
+    {
+      "code": "ras-al-khaimah",
+      "name": "Ras Al Khaimah",
+      "areas": [
+        { "code": "al-dhait", "name": "Al Dhait" },
+        { "code": "al-hamra", "name": "Al Hamra Village" },
+        { "code": "al-marjan-island", "name": "Al Marjan Island" },
+        { "code": "al-nakheel", "name": "Al Nakheel" },
+        { "code": "khuzam", "name": "Khuzam" }
+      ]
+    },
+    {
+      "code": "fujairah",
+      "name": "Fujairah",
+      "areas": [
+        { "code": "al-faseel", "name": "Al Faseel" },
+        { "code": "dibba-al-fujairah", "name": "Dibba Al Fujairah" },
+        { "code": "fujairah-city", "name": "Fujairah City" },
+        { "code": "masafi", "name": "Masafi" },
+        { "code": "mirbah", "name": "Mirbah" }
+      ]
+    }
+  ]
+}

@@ -333,7 +333,7 @@ function AndroidMenuButton() {
   return (
     <Phone>
       <div className="absolute inset-x-0 top-4 flex items-center gap-1.5 px-2">
-        <div className="h-4 flex-1 rounded-full bg-white/10 px-1.5 text-[7px] leading-4 text-white/50">luxx4less…</div>
+        <div className="h-4 flex-1 rounded-full bg-white/10 px-1.5 text-[7px] leading-4 text-white/50">orvanegold…</div>
         <Target>
           <MoreVertical className="size-3.5 text-champagne" />
         </Target>
@@ -398,7 +398,7 @@ function AddressBar() {
   return (
     <Window>
       <div className="flex items-center gap-1.5 p-2">
-        <div className="flex h-5 flex-1 items-center rounded-full bg-white/10 px-2 text-[8px] text-white/50">luxx4less.ph</div>
+        <div className="flex h-5 flex-1 items-center rounded-full bg-white/10 px-2 text-[8px] text-white/50">orvanegold.vercel.app</div>
         <Target>
           <svg viewBox="0 0 16 16" className="size-3.5 text-champagne" fill="none" stroke="currentColor" strokeWidth="1.4">
             <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" />
