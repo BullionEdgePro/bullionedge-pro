@@ -73,9 +73,9 @@ class MockSmsProvider implements SmsProvider {
 }
 
 /**
- * Semaphore (semaphore.co), kept from the earlier site. It reaches Philippine
- * numbers only, so it cannot text a UAE mobile: SMS stays in test mode until a
- * UAE gateway is chosen. Uses the priority route, which skips the bulk queue.
+ * Semaphore (semaphore.co), kept from the earlier site. It only texts numbers
+ * in its home market, so it cannot reach a UAE mobile: SMS stays in test mode
+ * until a UAE gateway is chosen. Uses the priority route, which skips the bulk queue.
  */
 class SemaphoreSmsProvider implements SmsProvider {
   readonly name = "semaphore" as const;

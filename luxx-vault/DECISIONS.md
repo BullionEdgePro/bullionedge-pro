@@ -290,3 +290,17 @@ avoid the fee breaks the terms; the chat already warns about off-platform paymen
 **Later:** with a Xendit account (xenPlatform split payments) the fee can be taken automatically when the
 held payment is released, and this manual collection becomes the fallback.
 
+## Orvane Gold and Diamonds (8 Dec 2026)
+
+A new owner took over the platform. It is rebranded in place (same folder and branch) as **Orvane Gold and Diamonds**, Dubai, prices in AED, at https://orvanegold.vercel.app on a new empty database. Spec: `docs/superpowers/specs/2026-12-08-orvane-rebrand-design.md`; plan and rulings in `docs/superpowers/plans/2026-12-08-orvane-rebrand.md`.
+
+- **Gold rate**: the site shows the Dubai Jewellery Group's published retail rates for 24K, 22K, 21K, 18K and 14K, excluding 5% VAT and making charges. If that source can't be read, it shows an estimate from the world spot price adjusted by the last-seen Dubai karat ratios, labelled as an estimate. Spot × purity alone ran about 1.5% below the Dubai rate.
+- **Money fields** were renamed from `*Php` to `*Aed` with a migration; safe because the database is new.
+- **Logo**: "The Solitaire", a gold ring with one diamond, drawn in code (`npm run brand:logo`).
+- **Photos**: every brand and people photo was removed, and `/about` redirects home. The look now comes from a generated film and four backdrops (Google Flow, Veo/Imagen), labelled as illustrative, not pieces for sale.
+- **Contact**: email, phone and a floating WhatsApp button on every page, all from `brand.ts`.
+- **UAE details**: UAE mobile numbers; Emirates ID, passport, UAE driving licence or GCC ID; dates in Dubai time; the seven emirates and their areas instead of PSGC places; bank transfer (IBAN) instead of GCash; UAE couriers; a trade or free-zone licence for business sellers. ID is required for shop orders from AED 55,000, the UAE's precious-metals cash threshold.
+- **Android app**: the download was removed; `/install` explains adding the site to a home screen.
+- **Legal pages** cite the UAE PDPL (Federal Decree-Law 45 of 2021) and AML law (Federal Decree-Law 20 of 2018), Dubai courts and Dubai time. Policy version 2026-12-08. Pending lawyer review.
+- **Deploys** are CLI-only (`npx vercel deploy --prod`); there is no Git auto-deploy.
+- A guard test (`src/lib/no-old-brand.test.ts`) fails if the old name, pesos, GCash or Philippine wording returns to shipped files.

@@ -1,90 +1,65 @@
-# Put Luxx4less online with Vercel
+# Put Orvane online with Vercel
 
-About 10 minutes, all in your browser, while signed in to Vercel (dezekielshop@gmail.com).
+The site is the Vercel project **orvanegold** (team of dezekielshop@gmail.com), served at **https://orvanegold.vercel.app**, region Singapore (`sin1`). It is deployed **from the command line only**: there is no Git auto-deploy, so pushing to GitHub does not change the live site.
 
-You'll end up with a live site at an address like `https://luxx4less.vercel.app`, with its own database. Emails start in **test mode**: they show up in a private on-site mailbox instead of real inboxes, until you connect an email service (step 7).
+Never put a password, API key or bank detail in this repository. Secrets go into Vercel's Environment Variables screen, typed by the owner.
 
 ---
 
-## 1. Make two random secrets
+## 1. Database (once)
 
-Open **https://generate-secret.vercel.app/32** and copy the result somewhere safe. Reload the page and copy a second one.
+The project has its own empty Neon database, `orvane-db`, region Singapore, created from the project's **Storage** tab and connected to **all environments**. Vercel adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` itself.
 
-- Secret 1 → `BETTER_AUTH_SECRET` (protects everyone's sign-in)
-- Secret 2 → `MAILBOX_KEY` (unlocks the test mailbox)
+If you ever need to replace it: disconnect the old database in **Storage**, create a new Neon database there, connect it to all environments, then deploy (step 3). Every deploy runs `prisma migrate deploy` first, so the tables are created on the first build.
 
-Don't share these.
+## 2. Environment variables
 
-## 2. Import the project
+Vercel → project **orvanegold** → **Settings → Environment Variables**. Names only below; the owner types the values.
 
-1. Go to **https://vercel.com/new**.
-2. Under **Import Git Repository**, find **BullionEdgePro/bullionedge-pro** and click **Import**.
-   - Not listed? Click **Adjust GitHub App Permissions** and allow Vercel to see that repository.
-3. On the **Configure Project** screen:
-   - **Project Name:** `luxx4less`
-   - **Root Directory:** click **Edit**, choose **`luxx-vault`**, then **Continue**.
-   - Leave Framework (Next.js) and the build settings as they are.
-4. Open **Environment Variables** and add these five (name on the left, value on the right):
+| Name | What it is |
+|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Added by the Neon connection |
+| `BETTER_AUTH_SECRET` | A fresh random secret (https://generate-secret.vercel.app/32) |
+| `BETTER_AUTH_URL` | `https://orvanegold.vercel.app` |
+| `EMAIL_PROVIDER` | `smtp` |
+| `SMTP_HOST`, `SMTP_PORT` | `smtp.gmail.com`, `465` |
+| `SMTP_USER` | `orvanegold@gmail.com` |
+| `SMTP_PASSWORD` | A Gmail **app password** for that account (Google Account → Security → App passwords) |
+| `EMAIL_FROM` | `Orvane Gold and Diamonds <orvanegold@gmail.com>` |
+| `HIBP_CHECK` | `on` |
+| `CRON_SECRET` | A random secret; protects the daily price refresh |
+| `GOLD_API_KEY`, `METALS_DEV_API_KEY` | Optional price-feed keys; without them the site uses its free sources |
 
-   | Name | Value |
-   |---|---|
-   | `BETTER_AUTH_SECRET` | Secret 1 |
-   | `MAILBOX_KEY` | Secret 2 |
-   | `EMAIL_PROVIDER` | `mock` |
-   | `ALLOW_MOCK_EMAIL_IN_PRODUCTION` | `true` |
-   | `HIBP_CHECK` | `on` |
+Leave `ALLOW_MOCK_EMAIL_IN_PRODUCTION` and `MAILBOX_KEY` unset once real email works. SMS, ID/face checks and alerts stay in test mode until their own keys are added (see `.env.example`).
 
-5. Click **Deploy**. **This first attempt will fail**, which is expected: the site has no database yet, and Vercel tried the wrong branch. Continue below.
+Check that no variable from the earlier site is left behind (old database URLs, an old `NEON_PROJECT_ID`, an old Gmail).
 
-## 3. Add the database
+## 3. Deploy
 
-1. Open your new **luxx4less** project in Vercel and go to the **Storage** tab.
-2. Click **Create Database**, choose **Neon** (Postgres), and accept the defaults. Region: **Singapore** is closest to the Philippines.
-3. When asked, connect it to the **luxx4less** project for **all environments**.
+From `luxx-vault`, signed in to the Vercel CLI as the account that owns the project (`npx vercel login`, done by the owner):
 
-Vercel adds the database settings (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`) automatically.
+```powershell
+npx vercel deploy --prod
+```
 
-## 4. Point Vercel at the right branch
+Wait for **Ready**. The first deploy on a new database creates the tables.
 
-The website code lives on the branch `claude/hopeful-gates-06x3c8`.
+## 4. The first owner account
 
-1. Project **Settings** → **Git** (in newer dashboards: **Settings → Environments → Production**).
-2. Set **Production Branch** to `claude/hopeful-gates-06x3c8` and save.
+1. Open https://orvanegold.vercel.app/sign-up and create the owner's account; confirm the email.
+2. Give it the top role (run with the production `DATABASE_URL` in your shell, never saved to a file in the repo):
 
-## 5. Deploy
+   ```powershell
+   npx tsx scripts/grant-role.ts --email owner@example.com --role super_admin --yes
+   ```
 
-1. Go to the **Deployments** tab and click **Create Deployment** (or the ⋯ menu → **Redeploy** on the latest one).
-2. Choose the branch `claude/hopeful-gates-06x3c8` and deploy.
-3. Wait for **Ready** (2–4 minutes). The first build also sets up the database tables.
-
-## 6. Try it
-
-- Open your site: **https://luxx4less.vercel.app** (Vercel shows the exact address on the project page).
-- Go to `/sign-up`, create an account.
-- Open the test mailbox: `https://luxx4less.vercel.app/dev/mailbox?key=` followed by **Secret 2**. Click **Open the link in this email** to confirm.
-- Sign in, then try **Security → Turn on two-step sign-in** with Google Authenticator or Microsoft Authenticator.
-
-## 7. Real emails (when you're ready)
-
-1. Create a free account at **https://resend.com** and add your domain (e.g. `luxx4less.ph`). Resend shows a few DNS records to add at your domain registrar.
-2. Create an **API key** in Resend.
-3. In Vercel → **Settings → Environment Variables**, change or add:
-   - `EMAIL_PROVIDER` = `resend`
-   - `RESEND_API_KEY` = your Resend key
-   - `EMAIL_FROM` = `Luxx4less <no-reply@luxx4less.ph>`
-   - delete `ALLOW_MOCK_EMAIL_IN_PRODUCTION` and `MAILBOX_KEY`
-4. Redeploy. The test banner and mailbox disappear automatically.
-
-## 8. Your own domain (optional)
-
-Vercel → **Settings → Domains** → add `luxx4less.ph`, and follow the DNS steps. Then set `BETTER_AUTH_URL` = `https://luxx4less.ph` and redeploy, so sign-in links and passkeys use your domain.
+3. Sign in; the staff area asks for two-step sign-in. Then fill in **Admin → Shop settings**, including the bank transfer details (IBAN, bank, account name).
 
 ---
 
 ### If something goes wrong
 
-- **Build error mentioning `DATABASE_URL`:** the database isn't connected yet (step 3), or it isn't connected to all environments.
+- **Build error mentioning `DATABASE_URL`:** the database isn't connected, or not to all environments.
 - **Build error "Invalid server environment":** a variable from step 2 is missing or misspelled. The error names it.
-- **Sign-in says "invalid origin":** you opened a different address than the site's own. Use the address from the project page, or set `BETTER_AUTH_URL` (step 8).
-
-Updates: every time new work is pushed to the branch, Vercel rebuilds the site automatically.
+- **Sign-in says "invalid origin":** `BETTER_AUTH_URL` doesn't match the address you opened.
+- **`vercel deploy` says the project isn't found:** the CLI is signed in to an account without access to the team. Sign in as the owner.

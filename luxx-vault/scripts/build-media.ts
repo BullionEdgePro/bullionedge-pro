@@ -1,7 +1,7 @@
 /**
  * Web versions of the site's generated media (Google Flow, 8 Dec 2026).
  *
- *   npm run media -- "C:/CLIENT FILES/LUXXE4LESS/orvane-media/source"
+ *   npm run media -- "path/to/orvane-media/source"
  *
  * The 2K originals and the 1080p film live outside the repo. This writes:
  *   public/media/<name>.webp          backdrop stills (next/image serves AVIF/WebP sizes from them)
@@ -33,7 +33,7 @@ function kb(file: string) {
 
 async function main() {
   const src = process.argv[2];
-  if (!src) throw new Error('Pass the source folder, e.g. npm run media -- "C:/CLIENT FILES/LUXXE4LESS/orvane-media/source"');
+  if (!src) throw new Error('Pass the source folder, e.g. npm run media -- "path/to/orvane-media/source"');
   const out = path.resolve("public/media");
   mkdirSync(out, { recursive: true });
 

@@ -267,7 +267,7 @@ test("the seller lists an 18K Saudi necklace through the wizard", async () => {
   // 1 · photos
   await page.locator('input[type="file"]').setInputFiles(PHOTOS);
   await expect.poll(async () => JSON.parse(await page.locator('input[name="photos"]').inputValue()).length, { timeout: 30_000 }).toBe(2);
-  await expect(page.getByText("Cover")).toBeVisible();
+  await expect(page.getByText("Cover", { exact: true })).toBeVisible();
   const photoIds = JSON.parse(await page.locator('input[name="photos"]').inputValue()) as string[];
   // Before publishing, a draft photo is private to its owner.
   const draft = await page.request.get(`/api/media/${photoIds[0]}`);
@@ -490,7 +490,7 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
   await expect(b.getByText("Aramex · tracking AX123456789AE")).toBeVisible();
   await b.getByLabel(/I have the item, I checked it/).check();
   await b.getByRole("button", { name: "I received it and it matches" }).click();
-  await expect(b.getByText(/Completed \w+ \d+, \d{4}\./)).toBeVisible();
+  await expect(b.getByText(/Completed \d{1,2} \w+ \d{4}\./)).toBeVisible();
   expect((await one<{ status: string }>(`SELECT status FROM trade WHERE code = $1`, [tradeA])).status).toBe("released");
   expect((await one<{ status: string }>(`SELECT status FROM listing WHERE code = $1`, [codeA])).status).toBe("sold");
 
@@ -504,7 +504,7 @@ test("trade: pay into the hold, ship, confirm, release, review; showroom and tra
 
   // Reviews, both ways.
   await b.reload();
-  await expect(b.getByText(/Completed \w+ \d+, \d{4}\./)).toBeVisible();
+  await expect(b.getByText(/Completed \d{1,2} \w+ \d{4}\./)).toBeVisible();
   await b.getByRole("button", { name: "5 stars" }).click();
   await b.getByLabel("A few words (optional)").fill(`E2E ${RUN}: exactly as described, shipped the same day.`);
   await at390(b);

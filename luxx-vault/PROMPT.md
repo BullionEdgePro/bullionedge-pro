@@ -1,3 +1,5 @@
+> **Historical brief.** This is the original Luxx4less build prompt from September 2026, kept for history. It is superseded by the Orvane Gold and Diamonds design spec of 8 Dec 2026 (`docs/superpowers/specs/2026-12-08-orvane-rebrand-design.md`). Where they differ, the spec wins.
+
 # LUXX VAULT — Master Build Prompt for Claude Code
 
 > How to use: save this file in the root of an empty project folder as `PROMPT.md`, put the brand photos in `/brand-assets` (see section 4), open Claude Code in that folder, switch to Plan Mode, and say:

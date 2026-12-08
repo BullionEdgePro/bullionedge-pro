@@ -21,7 +21,7 @@ async function signIn(page: Page) {
 
 test.describe.serial("account flow", () => {
   test("sign-up requires consent and sends a confirmation email", async ({ page }) => {
-    await page.goto("/sign-up");
+    await page.goto("/sign-up?as=buyer");
     await page.getByLabel("Full name").fill("Maria Santos");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);

@@ -24,7 +24,7 @@ describe("validateHandle", () => {
   });
 
   it("lets ordinary handles through", () => {
-    for (const h of ["maria-gold", "dubai-jeweller", "luxx-fan"]) expect(validateHandle(h).ok, h).toBe(true);
+    for (const h of ["maria-gold", "dubai-jeweller", "gold-fan"]) expect(validateHandle(h).ok, h).toBe(true);
   });
 
   it("blocks reserved words", () => {
