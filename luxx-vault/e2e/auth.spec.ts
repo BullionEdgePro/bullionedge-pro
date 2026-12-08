@@ -53,11 +53,11 @@ test.describe.serial("account flow", () => {
     await expect(page.getByText("Email verified")).toBeVisible(); // tier 1 badge
   });
 
-  test("a used code from the email's button says so and offers a new one", async ({ page }) => {
+  test("the email's button on an already-confirmed account says so and points to sign in", async ({ page }) => {
     const mail = await openLatestMail(page, /Your Orvane code/);
     await mail.getByTestId("mail-action").click();
-    await expect(page.getByText(/This code has expired or was already used/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeVisible();
+    await expect(page.getByText(/This email is already confirmed/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   });
 
   test("the email's button confirms a new account in one tap", async ({ page }) => {
@@ -76,6 +76,29 @@ test.describe.serial("account flow", () => {
     await page.locator("li", { has: page.getByTestId("mail-subject").filter({ hasText: /Your Orvane code/ }) }).first().getByTestId("mail-action").click();
     await expect(page).toHaveURL(/\/account\?welcome=1/);
     await expect(page.getByRole("heading", { name: /Welcome to Orvane, Aisha/ })).toBeVisible();
+  });
+
+  test("a confirmed account can't be signed into with an email code", async ({ page }) => {
+    const codeMails = async () => {
+      await page.goto(`/dev/mailbox?to=${encodeURIComponent(email)}`);
+      return page.getByTestId("mail-subject").filter({ hasText: /Your Orvane code/ }).count();
+    };
+    const before = await codeMails();
+    // Asking for a code looks the same as for anyone, but no code is sent.
+    await page.goto("/verify-email");
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Send me a code" }).click();
+    await expect(page.getByRole("group", { name: "Confirmation code" })).toBeVisible();
+    expect(await codeMails()).toBe(before);
+    // Even a code typed straight at the server is refused, and the code sign-in routes are off.
+    const origin = new URL(page.url()).origin;
+    const verify = await page.request.post("/api/auth/email-otp/verify-email", { headers: { origin }, data: { email, otp: "123456" } });
+    expect(verify.status()).toBe(400);
+    expect(await verify.text()).toContain("EMAIL_ALREADY_VERIFIED");
+    const signIn = await page.request.post("/api/auth/sign-in/email-otp", { headers: { origin }, data: { email, otp: "123456" } });
+    expect(signIn.status()).toBe(404);
+    const reset = await page.request.post("/api/auth/email-otp/reset-password", { headers: { origin }, data: { email, otp: "123456", password: "Another-Gold-2026" } });
+    expect(reset.status()).toBe(404);
   });
 
   test("two-step sign-in can be turned on and is then required", async ({ page }) => {

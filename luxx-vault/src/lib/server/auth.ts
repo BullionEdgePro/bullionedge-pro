@@ -12,6 +12,7 @@ import { ADMIN_ROLES } from "@/config/roles";
 import { audit } from "./audit";
 import { db } from "./db";
 import { sendPasswordResetEmail, sendSecurityAlert, sendVerificationCode } from "./email/send";
+import { DISABLED_OTP_PATHS, emailOtpDecision } from "./email-otp-guard";
 import { POLICY_VERSION } from "./policy";
 import { env } from "./env";
 
@@ -99,6 +100,9 @@ export const auth = betterAuth({
     freshAge: 60 * 15, // sensitive changes need a sign-in within 15 minutes
   },
 
+  // Email codes only confirm new accounts: the library's other code routes would skip the password and two-step check.
+  disabledPaths: DISABLED_OTP_PATHS,
+
   rateLimit: {
     enabled: true,
     storage: "database",
@@ -125,6 +129,19 @@ export const auth = betterAuth({
     // Sign-up must carry the consents the platform needs: terms,
     // privacy notice (Data Privacy Act) and age 18+ (brief §12).
     before: createAuthMiddleware(async (ctx) => {
+      // A confirmed account never gets or uses an email code: that would sign it in without the password or two-step check.
+      if (ctx.path === "/email-otp/send-verification-otp" || ctx.path === "/email-otp/verify-email") {
+        const body = (ctx.body ?? {}) as { email?: unknown; type?: unknown };
+        const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+        const found = email ? await ctx.context.internalAdapter.findUserByEmail(email) : null;
+        const decision = emailOtpDecision(ctx.path, body, found?.user ?? null);
+        if (decision === "wrong_type") throw new APIError("BAD_REQUEST", { message: "Invalid code type." });
+        if (decision === "skip") return ctx.json({ success: true });
+        if (decision === "already_verified") {
+          throw new APIError("BAD_REQUEST", { code: "EMAIL_ALREADY_VERIFIED", message: "This email is already confirmed. Sign in with your password." });
+        }
+        return;
+      }
       if (ctx.path !== "/sign-up/email") return;
       const body = (ctx.body ?? {}) as Record<string, unknown>;
       if (body.acceptTerms !== true || body.acceptPrivacy !== true) {

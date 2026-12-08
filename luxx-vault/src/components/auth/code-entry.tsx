@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
-import { CODE_LENGTH, codeDigits } from "@/lib/code-input";
+import { CODE_LENGTH, codeDigits, nextDigits } from "@/lib/code-input";
 
 type Props = {
   email: string;
@@ -47,7 +47,8 @@ export function CodeEntry({ email, next, initialCode }: Props) {
       return;
     }
     setStatus("idle");
-    if (error.status === 429) setError("Too many tries. Please wait a minute, then try again.");
+    if (error.code === "EMAIL_ALREADY_VERIFIED") setError("This email is already confirmed. Sign in with your password below.");
+    else if (error.status === 429) setError("Too many tries. Please wait a minute, then try again.");
     else if (error.code === "TOO_MANY_ATTEMPTS") setError("That code was entered wrongly too many times. Send a new code below.");
     else if (fromLink || error.code === "OTP_EXPIRED") setError("This code has expired or was already used. Send a new code below.");
     else setError("That code isn't right. Check it against the email and try again.");
@@ -62,27 +63,19 @@ export function CodeEntry({ email, next, initialCode }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for the code in the link
   }, []);
 
-  function fill(from: number, value: string) {
-    const clean = codeDigits(value);
-    const nextDigits = [...digits];
-    if (clean.length > 1) {
-      // A pasted or suggested code fills every box from the start.
-      clean.split("").forEach((d, i) => (nextDigits[i] = d));
-      for (let i = clean.length; i < CODE_LENGTH; i++) nextDigits[i] = "";
-      boxes.current[Math.min(clean.length, CODE_LENGTH - 1)]?.focus();
-    } else {
-      nextDigits[from] = clean;
-      if (clean && from < CODE_LENGTH - 1) boxes.current[from + 1]?.focus();
-    }
-    setDigits(nextDigits);
+  /** Typing lands in one box; a paste (or the Paste button) always fills from the first box. */
+  function fill(from: number, value: string, pasted = false) {
+    const result = pasted ? nextDigits(EMPTY, 0, codeDigits(value)) : nextDigits(digits, from, value);
+    setDigits(result.digits);
+    boxes.current[result.focus]?.focus();
     setError(null);
-    void confirm(nextDigits.join(""));
+    void confirm(result.digits.join(""));
   }
 
   async function pasteFromClipboard() {
     try {
       const text = await navigator.clipboard.readText();
-      if (codeDigits(text).length) fill(0, text);
+      if (codeDigits(text).length) fill(0, text, true);
       else setPasteHint(true);
     } catch {
       setPasteHint(true);
@@ -140,7 +133,7 @@ export function CodeEntry({ email, next, initialCode }: Props) {
                 }}
                 onPaste={(e) => {
                   e.preventDefault();
-                  fill(i, e.clipboardData.getData("text"));
+                  fill(i, e.clipboardData.getData("text"), true);
                 }}
                 onFocus={(e) => e.target.select()}
                 inputMode="numeric"
