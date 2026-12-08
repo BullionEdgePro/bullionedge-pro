@@ -108,9 +108,15 @@ export function idNumberLast4(idNumber: string): string | null {
   return clean.slice(-4);
 }
 
-/** A UAE IBAN: AE, two check digits, then 19 digits (23 characters), spaces allowed. */
+/** A UAE IBAN: AE, two check digits, then 19 digits (23 characters), spaces allowed, passing the ISO 7064 mod-97 check. */
 export function isUaeIban(value: string): boolean {
-  return /^AE\d{21}$/.test(value.toUpperCase().replace(/\s/g, ""));
+  const iban = value.toUpperCase().replace(/\s/g, "");
+  if (!/^AE\d{21}$/.test(iban)) return false;
+  // Move the country code and check digits to the end, turn letters into numbers (A = 10 … Z = 35), and the remainder by 97 must be 1.
+  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let rest = 0;
+  for (const d of digits) rest = (rest * 10 + Number(d)) % 97;
+  return rest === 1;
 }
 
 /** "Emirates NBD ••••3456". Only the last four digits ever survive. */

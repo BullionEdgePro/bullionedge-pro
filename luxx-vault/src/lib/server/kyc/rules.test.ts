@@ -108,6 +108,9 @@ describe("ID numbers and payouts", () => {
     expect(isUaeIban("AE07 0331 2345 6789 0123 45")).toBe(false);
     expect(isUaeIban("GB29 NWBK 6016 1331 9268 19")).toBe(false);
     expect(isUaeIban("0567584469")).toBe(false);
+    // One digit wrong fails the ISO 7064 mod-97 check.
+    expect(isUaeIban("AE07 0331 2345 6789 0123 457")).toBe(false);
+    expect(isUaeIban("AE08 0331 2345 6789 0123 456")).toBe(false);
   });
 });
 

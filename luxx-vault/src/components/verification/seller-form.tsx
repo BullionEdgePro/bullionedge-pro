@@ -190,7 +190,7 @@ export function SellerForm({ idName, twoFactorEnabled, testMode }: { idName: str
                 {(p) => <Input {...p} name="payoutAccountName" required maxLength={120} defaultValue={idName} autoComplete="off" />}
               </Field>
               <Field label="IBAN" error={fe.payoutAccountNumber} hint="Starts with AE. Only the last four digits are kept.">
-                {(p) => <Input {...p} name="payoutAccountNumber" required autoComplete="off" autoCapitalize="characters" maxLength={34} placeholder="AE07 0331 2345 6789 0123 456" className="tabular" />}
+                {(p) => <Input {...p} name="payoutAccountNumber" required autoComplete="off" autoCapitalize="characters" maxLength={34} placeholder="AE·· ···· ···· ···· ···· ···" className="tabular" />}
               </Field>
             </div>
           </fieldset>

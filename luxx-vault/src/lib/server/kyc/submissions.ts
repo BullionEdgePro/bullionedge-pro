@@ -173,7 +173,7 @@ export const sellerInputSchema = z
     }
     if (v.payoutKind === "bank" && !v.bankName) ctx.addIssue({ code: "custom", path: ["bankName"], message: "Enter the bank's name." });
     if (v.payoutKind === "bank" && !isUaeIban(v.payoutAccountNumber)) {
-      ctx.addIssue({ code: "custom", path: ["payoutAccountNumber"], message: "Enter a UAE IBAN, e.g. AE07 0331 2345 6789 0123 456." });
+      ctx.addIssue({ code: "custom", path: ["payoutAccountNumber"], message: "Enter your UAE IBAN: AE and 21 digits, as on your bank statement. Check each digit." });
     }
   });
 export type SellerInput = z.input<typeof sellerInputSchema>;
