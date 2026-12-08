@@ -35,17 +35,47 @@ test.describe.serial("account flow", () => {
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   });
 
-  test("signing in before confirming is refused", async ({ page }) => {
+  test("signing in before confirming sends a code and opens the code page", async ({ page }) => {
     await signIn(page);
-    await expect(page.getByText(/confirm your email first/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/verify-email\?email=/);
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Confirmation code" })).toBeVisible();
   });
 
-  test("the confirmation link signs you in with a welcome", async ({ page }) => {
-    const mail = await openLatestMail(page, /Confirm your email/);
-    await mail.getByTestId("mail-action").click();
+  test("the code from the email signs you in with a welcome", async ({ page }) => {
+    const mail = await openLatestMail(page, /Your Orvane code/);
+    const code = (await mail.getByTestId("mail-code").textContent())!.trim();
+    expect(code).toMatch(/^\d{6}$/);
+    await page.goto(`/verify-email?email=${encodeURIComponent(email)}`);
+    await page.getByLabel("Digit 1 of 6").fill(code); // a pasted or suggested code fills all six boxes
     await expect(page).toHaveURL(/\/account\?welcome=1/);
     await expect(page.getByRole("heading", { name: /Welcome to Orvane, Maria/ })).toBeVisible();
     await expect(page.getByText("Email verified")).toBeVisible(); // tier 1 badge
+  });
+
+  test("a used code from the email's button says so and offers a new one", async ({ page }) => {
+    const mail = await openLatestMail(page, /Your Orvane code/);
+    await mail.getByTestId("mail-action").click();
+    await expect(page.getByText(/This code has expired or was already used/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send a new code" })).toBeVisible();
+  });
+
+  test("the email's button confirms a new account in one tap", async ({ page }) => {
+    const second = `e2e+tap${Date.now()}@example.com`;
+    await page.goto("/sign-up?as=buyer");
+    await page.getByLabel("Full name").fill("Aisha Rahman");
+    await page.getByLabel("Email").fill(second);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByLabel(/I agree to the Terms/).check();
+    await page.getByLabel(/Privacy Notice/).check();
+    await page.getByLabel(/18 years old/).check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    await page.context().clearCookies();
+    await page.goto(`/dev/mailbox?to=${encodeURIComponent(second)}`);
+    await page.locator("li", { has: page.getByTestId("mail-subject").filter({ hasText: /Your Orvane code/ }) }).first().getByTestId("mail-action").click();
+    await expect(page).toHaveURL(/\/account\?welcome=1/);
+    await expect(page.getByRole("heading", { name: /Welcome to Orvane, Aisha/ })).toBeVisible();
   });
 
   test("two-step sign-in can be turned on and is then required", async ({ page }) => {

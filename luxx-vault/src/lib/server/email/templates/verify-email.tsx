@@ -19,8 +19,9 @@ export function VerifyEmail({ code, url, baseUrl }: { code: string; url: string;
             borderRadius: "14px",
             backgroundColor: c.cream,
             color: c.velvet,
-            fontFamily: "Georgia, 'Times New Roman', serif",
-            fontSize: "38px",
+            // Even-height digits read more clearly than Georgia's old-style figures.
+            fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+            fontSize: "36px",
             lineHeight: "1",
             letterSpacing: "12px",
             fontWeight: 600,
