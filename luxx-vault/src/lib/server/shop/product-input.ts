@@ -32,6 +32,7 @@ export const productSchema = z.object({
   pricingMode: z.enum(["fixed", "spot_premium"]),
   priceAed: optionalNumber,
   premiumPct: optionalNumber,
+  makingAedPerGram: optionalNumber,
   description: z.string().trim().min(20, "Describe the piece in at least 20 characters.").max(DESCRIPTION_MAX),
   hasCertificate: bool,
   pawnable: z.enum(["yes", "no", "unknown"]).default("unknown"),
@@ -52,6 +53,8 @@ export function parseProductForm(form: FormData): { data: ProductInput } | { err
   }
   const d = parsed.data;
   normaliseItem(d, errors);
+  if (d.pricingMode !== "spot_premium") d.makingAedPerGram = undefined;
+  else if (d.makingAedPerGram !== undefined && (d.makingAedPerGram < 0 || d.makingAedPerGram > 10_000)) errors.makingAedPerGram = "Enter a making charge between 0 and 10,000 AED per gram.";
   if (d.status === "active" && d.photos.length === 0) errors.photos = "Add at least one photo before publishing.";
   if (Object.keys(errors).length) return { errors };
   return { data: d };

@@ -21,6 +21,7 @@ export const productCardSelect = {
   pricingMode: true,
   priceAed: true,
   premiumPct: true,
+  makingAedPerGram: true,
   hasCertificate: true,
   pawnable: true,
   stock: true,
@@ -32,7 +33,7 @@ export const productCardSelect = {
 } satisfies Prisma.ProductSelect;
 
 type ProductRow = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
-type Priceable = Pick<ProductRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "priceAed" | "premiumPct">;
+type Priceable = Pick<ProductRow, "metal" | "karat" | "finenessPermille" | "weightGrams" | "pricingMode" | "priceAed" | "premiumPct" | "makingAedPerGram">;
 
 export type ProductCard = {
   id: string;
@@ -66,6 +67,7 @@ export function productValuation(p: Priceable, spot: SpotTable): Valuation {
       pricingMode: p.pricingMode,
       priceAed: p.priceAed === null ? null : Number(p.priceAed),
       premiumPct: p.premiumPct === null ? null : Number(p.premiumPct),
+      makingAedPerGram: p.makingAedPerGram === null ? null : Number(p.makingAedPerGram),
     },
     spot,
   );

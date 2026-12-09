@@ -88,6 +88,20 @@ describe("valuation", () => {
     expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", premiumPct: 8 }, {}).priceAed).toBeNull();
   });
 
+  it("adds a per-gram making charge to the gold value before the percentage", () => {
+    const goldRates = { perGram: { 24: 453, 22: 419.25, 21: 402, 18: 344.75, 14: 268.75 }, estimated: false, source: "x", sourceUrl: "y", checkedAt: "z" };
+    const item = { metal: "gold", karat: 18, weightGrams: 10, pricingMode: "spot_premium", makingAedPerGram: 25, premiumPct: 10 };
+    // (3447.50 gold + 10 g x 25 making) x 1.10 = 4067.25
+    const v = valueItem(item, { ...spot, goldRates });
+    expect(v.meltAed).toBeCloseTo(3447.5);
+    expect(v.priceAed).toBe(4067);
+    expect(v.live).toBe(true);
+    // Making alone, no percentage.
+    expect(valueItem({ ...item, premiumPct: 0 }, { ...spot, goldRates }).priceAed).toBe(3698);
+    // A fixed price ignores the making charge.
+    expect(valueItem({ ...item, pricingMode: "fixed", priceAed: 5000 }, { ...spot, goldRates }).priceAed).toBe(5000);
+  });
+
   it("warns when priced far below melt", () => {
     expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 50_000 }, spot).belowMelt).toBe(true);
     expect(valueItem({ metal: "gold", karat: 18, weightGrams: 10, pricingMode: "fixed", priceAed: 54_000 }, spot).belowMelt).toBe(false);

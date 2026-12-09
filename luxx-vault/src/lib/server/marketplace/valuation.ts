@@ -23,6 +23,8 @@ export type ValuationInput = {
   pricingMode: string;
   priceAed?: number | null;
   premiumPct?: number | null;
+  /** Spot-pegged only: AED per gram added to the metal value before premiumPct is applied. */
+  makingAedPerGram?: number | null;
 };
 
 export type Valuation = {
@@ -68,7 +70,8 @@ export function valueItem(item: ValuationInput, spot: SpotTable): Valuation {
   const live = item.pricingMode === "spot_premium";
   let priceAed: number | null = null;
   if (live) {
-    priceAed = meltAed !== null && item.premiumPct !== null && item.premiumPct !== undefined ? roundAed(meltAed * (1 + item.premiumPct / 100)) : null;
+    const making = item.makingAedPerGram && item.makingAedPerGram > 0 ? item.makingAedPerGram * item.weightGrams : 0;
+    priceAed = meltAed !== null && item.premiumPct !== null && item.premiumPct !== undefined ? roundAed((meltAed + making) * (1 + item.premiumPct / 100)) : null;
   } else if (item.priceAed && item.priceAed > 0) {
     priceAed = item.priceAed;
   }

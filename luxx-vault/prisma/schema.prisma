@@ -849,8 +849,11 @@ model Product {
   /// fixed | spot_premium
   pricingMode      String          @default("fixed")
   priceAed         Decimal?        @db.Decimal(14, 2)
-  /// spot_premium: price = melt value x (1 + premiumPct / 100), locked when an order is placed.
+  /// spot_premium: price = (melt value + makingAedPerGram x grams) x (1 + premiumPct / 100), locked when an order is placed.
+  /// premiumPct is never shown to buyers on its own: they see the gold value and one workmanship amount.
   premiumPct       Decimal?        @db.Decimal(6, 2)
+  /// spot_premium: making charge in AED per gram, added before premiumPct.
+  makingAedPerGram Decimal?        @db.Decimal(10, 2)
   description      String
   hasCertificate   Boolean         @default(false)
   pawnable         Boolean?

@@ -51,6 +51,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ co
           pricingMode: p.pricingMode === "spot_premium" ? "spot_premium" : "fixed",
           priceAed: p.priceAed === null ? "" : String(Number(p.priceAed)),
           premiumPct: p.premiumPct === null ? "" : String(Number(p.premiumPct)),
+          makingAedPerGram: p.makingAedPerGram === null ? "" : String(Number(p.makingAedPerGram)),
           description: p.description,
           hasCertificate: p.hasCertificate,
           pawnable: p.pawnable === null ? "unknown" : p.pawnable ? "yes" : "no",

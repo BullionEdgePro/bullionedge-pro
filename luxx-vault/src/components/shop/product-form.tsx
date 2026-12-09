@@ -25,6 +25,7 @@ export type ProductDefaults = {
   pricingMode: "fixed" | "spot_premium";
   priceAed: string;
   premiumPct: string;
+  makingAedPerGram: string;
   description: string;
   hasCertificate: boolean;
   pawnable: "yes" | "no" | "unknown";
@@ -38,7 +39,8 @@ const num = (s: string) => Number(s.replace(/AED|[,\s]/gi, ""));
 
 /**
  * Add or edit an Official Shop piece (admins). One page: photos, what it is,
- * price (fixed, or pegged to today's spot with a premium), stock and how it
+ * price (fixed, or pegged to today's spot plus a making charge per gram and a
+ * percentage), stock and how it
  * sells. The live price preview uses the same maths as the shop.
  */
 export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spot: SpotTable }) {
@@ -52,6 +54,7 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
   const [mode, setMode] = useState(defaults.pricingMode);
   const [price, setPrice] = useState(defaults.priceAed);
   const [premium, setPremium] = useState(defaults.premiumPct);
+  const [making, setMaking] = useState(defaults.makingAedPerGram);
 
   const permille = metal === "gold" ? GOLD_KARATS.find((k) => String(k.karat) === karat)?.permille : Number(fineness) || undefined;
   const v = useMemo(
@@ -65,10 +68,11 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
           pricingMode: mode,
           priceAed: mode === "fixed" ? num(price) || null : null,
           premiumPct: mode === "spot_premium" && premium !== "" ? num(premium) : null,
+          makingAedPerGram: mode === "spot_premium" && making !== "" ? num(making) : null,
         },
         spot,
       ),
-    [metal, karat, permille, grams, mode, price, premium, spot],
+    [metal, karat, permille, grams, mode, price, premium, making, spot],
   );
 
   return (
@@ -210,9 +214,14 @@ export function ProductForm({ defaults, spot }: { defaults: ProductDefaults; spo
                 {(p) => <Input {...p} name="priceAed" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="tabular" placeholder="45000" />}
               </Field>
             ) : (
-              <Field label="Premium over melt (%)" hint="e.g. 18 for melt value + 18% workmanship. Re-priced live; locked when someone orders." error={fieldErrors.premiumPct}>
-                {(p) => <Input {...p} name="premiumPct" inputMode="decimal" value={premium} onChange={(e) => setPremium(e.target.value)} className="tabular" placeholder="18" />}
-              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Making charge (AED per gram)" hint="Added to today's gold value for each gram. Leave empty for none." error={fieldErrors.makingAedPerGram}>
+                  {(p) => <Input {...p} name="makingAedPerGram" inputMode="decimal" value={making} onChange={(e) => setMaking(e.target.value)} className="tabular" placeholder="25" />}
+                </Field>
+                <Field label="Extra on top (%)" hint="Applied to gold value + making. Buyers only ever see the final price. Re-priced live; locked when someone orders." error={fieldErrors.premiumPct}>
+                  {(p) => <Input {...p} name="premiumPct" inputMode="decimal" value={premium} onChange={(e) => setPremium(e.target.value)} className="tabular" placeholder="10" />}
+                </Field>
+              </div>
             )}
             <p className="text-sm text-muted tabular">
               {v.priceAed !== null ? (

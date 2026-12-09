@@ -34,6 +34,7 @@ export default async function NewProductPage() {
           pricingMode: "fixed",
           priceAed: "",
           premiumPct: "",
+          makingAedPerGram: "",
           description: "",
           hasCertificate: false,
           pawnable: "unknown",

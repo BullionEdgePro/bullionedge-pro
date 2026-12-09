@@ -50,6 +50,7 @@ export async function saveProduct(_prev: ActionState, form: FormData): Promise<A
       pricingMode: d.pricingMode,
       priceAed: d.priceAed ?? null,
       premiumPct: d.premiumPct ?? null,
+      makingAedPerGram: d.makingAedPerGram ?? null,
       description: d.description,
       hasCertificate: d.hasCertificate,
       pawnable: d.pawnable === "unknown" ? null : d.pawnable === "yes",
